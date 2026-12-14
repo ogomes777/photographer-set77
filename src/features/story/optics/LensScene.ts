@@ -75,7 +75,7 @@ export class LensScene {
       attenuationColor: new THREE.Color('#dfe9e4'), attenuationDistance: 2.2,
       clearcoat: 1, clearcoatRoughness: 0.02, specularIntensity: 1,
       // multi-layer AR coating reads as thin-film interference (purple/green/amber glints)
-      iridescence: 0.55, iridescenceIOR: 1.38, iridescenceThicknessRange: [180, 520],
+      iridescence: 0.55, iridescenceIOR: 1.38, iridescenceThicknessMinimum: 180, iridescenceThicknessMaximum: 520,
       envMapIntensity: 1.35, transparent: false,
     });
     this.disposables.push(glass);

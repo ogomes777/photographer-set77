@@ -16,19 +16,19 @@ import { createLocalStorage } from '../../server/storage.ts';
 
 export const ORIGIN = 'http://localhost:5173';
 
-async function adminUrl(): Promise<string> {
-  if (process.env.DATABASE_ADMIN_URL) return process.env.DATABASE_ADMIN_URL;
+async function localEnv(): Promise<{ admin: string; serverPassword: string }> {
   const env = await readFile(new URL('../../.env.local', import.meta.url), 'utf8').catch(() => '');
-  const m = /^DATABASE_ADMIN_URL=(.+)$/m.exec(env);
-  if (!m?.[1]) throw new Error('No local Postgres. Run: npm run db:local && npm run db:setup');
-  return m[1].trim();
+  const admin = process.env.DATABASE_ADMIN_URL ?? /^DATABASE_ADMIN_URL=(.+)$/m.exec(env)?.[1]?.trim();
+  if (!admin) throw new Error('No local Postgres. Run: npm run db:local && npm run db:setup');
+  // ps_server is a cluster-wide role: reuse the dev password so tests never break the dev server.
+  const existing = /^DATABASE_URL=postgres:\/\/ps_server:([A-Za-z0-9]+)@/m.exec(env)?.[1];
+  return { admin, serverPassword: existing ?? randomBytes(18).toString('hex') };
 }
 
 export async function setup() {
-  const admin = await adminUrl();
+  const { admin, serverPassword: password } = await localEnv();
   const dbName = `ps_test_${randomBytes(5).toString('hex')}`;
   await ensureDatabase(admin, dbName);
-  const password = randomBytes(18).toString('hex');
   await migrate(withDatabase(admin, dbName), password);
   const serverUrl = new URL(withDatabase(admin, dbName));
   serverUrl.username = 'ps_server';
