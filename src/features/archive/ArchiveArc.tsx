@@ -29,11 +29,18 @@ export function ArchiveArc() {
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;
-    let raf = 0, last = performance.now(), w = stage.clientWidth, h = stage.clientHeight;
+    let raf = 0, last = performance.now(), w = stage.clientWidth;
     const layout = () => {
       const cw = cardRefs.current[0]?.offsetWidth ?? 260;
+      const ch = cardRefs.current[0]?.offsetHeight ?? cw * 1.35;
       const R = Math.max(w * 1.25, cw * 4);
-      const cx = w / 2, cy = h * 0.62 + R;
+      // the active frame sits at the top of the stage; the stage is exactly as tall as the arc needs
+      // (active card + the drop of the second neighbour), so no empty band opens above or below it
+      const top = 24;
+      const step = 2 * Math.asin(clamp((1.05 * cw) / (2 * R), 0, 1));
+      const stageH = Math.ceil(top + ch + R * (1 - Math.cos(Math.min(2, n - 1) * step)) + 40);
+      if (Math.abs(stage.clientHeight - stageH) > 1) stage.style.height = `${stageH}px`;
+      const cx = w / 2, cy = top + ch / 2 + R;
       cardRefs.current.forEach((el, i) => {
         if (!el) return;
         const [x, y, rot, , vis] = arcPose(i, n, offset.current - (n - 1) / 2, R, cw, cx, cy);
@@ -41,6 +48,9 @@ export function ArchiveArc() {
         el.style.transform = `translate3d(${(x - cw / 2).toFixed(1)}px, ${(y - el.offsetHeight / 2).toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg) scale(${(1 - Math.min(d, 2) * 0.06).toFixed(3)})`;
         el.style.opacity = vis ? String(1 - Math.min(d, 2.4) * 0.28) : '0';
         el.style.zIndex = String(100 - Math.round(d * 10));
+        // rotated neighbours bring their captions close to the active one: only the frame in focus is captioned
+        const cap = el.querySelector<HTMLElement>('[data-arc-caption]');
+        if (cap) cap.style.opacity = String(clamp(1 - d * 1.6, 0, 1));
       });
     };
     const tick = (now: number) => {
@@ -50,7 +60,7 @@ export function ArchiveArc() {
       if (Math.abs(offset.current - target.current) > 1e-3) raf = requestAnimationFrame(tick); else { offset.current = target.current; layout(); raf = 0; }
     };
     const kick = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } };
-    const ro = new ResizeObserver(() => { w = stage.clientWidth; h = stage.clientHeight; layout(); });
+    const ro = new ResizeObserver(() => { w = stage.clientWidth; layout(); });
     ro.observe(stage);
     stage.addEventListener('arc:kick', kick);
     kick();
@@ -84,7 +94,7 @@ export function ArchiveArc() {
         aria-roledescription="carrossel"
         aria-label={t.title}
         tabIndex={0}
-        className="relative mt-10 h-[min(78svh,640px)] touch-pan-y select-none outline-offset-[-6px]"
+        className="relative mt-10 h-[min(60svh,520px)] overflow-hidden touch-pan-y select-none outline-offset-[-6px]"
         onKeyDown={(e) => { if (e.key === 'ArrowRight') { e.preventDefault(); go(active + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); go(active - 1); } }}
         onPointerDown={(e) => { if (e.pointerType === 'mouse' && e.button !== 0) return; drag.current = { x: e.clientX, start: target.current }; }}
         onPointerMove={(e) => {
@@ -111,7 +121,7 @@ export function ArchiveArc() {
                   </div>
                 )}
               </div>
-              <div className="mt-3 flex items-baseline justify-between gap-2 text-sm">
+              <div data-arc-caption className="mt-3 flex items-baseline justify-between gap-2 text-sm">
                 <span className="font-medium">{p.title[locale]}</span>
                 <span className="text-ash">{published ? p.year : t.curating}</span>
               </div>

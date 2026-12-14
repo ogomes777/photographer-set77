@@ -120,11 +120,23 @@ export function OpticalFilm() {
         if (svg) {
           svg.style.opacity = String(Math.min(s.lightCopy, s.explode));
           if (s.lightCopy > 0.01) {
+            const placed: [number, number, number][] = [];
             (['front', 'iris', 'rear'] as const).forEach((k, i) => {
               const pt = scene!.projectGroup(k);
               const g = svg.children[i] as SVGGElement | undefined;
               if (!g) return;
-              const lx = clamp(pt.x, 24, w - 24), ly = clamp(pt.y - 70 - i * 6, 96, h - 40);
+              const label = g.lastElementChild as SVGTextElement;
+              const tw = label.getComputedTextLength() + 12;
+              const lx = clamp(pt.x, 24, w - 24);
+              const [x0, x1] = i === 2 ? [lx - tw, lx] : [lx - 4, lx + tw];
+              // stack a label above any earlier one it would collide with (labels never overlap)
+              let ly = clamp(pt.y - 70, 120, h - 40);
+              for (let guard = 0; guard < 4; guard++) {
+                const hit = placed.find(([a, b, y]) => x0 < b && x1 > a && Math.abs(y - ly) < 20);
+                if (!hit) break;
+                ly = hit[2] - 24;
+              }
+              placed.push([x0, x1, ly]);
               g.setAttribute('transform', `translate(${lx.toFixed(1)} ${ly.toFixed(1)})`);
               (g.firstElementChild as SVGLineElement).setAttribute('y2', String(Math.max(0, pt.y - ly)));
             });
@@ -255,11 +267,12 @@ export function OpticalFilm() {
           <a className="mt-6 inline-block text-sm underline decoration-ruby underline-offset-4 hover:text-white" href="#arquivo">{t.ch02.skip}</a>
         </div>
         <svg ref={calloutRef} className="pointer-events-none absolute inset-0 z-20 hidden h-full w-full opacity-0 md:block" aria-hidden="true">
-          {([t.ch02.callouts.front, t.ch02.callouts.iris, t.ch02.callouts.rear] as const).map((label) => (
+          {([t.ch02.callouts.front, t.ch02.callouts.iris, t.ch02.callouts.rear] as const).map((label, i) => (
             <g key={label}>
               <line x1="0" y1="10" x2="0" y2="40" stroke="#efede8" strokeOpacity="0.45" strokeWidth="1" />
               <circle cx="0" cy="0" r="2.5" fill="#b61f2c" />
-              <text x="8" y="4" fill="#efede8" fontSize="12" letterSpacing="1.6">{label.toUpperCase()}</text>
+              {/* the rear group sits at the right edge of the frame: its label reads leftwards so it never clips */}
+              <text x={i === 2 ? -8 : 8} y="4" textAnchor={i === 2 ? 'end' : 'start'} fill="#efede8" fontSize="12" letterSpacing="1.6">{label.toUpperCase()}</text>
             </g>
           ))}
         </svg>

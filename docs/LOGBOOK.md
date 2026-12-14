@@ -15,3 +15,7 @@
 - **MP-SIG:** o formato do header `x-signature` (`ts`, `v1`) foi confirmado; a string exata do manifesto, não.
 - **LEGAL / CONTENT:** revisão LGPD e termos; bio, contatos, serviços e preços precisam de aprovação. Os preços do seed são de teste.
 - **PERF:** nenhuma medição de FPS ou trace em aparelho real; nada foi declarado.
+
+| Data | Commit | Fase | Decisão | Evidência | Bloqueio | Próximo passo |
+|---|---|---|---|---|---|---|
+| 2026-12-14 | (este commit) | 1 — polimento | Cap. 02: a lente explodida é enquadrada por **medição da projeção real** (distância + view offset) numa faixa à direita do texto no desktop e de borda a borda em retrato, mesclada por `lightCopy` (contínua e reversível). Rótulos empilham em caso de colisão; o rótulo traseiro lê para a esquerda. Cap. 04: o palco do arco tem a altura do próprio arco; o quadro ativo começa no topo; legendas só no quadro em foco | `tests/e2e/landing-layout.spec.ts` (4 testes: 1024×768, 1280×720, 1440×900 e arco) **falham no código anterior e passam no novo**; Playwright 12/12; Vitest 69/69; `docs/evidence/phase1/*` regeneradas sem erros de console | FPS em aparelho real ainda não medido | Fases 2 e 4 |

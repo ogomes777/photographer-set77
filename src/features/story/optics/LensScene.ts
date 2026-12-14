@@ -41,7 +41,8 @@ export class LensScene {
   private scene = new THREE.Scene();
   private camera = new THREE.PerspectiveCamera(28, 1, 0.05, 80);
   private rig = new THREE.Group();
-  private elements: { mesh: THREE.Mesh; z: number; ez: number; flare: THREE.Sprite }[] = [];
+  private elements: { mesh: THREE.Mesh; z: number; ez: number; r: number; flare: THREE.Sprite }[] = [];
+  private readonly probe = new THREE.Vector3();
   private barrel = new THREE.Group();
   private barrelMats: THREE.MeshStandardMaterial[] = [];
   private iris = new THREE.Group();
@@ -89,7 +90,7 @@ export class LensScene {
       flare.scale.setScalar(e.radius * 1.5);
       mesh.add(flare);
       this.rig.add(mesh);
-      this.elements.push({ mesh, z: e.z, ez: explodedZ(e.z), flare });
+      this.elements.push({ mesh, z: e.z, ez: explodedZ(e.z), r: e.radius, flare });
       this.disposables.push(geo, flare.material);
     }
 
@@ -255,15 +256,68 @@ export class LensScene {
     const aspect = this.width / this.height;
     // portrait: keep the lens (and the exploded side view) inside the narrow frame
     const fit = aspect < 1 ? Math.min(2.6, 0.95 / aspect) : Math.max(1, 1.35 - aspect * 0.2);
-    // framing: push the lens beside the copy (desktop: right; portrait: above hero copy, below light copy)
-    if (aspect >= 1) this.camera.setViewOffset(this.width, this.height, -(0.19 * s.heroCopy + 0.14 * s.lightCopy) * this.width, -0.06 * s.lightCopy * this.height, this.width, this.height);
-    else this.camera.setViewOffset(this.width, this.height, 0, (0.17 * s.heroCopy - 0.16 * s.lightCopy) * this.height, this.width, this.height);
-    const d = s.distance * fit;
     const az = s.azimuth + this.pointerSmoothed.x * 0.06 * s.heroCopy;
     const el = s.elevation + this.pointerSmoothed.y * 0.04 * s.heroCopy;
     const target = new THREE.Vector3(0, 0, lerp(-1.1, IRIS_EXPLODED_Z, s.explode) * (1 - s.portal) + lerp(0, -1.1, s.portal));
+    let d = s.distance * fit;
+    // framing: push the lens beside the copy (desktop: right; portrait: above hero copy, below light copy)
+    if (aspect >= 1) {
+      let ox = -0.19 * s.heroCopy * this.width;
+      if (s.lightCopy > 0.001) {
+        // ch.02 — fit the exploded lens into the band right of the copy column (copy ends ≈ .42 W),
+        // measured from the real projection so every landscape viewport is framed the same way.
+        const fitted = this.fitBand(d, az, el, target, 0.5, 0.95);
+        d = lerp(d, fitted.d, s.lightCopy);
+        ox += fitted.ox * s.lightCopy;
+      }
+      this.camera.setViewOffset(this.width, this.height, ox, -0.06 * s.lightCopy * this.height, this.width, this.height);
+    } else {
+      let ox = 0;
+      if (s.lightCopy > 0.001) {
+        // portrait ch.02: the exploded side view must fit the narrow frame edge to edge (no clipped front element)
+        const fitted = this.fitBand(d, az, el, target, 0.05, 0.95);
+        d = lerp(d, fitted.d, s.lightCopy);
+        ox = fitted.ox * s.lightCopy;
+      }
+      this.camera.setViewOffset(this.width, this.height, ox, (0.17 * s.heroCopy - 0.16 * s.lightCopy) * this.height, this.width, this.height);
+    }
+    this.placeCamera(d, az, el, target);
+  }
+
+  private placeCamera(d: number, az: number, el: number, target: THREE.Vector3) {
     this.camera.position.set(target.x + Math.sin(az) * Math.cos(el) * d, target.y + Math.sin(el) * d, target.z + Math.cos(az) * Math.cos(el) * d);
     this.camera.lookAt(target);
+    this.camera.updateMatrixWorld();
+  }
+
+  /** Horizontal extent (px, no view offset) of the outer glass rims at camera distance d. */
+  private spanAt(d: number, az: number, el: number, target: THREE.Vector3): [number, number] {
+    this.camera.clearViewOffset();
+    this.placeCamera(d, az, el, target);
+    this.scene.updateMatrixWorld();
+    let min = Infinity, max = -Infinity;
+    for (const e of [this.elements[0]!, this.elements[this.elements.length - 1]!]) {
+      for (const [x, y] of [[e.r, 0], [-e.r, 0], [0, e.r], [0, -e.r]] as const) {
+        const v = this.probe.set(x, y, 0).applyMatrix4(e.mesh.matrixWorld).project(this.camera);
+        const px = (v.x * 0.5 + 0.5) * this.width;
+        min = Math.min(min, px);
+        max = Math.max(max, px);
+      }
+    }
+    return [min, max];
+  }
+
+  /** Camera distance + horizontal view offset that place the lens inside [x0, x1] (fractions of width). */
+  private fitBand(d: number, az: number, el: number, target: THREE.Vector3, x0: number, x1: number) {
+    const band = (x1 - x0) * this.width;
+    let dist = d;
+    for (let i = 0; i < 2; i++) {
+      const [a, b] = this.spanAt(dist, az, el, target);
+      if (b - a <= band) break;
+      dist *= (b - a) / band;
+    }
+    const [a, b] = this.spanAt(dist, az, el, target);
+    return { d: dist, ox: (a + b) / 2 - ((x0 + x1) / 2) * this.width };
   }
 
   render() {
