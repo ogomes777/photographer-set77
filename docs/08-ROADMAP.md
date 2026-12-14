@@ -1,0 +1,8 @@
+# Roadmap e orquestração
+P0: inventário real + direitos + branch + vertical slice (hero/lente/projeto/CTA), mobile e fallback. P0 comercial: sessão QR, auth, admin upload/associação, grant, checkout sandbox e download protegido, testes de isolamento. P1: demais capítulos e galeria espacial, portfólio real, passkeys, EN e relatórios. P2: experiências adicionais sem prejudicar conversão; otimização e campanhas. Só promover release quando conteúdo, segurança e operação estiverem validados. Não fazer 28 efeitos independentes sem fio narrativo: toda referência tem uma contribuição no mapa, e motivos repetidos se fundem.
+
+## Sequência de agentes
+A orquestração cria ADRs e fatias; reference-analyst e repo-auditor investigam em leitura; director + cinematographer + copywriter fecham storyboard; visual-designer entrega tokens; architect divide módulos; motion + optics + gallery implementam componentes independentes; media prepara assets; backend + privacy + commerce fecham fluxo; admin implementa operação; qa/performance/accessibility/release verificam. Cada retorno: arquivos, decisão, fontes e confiança, comandos e resultados, blockers. Se subagentes não estiverem ativos, o agente principal percorre os mesmos contratos. Não prometer execução paralela infinita. Evitar conflitos por arquivo. No final, integração e revisão humana.
+
+## Checkpoints
+G0 referência/identidade/direitos; G1 vertical slice desktop + mobile; G2 capítulos e real photos; G3 fluxo comercial sandbox E2E; G4 isolamento/revogação/privacidade; G5 performance/acessibilidade/preview; G6 produção aprovada. Cada gate tem commit, screenshots, teste e registro. Falhas reabrem gate. A falta de material real impede G2 e produção, mas não impede protótipo.

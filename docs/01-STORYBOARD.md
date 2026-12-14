@@ -1,0 +1,19 @@
+# Storyboard — oito capítulos (proposta autoral)
+A página deve ter respiração editorial; capítulos 1–3 podem ser uma única timeline contínua. Desktop usa sticky somente onde fizer sentido, mobile tem versão vertical nativa. Não force scroll de dezenas de telas. Cada capítulo tem objetivo, input/output, câmera, luz, ritmo, texto, CTA e alternativa estática.
+
+| # | Capítulo | Cena / mecanismo | Copy proposta / ação | Referências |
+|---|---|---|---|---|
+| 01 | O olhar | 100svh live-action: Pedro leva câmera ao olho; macro de vidro, reflexo rubi no preto; wordmark minimal; micro-interação de cursor só se mídia preparada | “O instante não volta.” / Explorar trabalhos • Encontrar minhas fotos | Kron, Mainframe, REF-024, SimFly |
+| 02 | A luz | Continuidade da câmera real para óptica realista; anel gira, lentes se separam em eixo, feixe controlado; não exigir que público aprenda física | “Tudo começa com a luz.” / Pular para portfólio | 35mm, Lucid, OPTIVRA, Aperture Row, Lumora |
+| 03 | O instante | Aproximação ao centro da lente, abertura/máscara cresce; a foto real ocupa toda a tela; obturador sonoro opcional, sem flash agressivo | “Um olhar. Infinitas histórias.” | Tidewell, OPTIVRA, Shot on Film |
+| 04 | O arquivo | Impressões, tira de filme, cards em arco ou túnel; ao selecionar, FLIP/zoom abre projeto e permite voltar ao mesmo ponto | Trabalhos selecionados / filtros retratos, eventos, marcas, editorial (só categorias com material aprovado) | Kinoria, VISUALS, Fotografia Autoral, IN FRAME, Visualbusiness |
+| 05 | A história | Projetos individuais em narrativa editorial: contexto, abordagem, frames reais, vídeo quando houver, créditos e CTA | “Cada história tem seu próprio ritmo.” | Wedding Strip, Kron, Aster, Grain Theory |
+| 06 | O fotógrafo | Retrato real de Pedro, bastidores, método e origem, tipografia grande; não inventar biografia ou clientes | “Pedro Masson. Fotografia que acontece de verdade.” | Blip, Kron, Canon Concept |
+| 07 | Seu registro | Entrada clara de evento privado, efeito de visor com opção sem câmera, QR individual, login; NÃO carregar câmera automaticamente | “Você estava lá. Encontre seu registro.” / Resgatar minhas fotos | Aperture Row, Kinoria, Captura/Moments |
+| 08 | Próximo frame | Serviços em cards editoriais simples, contato/briefing e manifesto curto, wordmark final | “Vamos criar o próximo frame?” / Solicitar orçamento | Analogue aF-1, Snapa, Tidewell |
+
+## Timeline técnica do primeiro arco (normalizada 0..1)
+0–.10 entrada do poster/filme + headline; .10–.24 câmera aproxima, texto sai com máscara; .24–.46 grupos ópticos revelam; .46–.60 luz atravessa, hold; .60–.74 lente retorna e alinha o centro; .74–.90 máscara circular revela o hero fotográfico; .90–1 entrega DOM e saída sticky. Pivô da máscara coincide com centro projetado da lente, não com meio arbitrário do viewport. Evitar troca abrupta de perspectiva; exposição/cor combinadas em edição. Reverse scrubbing não toca áudio nem duplica estados. Mobile sem captura de wheel; usar capítulos sem pin se device limitado. Se vídeo não carregar, usar poster e fotos navegáveis, não spinner infinito.
+
+## Shotlist para captação própria
+A: plano médio Pedro/câmera (luz principal suave lateral, fundo real); B: macro anel e vidro (luz strip e bandeira); C: olho/visor e mão no disparador; D: rack focus do vidro ao ambiente; E: fotografia hero real com match-cut da lente; F: fotos físicas/contato em mesa, variações horizontal/vertical; G: bastidores de eventos e marcas com permissão; H: retrato do fotógrafo. Capturar masters com folga de composição e exposição, 4K se equipamento permitir; T7 não deve ser anunciada como câmera 4K. Pode usar equipamento de captação adequado emprestado/alugado. Sem upscale apresentado como 4K nativo. Planejar versões mobile, poster e keyframes; não forçar 4K em todo cliente.

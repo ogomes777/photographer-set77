@@ -1,0 +1,4 @@
+# Starter — laboratório original
+Código independente em ES modules, reutilizável em React/TS via adaptação tipada. Nenhuma dependência de rede. Não representa a landing final ou um sistema de pagamento. Rodar `node --test starter/tests/*.test.mjs` a partir da raiz; para demo `python3 -m http.server 8080` e abrir `/starter/demo/`. O anel e os cards são ilustrações procedurais originais e placeholders explícitos. O visor mostra a webcam local somente após clique, não autentica nem identifica. O usuário pode carregar um vídeo local para experimentar scrub; ele não sai do browser. Auth, storage, pagamentos e deploy ainda são especificações para implementar. Nunca expor a demo como produto final.
+
+Motores: motion (easing/clock/arc), video-scrub (seek serial), commerce (quote/authorization/idempotence primitive). Todos têm unit tests; testes de navegador e integração a executar na fase de produção.

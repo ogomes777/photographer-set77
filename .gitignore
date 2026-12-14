@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.next/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.sql.dump
+references/media/
+references/study/
+private-photos/
+production-masters/
+*.zip
+.DS_Store
+playwright-report/
+test-results/
