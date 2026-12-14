@@ -15,3 +15,6 @@ production-masters/
 .DS_Store
 playwright-report/
 test-results/
+# local runtime data (dev DB, private storage, dev mail outbox)
+var/
+.local/

@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /resgatar
+Disallow: /entrar
+Disallow: /minhas-fotos
+Disallow: /pedido/
+Disallow: /admin
+Disallow: /api/
