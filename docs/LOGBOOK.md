@@ -3,3 +3,15 @@
 
 | Data | Commit | Fase | Decisão | Evidência | Bloqueio | Próximo passo |
 |---|---|---|---|---|---|---|
+| 2026-12-14 | 217f3ee | Baseline | Kit v0.1 importado sem alterações; tag `baseline-kit-v0.1` | árvore do kit versionada; mídia de referência fora do git (gitignored) | `verify_manifest` falha num clone novo porque `references/media` e `references/study` não são versionados | Fase 1 |
+| 2026-12-14 | 022ada9 | 1 — filme óptico | React 19 + Vite 8 + TS; `opticalState(p)` puro e reversível; scroll nativo (sem hijack); three.js lazy; portal por clip-path; arco do arquivo em DOM | `tests/unit` (motion, timeline); `docs/evidence/phase1/*` desktop e mobile; JS inicial 108 KB gzip, three 143 KB gzip lazy | sem footage A–C nem hero E: lente e bokeh procedurais rotulados; FPS não medido em aparelho real | polir callouts e arco mobile |
+| 2026-12-14 | e740b67 | 3 — backend | Postgres 16 local com RLS forçado e papéis por contexto (sem BYPASSRLS / SECURITY DEFINER); OTP HMAC + passkey; QR de 130 bits só como hash; preço no servidor; webhook assinado, idempotente e consultado no provedor; download de 120 s ligado à conta | Vitest servidor: flow 23, rls 13, auth 9, policy; resgate concorrente com 1 vencedor; EXIF/GPS removidos da entrega | sem credenciais (Postgres gerenciado, Mercado Pago, e-mail); manifesto de assinatura MP não confirmado (MP-SIG); órfãos no storage se o insert falhar | adapter de storage gerenciado e credenciais sandbox |
+| 2026-12-14 | 6a88da9 | 3 — UI | Login OTP/passkey, `/resgatar` com código no fragmento, `/minhas-fotos`, checkout dev rotulado, `/pedido/:id`, console da equipe com QR | Playwright 8/8 (desktop 5, mobile 3): fluxo pago completo, 2ª conta negada, passkey via autenticador virtual, câmera parada e zero uploads, axe 0 violações, reduced motion; `docs/evidence/phase3/*` | simulador de pagamento só em dev (proibido em produção pela config); E2E limpa rate_limits do banco dev | — |
+| 2026-12-14 | (este commit) | 0 — auditoria | Auditoria de 5 sites via Playwright/CDP; 27 vídeos inventariados; 8 repos SET77 lidos com commit registrado; matriz das 28 referências; manifesto de assets; plano de implementação | `docs/audit/*`, `docs/IMPLEMENTATION_PLAN.md` | 15 perfis só do Instagram sem domínio encontrado; 4 não pesquisados; refs.gallery respondeu 429; branch v28 do SimFly inacessível (403); agentes de projeto não carregados pelo runtime | Fases 2 e 4 |
+
+## Bloqueios abertos (2026-12-14)
+- **MEDIA:** sem mídia própria (footage A–C, hero E, retrato H, portfólio). G2 e produção bloqueados; nenhum placeholder publicado como portfólio.
+- **CREDS / DEPLOY:** nenhuma credencial (Supabase/Postgres, Mercado Pago, e-mail) e nenhuma autorização de deploy. Nada foi aplicado em produção.
+- **MP-SIG:** o formato do header `x-signature` (`ts`, `v1`) foi confirmado; a string exata do manifesto, não.
+- **LEGAL / CONTENT:** revisão LGPD e termos; bio, contatos, serviços e preços precisam de aprovação. Os preços do seed são de teste.
+- **PERF:** nenhuma medição de FPS ou trace em aparelho real; nada foi declarado.

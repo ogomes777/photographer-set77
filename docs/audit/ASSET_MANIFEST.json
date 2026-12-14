@@ -1,0 +1,1071 @@
+{
+  "schema": "photographer-set/asset-manifest@1",
+  "generated": "2026-12-14",
+  "rule": "Todo asset público tem autoria, autorização e origem. Material de referência é somente estudo e nunca vai para public/, dist/ ou storage.",
+  "published_assets": [
+    {
+      "path": "public/favicon.svg",
+      "kind": "svg",
+      "author": "PHOTOGRAPHER SET (gerado no repositório)",
+      "how": "desenhado à mão no repositório",
+      "license": "próprio do projeto",
+      "public": true,
+      "sha256": "ac1205a538dcb4a8b3accf13cbab3f0b33544e9b67f0c6e6653d0fe2e34cc952"
+    },
+    {
+      "path": "src/features/story/optics/lensModel.ts",
+      "kind": "geometria procedural",
+      "author": "PHOTOGRAPHER SET (gerado no repositório)",
+      "how": "lente de 7 elementos gerada em runtime (three.js, MIT)",
+      "license": "próprio do projeto",
+      "public": true
+    },
+    {
+      "path": "src/features/story/optics/bokehPlate.ts",
+      "kind": "textura procedural",
+      "author": "PHOTOGRAPHER SET (gerado no repositório)",
+      "how": "bokeh pintado em canvas a partir de seed; rotulado como placa procedural, não fotografia",
+      "license": "próprio do projeto",
+      "public": true
+    },
+    {
+      "path": "src/features/story/LensPoster.tsx",
+      "kind": "svg inline",
+      "author": "PHOTOGRAPHER SET (gerado no repositório)",
+      "how": "pôster vetorial da lente para fallback sem WebGL e reduced motion",
+      "license": "próprio do projeto",
+      "public": true
+    },
+    {
+      "path": "node_modules/@fontsource-variable/inter",
+      "kind": "fonte",
+      "author": "conforme metadados do pacote fontsource (campo author: Google Inc.)",
+      "license": "SIL OFL 1.1 (package.json: OFL-1.1)",
+      "version": "5.3.2",
+      "public": true
+    },
+    {
+      "path": "node_modules/@fontsource/instrument-serif",
+      "kind": "fonte",
+      "author": "conforme metadados do pacote fontsource (campo author: Google Inc.)",
+      "license": "SIL OFL 1.1 (package.json: OFL-1.1)",
+      "version": "5.3.1",
+      "public": true
+    }
+  ],
+  "synthetic_dev_media": [
+    {
+      "path": "scripts/seed-dev.ts",
+      "kind": "imagens sintéticas",
+      "how": "gradientes gerados com sharp em runtime; sem pessoas",
+      "public": false,
+      "note": "somente desenvolvimento; evento marcado TEST"
+    },
+    {
+      "path": "tests/server/harness.ts",
+      "kind": "JPEG sintético com EXIF/GPS falsos",
+      "how": "gerado em memória para provar a remoção de metadados",
+      "public": false
+    }
+  ],
+  "evidence_screenshots": [
+    {
+      "path": "docs/evidence/phase1/desktop-arquivo.jpg",
+      "sha256": "75976e871bdcfb03474bd53d667cb5a85f6dd9d57bdf6dcabf8cc5bf190ecae0",
+      "content": "captura do protótipo com dados sintéticos",
+      "public": false
+    },
+    {
+      "path": "docs/evidence/phase1/desktop-film-000.jpg",
+      "sha256": "f6a05f05caedc016c3b646fd227d8fc20ab1d026e596d43d13ea3c0e1cf6d6e6",
+      "content": "captura do protótipo com dados sintéticos",
+      "public": false
+    },
+    {
+      "path": "docs/evidence/phase1/desktop-film-006.jpg",
+      "sha256": "054086d63fb6fc05905518129050cfbc5cc7b60a2295ee74d2785449388d516c",
+      "content": "captura do protótipo com dados sintéticos",
+      "public": false
+    },
+    {
+      "path": "docs/evidence/phase1/desktop-film-020.jpg",
+      "sha256": "137680c12be8bb1f46daf1e6982fd7673bb7321d1e68386f04f4b9e8bfe70178",
+      "content": "captura do protótipo com dados sintéticos",
+      "public": false
+    },
+    {
+      "path": "docs/evidence/phase1/desktop-film-036.jpg",
+      "sha256": "2e891840ac4d58d3b35ad162347f07f3190df60e9b63f0eb9ed8f7f92d9f3c32",
+      "content": "captura do protótipo com dados sintéticos",
+      "public": false
+    },
+    {
+      "path": "docs/evidence/phase1/desktop-film-052.jpg",
+      "sha256": "27f449645923a644d78652be1cb2aad76ba1dbb9f0f0e47028a02175d06390ad",
+      "content": "captura do protótipo com dados sintéticos",
+      "public": false
+    },
+    {
+      "path": "docs/evidence/phase1/desktop-film-068.jpg",
+      "sha256": "5871a40941388434ea206aac7e427bc080e687f63db8470a7ebe9f1a117cbe91",
+      "content": "captura do protótipo com dados sintéticos",
+      "public": false
+    },
+    {
+      "path": "docs/evidence/phase1/desktop-film-080.jpg",
+      "sha256": "b5577a937646bf83ee82ef59f58e4ac94ebe594d5dffff20930a14ab2efbc660",
+      "content": "captura do protótipo com dados sintéticos",
+      "public": false
+    },
+    {
+      "path": "docs/evidence/phase1/desktop-film-090.jpg",
+      "sha256": "bb9748a9be90dd772d8696d534cf4f4324bd790855a6c6910bad1ea7986a86db",
+      "content": "captura do protótipo com dados sintéticos",
+      "public": false
+    },
+    {
+      "path": "docs/evidence/phase1/desktop-film-100.jpg",
+      "sha256": "839e02fd43bb27424df55ecea8b49bf79119a83f936d20d755ddaf4036a1cc24",
+      "content": "captura do protótipo com dados sintéticos",
+      "public": false
+    },
+    {
+      "path": "docs/evidence/phase1/desktop-fotografo.jpg",
+      "sha256": "7542a54acdf4f6b1e275a20f457f23b62bf3f25b052559c751f7ee9dd181644b",
+      "content": "captura do protótipo com dados sintéticos",
+      "public": false
+    },
+    {
+      "path": "docs/evidence/phase1/desktop-orcamento.jpg",
+      "sha256": "e7dd23755518e2e05b38174662fd82e96683efda213a1aebf42f5877498ed97a",
+      "content": "captura do protótipo com dados sintéticos",
+      "public": false
+    },
+    {
+      "path": "docs/evidence/phase1/desktop-registro.jpg",
+      "sha256": "1343544217298534aaaddae4ca85be33d7feb8986b88d8ee79aebf5e1e4f0b52",
+      "content": "captura do protótipo com dados sintéticos",
+      "public": false
+    },
+    {
+      "path": "docs/evidence/phase1/mobile-arquivo.jpg",
+      "sha256": "51b67395adc6124f28dfd4227bc9247c67eec2ca44721c913b5a0bd8dab9474b",
+      "content": "captura do protótipo com dados sintéticos",
+      "public": false
+    },
+    {
+      "path": "docs/evidence/phase1/mobile-film-000.jpg",
+      "sha256": "2f5dda296463570fd714b26893740a202a5fccaad1ebcc05f56ad20a0d0205bf",
+      "content": "captura do protótipo com dados sintéticos",
+      "public": false
+    },
+    {
+      "path": "docs/evidence/phase1/mobile-film-006.jpg",
+      "sha256": "00efe3d6f93505920722d6070afd05e9ab8da154c4695cfd0266fba450460f1b",
+      "content": "captura do protótipo com dados sintéticos",
+      "public": false
+    },
+    {
+      "path": "docs/evidence/phase1/mobile-film-020.jpg",
+      "sha256": "6bedc8865b392da81766d6cc5bb4b563567ea20fe0161ea8c9ac461285a25411",
+      "content": "captura do protótipo com dados sintéticos",
+      "public": false
+    },
+    {
+      "path": "docs/evidence/phase1/mobile-film-036.jpg",
+      "sha256": "5a75d93dadea1f56848703dbf96af769ed736c943065a2bb1bd98a5f4cc11fef",
+      "content": "captura do protótipo com dados sintéticos",
+      "public": false
+    },
+    {
+      "path": "docs/evidence/phase1/mobile-film-052.jpg",
+      "sha256": "7e69388a83f7c3a22cd7a9a94a89b4ddcdf4c104fc86c9de74d9989eecc85f86",
+      "content": "captura do protótipo com dados sintéticos",
+      "public": false
+    },
+    {
+      "path": "docs/evidence/phase1/mobile-film-068.jpg",
+      "sha256": "bfdf59f76cfd3855e210a18f394d6485e8102973a1e23d92f03a27e565bc4785",
+      "content": "captura do protótipo com dados sintéticos",
+      "public": false
+    },
+    {
+      "path": "docs/evidence/phase1/mobile-film-080.jpg",
+      "sha256": "ea2bb5f45e10f2a1a4690efc04b1c3095118ba050fdb6d44faa7ff8738ba65dd",
+      "content": "captura do protótipo com dados sintéticos",
+      "public": false
+    },
+    {
+      "path": "docs/evidence/phase1/mobile-film-090.jpg",
+      "sha256": "fc3188276acd7b6b8a1181e909a732cadd0ab7cee233ab61d62305998dd40e65",
+      "content": "captura do protótipo com dados sintéticos",
+      "public": false
+    },
+    {
+      "path": "docs/evidence/phase1/mobile-film-100.jpg",
+      "sha256": "157e0cda138fbfdd9281e7508abb972c7f0bbb6e0422ec3787b502905a4a3c66",
+      "content": "captura do protótipo com dados sintéticos",
+      "public": false
+    },
+    {
+      "path": "docs/evidence/phase1/mobile-fotografo.jpg",
+      "sha256": "9cb2835d15dccad11e981c4527673ea19a39c6f0420c2bce3ed1c29618646175",
+      "content": "captura do protótipo com dados sintéticos",
+      "public": false
+    },
+    {
+      "path": "docs/evidence/phase1/mobile-orcamento.jpg",
+      "sha256": "9df6b572dacd84d89d954cfcec8a398781f67812dc269ce11b902842d06a6818",
+      "content": "captura do protótipo com dados sintéticos",
+      "public": false
+    },
+    {
+      "path": "docs/evidence/phase1/mobile-registro.jpg",
+      "sha256": "6fdb1af9c4c3829a761365a900bd81c72d0c6f7125f76b45f8cb70605fbebcd3",
+      "content": "captura do protótipo com dados sintéticos",
+      "public": false
+    },
+    {
+      "path": "docs/evidence/phase3/01-redeem-viewfinder.jpg",
+      "sha256": "358c797e1e37b7cc09d54f8d45d5fbb0a138fe451ee22bc4ef86fce105e16884",
+      "content": "captura do protótipo com dados sintéticos",
+      "public": false
+    },
+    {
+      "path": "docs/evidence/phase3/02-my-photos-selection.jpg",
+      "sha256": "5553f1d02b4a71b654b833f092bf1356f6af1d9533a5a7ccf2ac9db7a3b48ad2",
+      "content": "captura do protótipo com dados sintéticos",
+      "public": false
+    },
+    {
+      "path": "docs/evidence/phase3/03-dev-checkout.jpg",
+      "sha256": "2e5a0d4867e6c6120e7921eb0aed9315053e946c63e8f0dd365d30977094040f",
+      "content": "captura do protótipo com dados sintéticos",
+      "public": false
+    },
+    {
+      "path": "docs/evidence/phase3/04-order-paid.jpg",
+      "sha256": "948fb0e2336ab3fe3aba0f9ce335f69259fe6d4440d87e43fa8e506d17186b21",
+      "content": "captura do protótipo com dados sintéticos",
+      "public": false
+    },
+    {
+      "path": "docs/evidence/phase3/05-my-photos-owned.jpg",
+      "sha256": "b6e861764679664b5a92dc3bcbf745efa31d45e5db7c36703d5fa46ffaf71aa5",
+      "content": "captura do protótipo com dados sintéticos",
+      "public": false
+    },
+    {
+      "path": "docs/evidence/phase3/06-admin-qr.jpg",
+      "sha256": "6285d1a8b5ccdd77a3363ea83715c358feef2a5b59be062214084797918303bf",
+      "content": "captura do protótipo com dados sintéticos",
+      "public": false
+    },
+    {
+      "path": "docs/evidence/phase3/07-mobile-my-photos-signin.jpg",
+      "sha256": "6116b4c2a7fa581a6ceea29ed612a91a726c704b5dad8ca34b9fe7d6d7994177",
+      "content": "captura do protótipo com dados sintéticos",
+      "public": false
+    }
+  ],
+  "missing_own_media": [
+    {
+      "id": "A-C",
+      "need": "footage de mão/câmera para o cap. 01 (scrub)",
+      "status": "ausente — capítulo usa a lente procedural"
+    },
+    {
+      "id": "E",
+      "need": "fotografia hero revelada pelo portal (cap. 03)",
+      "status": "ausente — placa procedural rotulada"
+    },
+    {
+      "id": "H",
+      "need": "retrato autoral do fotógrafo (cap. 06)",
+      "status": "ausente — estrutura sem imagem"
+    },
+    {
+      "id": "PORTFOLIO",
+      "need": "projetos com fotos próprias e autorização dos retratados",
+      "status": "ausente — projetos não publicados como portfólio"
+    }
+  ],
+  "reference_media": {
+    "location": "references/media, references/study (gitignored)",
+    "count": 95,
+    "files": [
+      {
+        "path": "references/media/lot-001/WhatsApp Video 2026-12-14 at 00.19.05.mp4",
+        "bytes": 1689746,
+        "sha256": "c261f6ef6d9b0978635e8ae4d788e88f733f7cf6668e9ba523e284556043d983",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/media/lot-001/WhatsApp Video 2026-12-14 at 00.20.53.mp4",
+        "bytes": 2026850,
+        "sha256": "176e3d25e26b4ae16276ff95431648dfab99f7b4198f0edf6f0a56cad365987a",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/media/lot-001/WhatsApp Video 2026-12-14 at 00.22.44.mp4",
+        "bytes": 1685344,
+        "sha256": "a9784de25591a992db6bd5c1db7d92fb8592462ab73b74cbbd06bde2c5b1f856",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/media/lot-001/WhatsApp Video 2026-12-14 at 00.25.19.mp4",
+        "bytes": 1583887,
+        "sha256": "5920f1af8e5e0215a51b023714a2496598d384dc88bfc47e96f379dfaca646bc",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/media/lot-001/WhatsApp Video 2026-12-14 at 05.06.42.mp4",
+        "bytes": 3786126,
+        "sha256": "e5b3e0cdf6f78f141a76ef9d55cc2bf40d6c130b2970220970b9d1d1869b1c26",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/media/lot-001/WhatsApp Video 2026-12-14 at 05.06.51.mp4",
+        "bytes": 5575079,
+        "sha256": "1019e7495203ec7e2e7b5ce87438f42f317d526e72208165ac1337b9f3d09912",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/media/lot-001/WhatsApp Video 2026-12-14 at 05.06.56.mp4",
+        "bytes": 3330053,
+        "sha256": "ddf71d176006eddda6381caccc04db49308ab8956aaf4cdb780c45a8d74ac2e2",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/media/lot-001/WhatsApp Video 2026-12-14 at 12.54.53.mp4",
+        "bytes": 8313676,
+        "sha256": "d38d479eb8717c8441c7469fc29f4e5183b680c7807c609f48de876102a2b25d",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/media/lot-001/WhatsApp Video 2026-12-14 at 12.58.28.mp4",
+        "bytes": 4072803,
+        "sha256": "4dd0a57474b60537004c8eb3ce43707c0b9aba0cf740eee93d40b91473727c6f",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/media/lot-001/WhatsApp Video 2026-12-14 at 13.00.59.mp4",
+        "bytes": 2240445,
+        "sha256": "9c02d6eccf07896db8af3eb240a8153931dd891dfd3c49e479c13d2edbf93c72",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/media/lot-002/WhatsApp Video 2026-12-14 at 13.49.59.mp4",
+        "bytes": 3622437,
+        "sha256": "7fb548fcf281f44de5f3baf4ec28731f056ad029b5d4d8f25d8e99e3f3489ba4",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/media/lot-002/WhatsApp Video 2026-12-14 at 13.50.05.mp4",
+        "bytes": 1863027,
+        "sha256": "067a03bbca841605203f40b5b4533f0874aa7224593e929f32b8e5431e2c953b",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/media/lot-002/WhatsApp Video 2026-12-14 at 13.50.09.mp4",
+        "bytes": 1521065,
+        "sha256": "033ac0cce0b2c2f4a8aa28e3386908e23d84ddf5a30fa79627ec97c8d4d62bd1",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/media/lot-002/WhatsApp Video 2026-12-14 at 13.50.12.mp4",
+        "bytes": 1254433,
+        "sha256": "5ce66fd9d5dfe16b3554481730d19f38b0250ed42788307f9fef33aecda0b1b5",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/media/lot-002/WhatsApp Video 2026-12-14 at 13.50.18.mp4",
+        "bytes": 1960608,
+        "sha256": "83199a49cad6f202a31d4690b621475b7ae91ac7d851eff6f029b7c04e4198b4",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/media/lot-002/WhatsApp Video 2026-12-14 at 13.50.21.mp4",
+        "bytes": 1129450,
+        "sha256": "a5dba0a3595ec98150a82c0f6a241c174ccf2d91aef650fa17386aa175163361",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/media/lot-002/WhatsApp Video 2026-12-14 at 13.50.40.mp4",
+        "bytes": 5903634,
+        "sha256": "d82d701600bf00652e03ebf3f1c85a16cdef7a4fd79b95ebc5fa48daf05be62b",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/media/lot-002/WhatsApp Video 2026-12-14 at 13.50.45.mp4",
+        "bytes": 1390162,
+        "sha256": "7498a03aabea75d0c872287c883802286450f9881066c8390c8955e157708d16",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/media/lot-002/WhatsApp Video 2026-12-14 at 13.50.49.mp4",
+        "bytes": 1303054,
+        "sha256": "663795363c613c21c200cf950cefc185324fba9c4b953b089be567fd7b5b456b",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/media/lot-002/WhatsApp Video 2026-12-14 at 13.50.53.mp4",
+        "bytes": 1261378,
+        "sha256": "b64e21234c300c4d7123e5c98d5d7413f35176231d68634085090b06b951dd4e",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/media/lot-002/WhatsApp Video 2026-12-14 at 13.50.56.mp4",
+        "bytes": 1250482,
+        "sha256": "b902267a3635892f4cdeaa56f4dda5b8979f8e106942a8e2fd97550c9b5cab97",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/media/lot-002/WhatsApp Video 2026-12-14 at 13.51.05.mp4",
+        "bytes": 2991641,
+        "sha256": "b315c806bda756d079c2c5e72f2530ec07dccc8f1c718facae873359723ad335",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/media/lot-002/WhatsApp Video 2026-12-14 at 13.51.14.mp4",
+        "bytes": 3157042,
+        "sha256": "7d1d2cd95d972f6de108a0ad1aa33a5604acd0eb98b1230f19f206755934d1cc",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/media/lot-002/WhatsApp Video 2026-12-14 at 13.51.27.mp4",
+        "bytes": 3647255,
+        "sha256": "a6024c0ce6c40774bbde91e467c6c7588a36db9e06d6141dce3595f3cfe2e104",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/media/lot-002/WhatsApp Video 2026-12-14 at 13.51.32.mp4",
+        "bytes": 1711367,
+        "sha256": "65830452b2548594adf83becb7ccee328517184a1374c55bae86c7e112abaa8a",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/media/lot-002/WhatsApp Video 2026-12-14 at 13.51.39.mp4",
+        "bytes": 2081231,
+        "sha256": "f2b0b185cf80f2e97430168c92ca2965067ac94c59a801923c82597c5c6df57a",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/media/lot-002/WhatsApp Video 2026-12-14 at 13.51.50.mp4",
+        "bytes": 2998288,
+        "sha256": "077b9b10ea725ebd284e82d6156db9837706e7f61bf338f2d61a37abbcff54d6",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-001/PHOTOGRAPHER7_LOTE001.md",
+        "bytes": 6983,
+        "sha256": "ce4f34b81f34485f84611c1cc073529a4114ca41be2a9dcf63d45053d5e38e34",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-001/PHOTOGRAPHER7_frame_scan.json",
+        "bytes": 12050,
+        "sha256": "35b1054f9ee3942ea563f1e36eb6da29b58c7a2cd3d3d5ed20ac0447f55e7a44",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-001/briefings/Aperture_Row.txt",
+        "bytes": 19626,
+        "sha256": "ea25fce63fdc73f49484dea1bd80e1af813f39e781451a364c92ecec31047bbb",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-001/briefings/Mainframe.md",
+        "bytes": 3917,
+        "sha256": "0a5b3797cd7e006ca93410e89f3bee937e45683e57b0737d7eb3ad6402c6e438",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-001/briefings/Tidewell.txt",
+        "bytes": 22151,
+        "sha256": "bfcd01bb6c9726780cd8412df55f5683b027b7deefefb548725b3ff6f6d68afa",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-001/briefings/original-upload-1.txt",
+        "bytes": 22151,
+        "sha256": "bfcd01bb6c9726780cd8412df55f5683b027b7deefefb548725b3ff6f6d68afa",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-001/briefings/original-upload-2.txt",
+        "bytes": 19626,
+        "sha256": "ea25fce63fdc73f49484dea1bd80e1af813f39e781451a364c92ecec31047bbb",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-001/pranchas/sheet_00.19.05.jpg",
+        "bytes": 106113,
+        "sha256": "0e3a61eef6bcd19a5464e6dafc56bfb8374b358708b5aa2f334dfcad8082b834",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-001/pranchas/sheet_00.20.53.jpg",
+        "bytes": 95237,
+        "sha256": "24c758a72670fd1f3ad029fa562ab078f05b77503c9ce637c514410c2e551ec0",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-001/pranchas/sheet_00.22.44.jpg",
+        "bytes": 123156,
+        "sha256": "ddbdf634e33c6f2577465eb588acffae4b9b30e0be98958790290b62b19b2fda",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-001/pranchas/sheet_00.25.19.jpg",
+        "bytes": 120400,
+        "sha256": "bfaee5622138cd61453079602d10df937fbdd07e87e7b1b3cdec037590e2b1cd",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-001/pranchas/sheet_05.06.42.jpg",
+        "bytes": 122558,
+        "sha256": "8dc6771470b0e17ba5c977a2940d5679f4cd2eb30fb3954c064d7185bb33a949",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-001/pranchas/sheet_05.06.51.jpg",
+        "bytes": 196221,
+        "sha256": "9009424d8c2fe7a4718c79b667e74a70d964a780551f019928574cc469768485",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-001/pranchas/sheet_05.06.56.jpg",
+        "bytes": 111257,
+        "sha256": "507df56bdbf3fa4b1178fff69c4be2387869a69d235db35300b44a68ab22c716",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-001/pranchas/sheet_12.54.53.jpg",
+        "bytes": 192636,
+        "sha256": "818e8d2286b01e6673420fa52394fbfcf7bebe4a62b7c0f6d2d3325da40fc12c",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-001/pranchas/sheet_12.58.28.jpg",
+        "bytes": 103472,
+        "sha256": "c35977ff207fba95f85373aa64a5e418c3d2d47f7658da31e4a41c74fce867ec",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-001/pranchas/sheet_13.00.59.jpg",
+        "bytes": 82431,
+        "sha256": "fdac58865ebb57054b4c7d3572815468bde504ce32af9821a2c60ac93a0c34e5",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-002/LOTE002.md",
+        "bytes": 19616,
+        "sha256": "a3be8bb19b71cb00e65ba6bb122cbe0af63b5223bfdf6a34de14f08344967db5",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-002/contact-sheets/detail0.jpg",
+        "bytes": 129096,
+        "sha256": "305080f6301694096d1529a639ce6f020916ab735edd0821bdc7b777b67de05b",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-002/contact-sheets/detail1.jpg",
+        "bytes": 147304,
+        "sha256": "b18ccae966f93fdfc19f130c7e957931d7e50c2dc5f76b4bfcc4abb85380fa15",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-002/contact-sheets/detail2.jpg",
+        "bytes": 125045,
+        "sha256": "cb012f2f8dc43154e2fa655c0251a4adc83ca298d04f86bdcfdaf6539d9f19a2",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-002/contact-sheets/detail3.jpg",
+        "bytes": 146130,
+        "sha256": "8f62df1049f0dbec30c599bd818b8816cba84b49d059caddb3f9248f0a3fd8d7",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-002/contact-sheets/detail4.jpg",
+        "bytes": 141901,
+        "sha256": "9866621e0188d73f69ca16b636f70d72a214fda69ec69ce1e1914fc59be22398",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-002/contact-sheets/detail5.jpg",
+        "bytes": 146931,
+        "sha256": "cdba291c57e159916d5dbb36276af6deff0d626a765a7833554f12d2f910bde0",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-002/contact-sheets/detail6.jpg",
+        "bytes": 131716,
+        "sha256": "71b1dce1ad970923205080d2b26a181ef4390aeda50db1ff6af1be356992d5af",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-002/contact-sheets/detail7.jpg",
+        "bytes": 130653,
+        "sha256": "703b5846bbea8ee7959c4d83683c9e40b0a2ec691943f1f8d32647ae145de7a1",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-002/contact-sheets/detail8.jpg",
+        "bytes": 66697,
+        "sha256": "1eea3c737615f85e8a9f60d288bd3a2f79489d91767e8ac7904c1b052dae3896",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-002/contact-sheets/overview0.jpg",
+        "bytes": 269021,
+        "sha256": "4db876659cc1c340643c7b05b332565cd92faac6a3d80f4ebcbb5cae12101a6a",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-002/contact-sheets/overview1.jpg",
+        "bytes": 256018,
+        "sha256": "7254b7624fe4eeba0f35164be4222838f99f5dfd6e96d9d5510c5371626a295d",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-002/contact-sheets/overview2.jpg",
+        "bytes": 288444,
+        "sha256": "16bcae7f7e98ff699adb8a3bdac918e14ed4d02073f3c029c42066306f600406",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-002/contact-sheets/overview3.jpg",
+        "bytes": 260968,
+        "sha256": "99adf8b619feb6471d701305ebfa2f4f3f9faec4373aab80410096151786e475",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-002/contact-sheets/overview4.jpg",
+        "bytes": 58687,
+        "sha256": "a350b87c6991216433e5912bde6e2786809bd5717a6ddfb107a1f0ef75bd050c",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-002/frames/13.49.59.jpg",
+        "bytes": 317650,
+        "sha256": "53b8541e6e4ac9e2bf2c5fd78bf09b85489e453d0ddc09f6c671889b30311bb8",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-002/frames/13.49.59.json",
+        "bytes": 46457,
+        "sha256": "bbd7764979440251aba34d6244badcb6f5395acc652a8215cba0941ffa49696b",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-002/frames/13.50.05.jpg",
+        "bytes": 397268,
+        "sha256": "414fb091e3469987306c17beee06db0e78218175b977c81409339cd6b232613d",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-002/frames/13.50.05.json",
+        "bytes": 25998,
+        "sha256": "cb838ef1a3767ac3d5d2635610939874af43946e46dec9df3c47e73cc00460bf",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-002/frames/13.50.09.jpg",
+        "bytes": 402577,
+        "sha256": "6267eee554282eea368ba96ecf8b7935406c46e9e0ceaf61966279eb1ebafad0",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-002/frames/13.50.09.json",
+        "bytes": 21560,
+        "sha256": "c538f8cd1007b42c00e3c7a56a9eacb8070020ce5d9cbc62ca75f2392f886bb8",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-002/frames/13.50.12.jpg",
+        "bytes": 401748,
+        "sha256": "11ebead7b80a2436de3610c64babd41de99f81a6f71b98e89d2791df30fefaf0",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-002/frames/13.50.12.json",
+        "bytes": 13118,
+        "sha256": "0407a0613840e9793675cacf624dfb00677b5303bb6a8cd5fb46e9a120e0b8bb",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-002/frames/13.50.18.jpg",
+        "bytes": 319466,
+        "sha256": "04e83b61e4547bfefb52bb74db0b0d23036c6fbcee565311de92b7e953b8b0bb",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-002/frames/13.50.18.json",
+        "bytes": 24264,
+        "sha256": "8903f2bced2f3aabcf348a094fceef2794be839c66c3bf9e7839ac4892662ab0",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-002/frames/13.50.21.jpg",
+        "bytes": 366994,
+        "sha256": "123c80dffe04c7e70d784d2ef63050b844c9954c715987b8a2c05cd208197ba0",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-002/frames/13.50.21.json",
+        "bytes": 12884,
+        "sha256": "ce3c6ca2e37f0520c7fc546b6ea09c78b53d42d8b5d5347b73a474bf9a2a39ba",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-002/frames/13.50.40.jpg",
+        "bytes": 407758,
+        "sha256": "04f7546a55b8e261d6c5396254cde19ec1b3b9856bc598dc8c3f103ca187e9aa",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-002/frames/13.50.40.json",
+        "bytes": 101498,
+        "sha256": "a8aa60799061b40b6ca223471ccd07c2e159e0ef594b2f7bd2f0ce566c1986b1",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-002/frames/13.50.45.jpg",
+        "bytes": 351874,
+        "sha256": "ba786a6a27351aa666d5c8192409626333b8901fc56f6d8dae63eb130a512d3f",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-002/frames/13.50.45.json",
+        "bytes": 17843,
+        "sha256": "4aeb5957fb9d63fc5e0e1231a6bf64cc89756f448aae5ae7a4f770794efd785d",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-002/frames/13.50.49.jpg",
+        "bytes": 397091,
+        "sha256": "87ca60858e74cf67b5abcc570e38a1c5bf958d5c5b6a083829a91985a736ee7a",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-002/frames/13.50.49.json",
+        "bytes": 16488,
+        "sha256": "ce48f8b167f26d1b1a71368978b5d0d28275fac01bcb1f7992d2ede073e7fdf8",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-002/frames/13.50.53.jpg",
+        "bytes": 394106,
+        "sha256": "be3a1fac1e3b9cb01f814e50ef280dc9449ed9977a384671bd0f1296833d6f15",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-002/frames/13.50.53.json",
+        "bytes": 15454,
+        "sha256": "37b984fab17f5a221d14f59dbe0337cc2969d5db05204f6ae7a1f3a822935c72",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-002/frames/13.50.56.jpg",
+        "bytes": 400195,
+        "sha256": "33204df725d775bd3402c88708c9771c69fbce45cb0cf446ed72558b91515fca",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-002/frames/13.50.56.json",
+        "bytes": 15653,
+        "sha256": "7e08aff809087b00670ed0928e26978a0a60c49baeb7b786624c7fcd31e25266",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-002/frames/13.51.05.jpg",
+        "bytes": 392635,
+        "sha256": "791744f9335aceb94a0b4f3145803c509c60eb3ca247b3ee56b6df102c43e41e",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-002/frames/13.51.05.json",
+        "bytes": 36657,
+        "sha256": "12b312c3021ab0e6bf99b33b7ea763536f3cfb4c531dfaef73766210b323978f",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-002/frames/13.51.14.jpg",
+        "bytes": 420108,
+        "sha256": "21ca79fe8cb07801c85a9a42dc49354e0110b69c2862ec99d1795d444ea2da0b",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-002/frames/13.51.14.json",
+        "bytes": 38800,
+        "sha256": "c72780c41d7d0baf64c2effe95dc43838eeaeb5c63ac37b43ae46388c43d92b1",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-002/frames/13.51.27.jpg",
+        "bytes": 306348,
+        "sha256": "4feabdb071a154b0f61929ec9af8c0b175602f8aa3f6e0ebb62e703fcca53f5a",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-002/frames/13.51.27.json",
+        "bytes": 54148,
+        "sha256": "c27da5867740fd6384d2f6f2dc30e3b94359047f746505f9dc28141a8c24af48",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-002/frames/13.51.32.jpg",
+        "bytes": 454653,
+        "sha256": "ddb21fc351626be15df9c3e5cb7e50a609002c3234f0a6a8a70a0fc476e1fec3",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-002/frames/13.51.32.json",
+        "bytes": 22008,
+        "sha256": "e3aaa96c5f53da88c9c7163116fb7ba854c53bda518c9a8f92eee767bce3d91d",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-002/frames/13.51.39.jpg",
+        "bytes": 248988,
+        "sha256": "67f2425a72f195f5bae447d660984aacc3af5992e498dee6ac74b9e23701dcde",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-002/frames/13.51.39.json",
+        "bytes": 27290,
+        "sha256": "4cd761b93a181072264c29ae8fb36a065475bbc05fe3329b1c80ef8c601c1b97",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-002/frames/13.51.50.jpg",
+        "bytes": 286644,
+        "sha256": "05a67927d246f18f4fbb500f2d14d6e3fb04219c4545bf9ab858152bdeae05b9",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-002/frames/13.51.50.json",
+        "bytes": 48873,
+        "sha256": "7e2e1411e5b3c57e6964103500991b46dce36a6acbeaf6c0a501ba2e10c1814c",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-002/inventario.json",
+        "bytes": 5634,
+        "sha256": "8337770db276b90e7d8790f8419b85daf5bcfeb4b7187743aba2b90260d5e923",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      },
+      {
+        "path": "references/study/lot-002/original/WhatsApp Image 2026-12-14 at 13.51.15.jpeg",
+        "bytes": 64964,
+        "sha256": "52f7e8735fffbf07b2cef9e9e7564a1a91b43a6963f3e14934b8b16c95467542",
+        "use": "somente estudo; não licenciado para publicação",
+        "versioned": false,
+        "public": false
+      }
+    ]
+  },
+  "reference_urls": {
+    "source": "references/ASSET_URLS.csv",
+    "rows": 73,
+    "downloaded": 0,
+    "by_status": {
+      "URL literal; estudo, disponibilidade/direitos não confirmados\"\r": 16,
+      "URL construída a partir de ID documentado; não baixado\r": 36,
+      "URL construída a partir de prefixo documentado; não baixado\r": 15,
+      "site de referência; acesso/ licença conforme INDEX\r": 5,
+      "URL literal; estudo, disponibilidade/direitos não confirmados": 1
+    }
+  }
+}
