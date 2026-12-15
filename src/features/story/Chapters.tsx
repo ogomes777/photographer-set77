@@ -39,7 +39,7 @@ export function StoryChapter() {
   const lp = useLocalePath();
   const project = PROJECTS[0]!;
   return (
-    <section aria-labelledby="historia-title" className="gutter grid gap-12 py-28 md:grid-cols-12">
+    <section id="historia" aria-labelledby="historia-title" className="gutter grid gap-12 py-28 md:grid-cols-12">
       <div className="md:col-span-6">
         <ChapterHead n={t.n} label={t.label} title={t.title} id="historia-title" />
       </div>

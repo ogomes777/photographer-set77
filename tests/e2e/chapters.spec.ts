@@ -35,7 +35,8 @@ test('chapter rail: real links, active chapter follows scroll, keyboard reaches 
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   const rail = page.getByRole('navigation', { name: 'Capítulos' });
-  await expect(rail.getByRole('link')).toHaveCount(9);
+  await expect(rail.getByRole('link')).toHaveCount(10);
+  await expect(rail.getByRole('link', { name: '06 A parede' })).toBeAttached();
   await at(page, 'manifesto', 0.5);
   await expect(rail.getByRole('link', { name: /Manifesto/ })).toHaveAttribute('aria-current', 'true');
   await rail.getByRole('link', { name: /A parede/ }).focus();

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// Chapter 03 · ritual (docs/audit/kinoria/animation-blueprints.md, acceptance 1–8). Synthetic, local, no network.
+// Chapter 05 · ritual (docs/audit/kinoria/animation-blueprints.md, acceptance 1–8). Synthetic, local, no network.
 async function openRitual(page: Page) {
   await page.goto('/');
   await page.locator('#ritual').waitFor();

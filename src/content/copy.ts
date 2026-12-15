@@ -24,24 +24,24 @@ const pt = {
   },
   ch03: { n: '03', label: 'O instante', title: 'Um olhar. Infinitas histórias.' },
   ch04: {
-    n: '04', label: 'O arquivo', title: 'Trabalhos selecionados',
+    n: '07', label: 'O arquivo', title: 'Trabalhos selecionados',
     intro: 'O acervo abre por projeto. Só entram aqui categorias com material próprio e autorizado.',
     filters: ['Retratos', 'Eventos', 'Marcas', 'Editorial'],
     curating: 'Em curadoria',
     prev: 'Projeto anterior', next: 'Próximo projeto', open: 'Abrir projeto', frames: 'Quadros do arquivo',
   },
-  ch05: { n: '05', label: 'A história', title: 'Cada história tem seu próprio ritmo.', cta: 'Ver o projeto' },
+  ch05: { n: '08', label: 'A história', title: 'Cada história tem seu próprio ritmo.', cta: 'Ver o projeto' },
   ch06: {
-    n: '06', label: 'O fotógrafo', title: 'Pedro Masson.', subtitle: 'Fotografia que acontece de verdade.',
+    n: '09', label: 'O fotógrafo', title: 'Pedro Masson.', subtitle: 'Fotografia que acontece de verdade.',
     body: 'Fotógrafo com origem em Araxá, Minas Gerais. Fotografa pessoas, eventos e marcas com luz controlada e presença discreta.',
   },
   ch07: {
-    n: '07', label: 'Seu registro', title: 'Você estava lá. Encontre seu registro.',
+    n: '10', label: 'Seu registro', title: 'Você estava lá. Encontre seu registro.',
     body: 'Recebeu um cartão com QR ou código durante a sessão? Ele dá acesso só às fotos associadas a você, depois que você confirmar sua conta.',
     cta: 'Resgatar minhas fotos',
   },
   ch08: {
-    n: '08', label: 'Próximo frame', title: 'Vamos criar o próximo frame?', cta: 'Solicitar orçamento',
+    n: '11', label: 'Próximo frame', title: 'Vamos criar o próximo frame?', cta: 'Solicitar orçamento',
     services: [
       { name: 'Retratos', text: 'Sessões individuais e de família, em estúdio ou locação.' },
       { name: 'Eventos', text: 'Cobertura com entrega privada por QR, sem álbum público.' },
@@ -89,14 +89,14 @@ const en: Copy = {
   },
   ch03: { n: '03', label: 'The moment', title: 'One look. Endless stories.' },
   ch04: {
-    n: '04', label: 'The archive', title: 'Selected work', intro: 'The archive opens by project. Only categories with own, authorised material appear here.',
+    n: '07', label: 'The archive', title: 'Selected work', intro: 'The archive opens by project. Only categories with own, authorised material appear here.',
     filters: ['Portraits', 'Events', 'Brands', 'Editorial'], curating: 'In curation', prev: 'Previous project', next: 'Next project', open: 'Open project', frames: 'Archive frames',
   },
-  ch05: { n: '05', label: 'The story', title: 'Every story keeps its own rhythm.', cta: 'See the project' },
-  ch06: { n: '06', label: 'The photographer', title: 'Pedro Masson.', subtitle: 'Photography that really happens.', body: 'Photographer from Araxá, Minas Gerais, Brazil. He photographs people, events and brands with controlled light and a quiet presence.' },
-  ch07: { n: '07', label: 'Your shot', title: 'You were there. Find your shot.', body: 'Got a card with a QR or code during your session? It unlocks only the photos associated with you, once you confirm your account.', cta: 'Redeem my photos' },
+  ch05: { n: '08', label: 'The story', title: 'Every story keeps its own rhythm.', cta: 'See the project' },
+  ch06: { n: '09', label: 'The photographer', title: 'Pedro Masson.', subtitle: 'Photography that really happens.', body: 'Photographer from Araxá, Minas Gerais, Brazil. He photographs people, events and brands with controlled light and a quiet presence.' },
+  ch07: { n: '10', label: 'Your shot', title: 'You were there. Find your shot.', body: 'Got a card with a QR or code during your session? It unlocks only the photos associated with you, once you confirm your account.', cta: 'Redeem my photos' },
   ch08: {
-    n: '08', label: 'Next frame', title: 'Shall we make the next frame?', cta: 'Request a quote',
+    n: '11', label: 'Next frame', title: 'Shall we make the next frame?', cta: 'Request a quote',
     services: [
       { name: 'Portraits', text: 'Individual and family sessions, studio or location.' },
       { name: 'Events', text: 'Coverage with private QR delivery, no public album.' },

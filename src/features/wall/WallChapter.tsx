@@ -76,10 +76,11 @@ export function WallChapter() {
         return current !== target;
       });
       const onScroll = () => { read(); clock.wake(); };
-      const io = new IntersectionObserver(([e]) => { visible = !!e?.isIntersecting; if (visible) clock.wake(); }, { rootMargin: '100px 0px' });
+      const io = new IntersectionObserver(([e]) => { visible = !!e?.isIntersecting; if (visible) { measure(); read(); clock.wake(); } }, { rootMargin: '100px 0px' });
       io.observe(el);
       const ro = new ResizeObserver(() => { measure(); read(); draw(); });
       ro.observe(stage);
+      ro.observe(document.body); // a height change above moves this chapter's top
       window.addEventListener('scroll', onScroll, { passive: true });
       cleanups.push(() => { io.disconnect(); ro.disconnect(); window.removeEventListener('scroll', onScroll); });
       measure(); read(); current = target; draw();

@@ -1,5 +1,5 @@
 /**
- * Chapter 03 · O ritual. The section and its copy ship with the landing; the interactive stage is a
+ * Chapter 05 · O ritual. The section and its copy ship with the landing; the interactive stage is a
  * lazy chunk mounted only when the visitor approaches it (no cost for those who never scroll here).
  * The ritual is optional and isolated from the commercial flow: it never touches session, API or storage.
  */

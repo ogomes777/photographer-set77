@@ -4,6 +4,7 @@ import { tileMix, wallState } from '../../src/features/wall/wallTimeline.ts';
 import { nudge, spawn, step } from '../../src/features/closing/canisters.ts';
 import { chaptersCopy } from '../../src/content/chapters-copy.ts';
 import { ritualCopy } from '../../src/content/ritual-copy.ts';
+import { copy } from '../../src/content/copy.ts';
 import { LAB_SCENES } from '../../src/features/ritual/scenes.ts';
 
 describe('scrambleText', () => {
@@ -86,8 +87,17 @@ describe('chapters copy', () => {
   it('the wall reads scene ids from the ritual copy in plate order', () => {
     for (const l of ['pt', 'en'] as const) expect(Object.keys(ritualCopy[l].finder.scenes)).toEqual(LAB_SCENES.map((s) => s.id));
   });
+  it('numbers follow page order everywhere (rail = eyebrows)', () => {
+    const ns = chaptersCopy.pt.rail.items.map(([, n]) => Number(n));
+    expect(ns).toEqual([...ns].sort((a, b) => a - b));
+    expect(new Set(ns).size).toBe(ns.length);
+    const pt = copy.pt, r = Object.fromEntries(chaptersCopy.pt.rail.items.map(([id, n]) => [id, n]));
+    expect([r.filme, r.arquivo, r.historia, r.fotografo, r.registro, r.orcamento]).toEqual([pt.ch01.n, pt.ch04.n, pt.ch05.n, pt.ch06.n, pt.ch07.n, pt.ch08.n]);
+    expect(ritualCopy.pt.eyebrow.startsWith(r.ritual!)).toBe(true);
+    for (const [k, id] of [['statement', 'manifesto'], ['wall', 'parede'], ['credits', 'creditos']] as const) expect(chaptersCopy.pt[k].eyebrow.startsWith(r[id]!)).toBe(true);
+  });
   it('pt and en have the same shape and rail ids', () => {
-    expect(chaptersCopy.en.rail.items.map(([id]) => id)).toEqual(chaptersCopy.pt.rail.items.map(([id]) => id));
+    expect(chaptersCopy.en.rail.items.map(([id, n]) => id + n)).toEqual(chaptersCopy.pt.rail.items.map(([id, n]) => id + n));
     expect(chaptersCopy.en.statement.phrases).toHaveLength(chaptersCopy.pt.statement.phrases.length);
     expect(chaptersCopy.en.credits.rows).toHaveLength(chaptersCopy.pt.credits.rows.length);
   });

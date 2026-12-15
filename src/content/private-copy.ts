@@ -13,7 +13,7 @@ const pt = {
     devMail: 'Ambiente de desenvolvimento: o código aparece em /dev/mailbox (nenhum e-mail é enviado).',
   },
   redeem: {
-    eyebrow: 'Capítulo 07 · Registro', title: 'Resgatar suas fotos',
+    eyebrow: 'Capítulo 10 · Registro', title: 'Resgatar suas fotos',
     lead: 'Digite o código do cartão entregue pelo fotógrafo ou abra o link do QR. O código vincula as fotos desta sessão à sua conta — uma única vez.',
     code: 'Código do cartão', submit: 'Vincular fotos', placeholder: 'XXXXX-XXXXX-XXXXX-XXXXX-XXXXX-X',
     fromQr: 'Código lido do link do QR. Confira e confirme.',
@@ -64,7 +64,7 @@ const en: Copy = {
     devMail: 'Development environment: the code is shown at /dev/mailbox (no email is sent).',
   },
   redeem: {
-    eyebrow: 'Chapter 07 · Register', title: 'Claim your photos',
+    eyebrow: 'Chapter 10 · Register', title: 'Claim your photos',
     lead: 'Type the code from the card the photographer gave you, or open the QR link. It links this session’s photos to your account — once.',
     code: 'Card code', submit: 'Link photos', placeholder: 'XXXXX-XXXXX-XXXXX-XXXXX-XXXXX-X',
     fromQr: 'Code read from the QR link. Check it and confirm.',

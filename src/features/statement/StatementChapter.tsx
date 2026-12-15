@@ -74,10 +74,12 @@ export function StatementChapter() {
       return current !== target;
     });
     const onScroll = () => { read(); clock.wake(); };
-    const io = new IntersectionObserver(([e]) => { visible = !!e?.isIntersecting; if (visible) clock.wake(); }, { rootMargin: '100px 0px' });
+    // re-measure on entry too: content above may have changed height since the last measure
+    const io = new IntersectionObserver(([e]) => { visible = !!e?.isIntersecting; if (visible) { measure(); read(); clock.wake(); } }, { rootMargin: '100px 0px' });
     io.observe(el);
     const ro = new ResizeObserver(() => { measure(); read(); clock.wake(); });
     ro.observe(el);
+    ro.observe(document.body); // any height change above moves this chapter's top
     window.addEventListener('scroll', onScroll, { passive: true });
     measure(); read(); clock.wake();
     return () => { clock.dispose(); io.disconnect(); ro.disconnect(); window.removeEventListener('scroll', onScroll); };

@@ -21,10 +21,10 @@ export function ChapterRail() {
   return (
     <nav aria-label={t.nav} className="chapter-rail" data-testid="chapter-rail">
       <ol>
-        {t.items.map(([id, label], i) => (
+        {t.items.map(([id, n, label]) => (
           <li key={id}>
             <a href={`#${id}`} aria-current={active === id ? 'true' : undefined}>
-              <span className="chapter-rail__n">{String(i + 1).padStart(2, '0')}</span>
+              <span className="chapter-rail__n">{n}</span>
               <span className="chapter-rail__label">{label}</span>
             </a>
           </li>
