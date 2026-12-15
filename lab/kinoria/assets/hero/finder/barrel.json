@@ -1,0 +1,16 @@
+{
+ "source": "뷰파인더.png",
+ "W": 1672,
+ "H": 941,
+ "aperture": {
+  "x0": 0.312,
+  "y0": 0.302,
+  "x1": 0.712,
+  "y1": 0.768
+ },
+ "inset": 0.038,
+ "feather": 11,
+ "alphaFloor": 16,
+ "apertureAspect": 1.5251786748641978,
+ "exitScaleToClear": 2.56
+}

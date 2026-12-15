@@ -1,0 +1,5 @@
+# KINORIA -- open to search engines since 2026-09-30 (the owner: "검색엔진 차단 풀어줘").  Before, every crawler but the
+# link-preview readers was turned away here and every response said noindex.  Now only the vercel.app alias of the same
+# deployment still says noindex (vercel.json, by host), so the site is indexed once, at kinoria.studio.
+User-agent: *
+Allow: /

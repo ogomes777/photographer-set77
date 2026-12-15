@@ -1,26 +1,125 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": "vite",
-  "installCommand": "npm ci",
-  "buildCommand": "npm run build",
+  "framework": null,
+  "installCommand": "node --version",
+  "buildCommand": "python3 tools/materialize_kinoria.py && node tools/build_kinoria.mjs",
   "outputDirectory": "dist",
   "trailingSlash": false,
   "rewrites": [
-    { "source": "/((?!assets/|og/|api/|favicon\\.svg|robots\\.txt|sitemap\\.xml).*)", "destination": "/index.html" }
+    {
+      "source": "/details",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/shot",
+      "destination": "/bench/film_bench.html"
+    },
+    {
+      "source": "/archive",
+      "destination": "/bench/film_bench.html"
+    },
+    {
+      "source": "/about",
+      "destination": "/bench/film_bench.html"
+    }
   ],
   "headers": [
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "X-Frame-Options", "value": "DENY" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "Permissions-Policy", "value": "camera=(self), microphone=(), geolocation=(), payment=()" }
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(self), microphone=(), geolocation=(), payment=()"
+        }
       ]
     },
     {
       "source": "/assets/(.*)",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/luz",
+      "destination": "/details",
+      "permanent": false
+    },
+    {
+      "source": "/instante",
+      "destination": "/details",
+      "permanent": false
+    },
+    {
+      "source": "/manifesto",
+      "destination": "/about",
+      "permanent": false
+    },
+    {
+      "source": "/camera",
+      "destination": "/details",
+      "permanent": false
+    },
+    {
+      "source": "/trabalhos",
+      "destination": "/archive",
+      "permanent": false
+    },
+    {
+      "source": "/historia",
+      "destination": "/about",
+      "permanent": false
+    },
+    {
+      "source": "/pedro-masson",
+      "destination": "/about",
+      "permanent": false
+    },
+    {
+      "source": "/minhas-fotos",
+      "destination": "/details",
+      "permanent": false
+    },
+    {
+      "source": "/orcamento",
+      "destination": "/details",
+      "permanent": false
+    },
+    {
+      "source": "/servicos",
+      "destination": "/details",
+      "permanent": false
+    },
+    {
+      "source": "/creditos",
+      "destination": "/about",
+      "permanent": false
+    },
+    {
+      "source": "/resgatar",
+      "destination": "/details",
+      "permanent": false
+    },
+    {
+      "source": "/eventos",
+      "destination": "/details",
+      "permanent": false
     }
   ]
 }

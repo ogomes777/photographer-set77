@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "PHOTOGRAPHER SET — by Pedro Masson · Powered by SET77 Labs",
+  "description": "PHOTOGRAPHER SET \u2014 by Pedro Masson \u00b7 Powered by SET77 Labs",
   "engines": {
     "node": ">=22.12"
   },
@@ -21,7 +21,9 @@
     "verify:manifest": "python3 scripts/verify_manifest.py",
     "db:setup": "node --env-file=.env.local --experimental-strip-types scripts/db-setup.ts",
     "test:server": "vitest run tests/server",
-    "db:seed": "node --env-file=.env.local --experimental-strip-types scripts/seed-dev.ts"
+    "db:seed": "node --env-file=.env.local --experimental-strip-types scripts/seed-dev.ts",
+    "dev:kinoria": "python3 tools/serve_kinoria.py",
+    "build:kinoria": "node tools/build_kinoria.mjs"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",

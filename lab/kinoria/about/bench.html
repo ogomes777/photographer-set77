@@ -1,0 +1,2448 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <!--  ── THE PAGE DRAWS AT MOST ~120 TIMES A SECOND (2026-09-24, the owner's 240 Hz panel) ─────────────────────────
+          requestAnimationFrame is paced here, before any other script: a callback runs on a refresh only when the time
+      since the last drawn refresh plus half of this refresh reaches 8 ms -- every 2nd refresh at 240 Hz, every 3rd at
+      360, every one at 165 and below.  Decided from THIS refresh's length, not a measured rate (2026-09-24 night: the
+      owner's panel is 120 Hz idle and 240 Hz the moment the wheel moves -- Windows dynamic refresh -- and a median
+      of the last 32 gaps followed each flip 16-32 frames late, mis-pacing every scroll's start and end).  Every callback
+          runs on every 2nd refresh (360 Hz: every 3rd) and never on the ones between, so this document's loops -- three's,
+          the site's own, and the style/layout/paint they cause -- keep one 120 Hz clock with twice the frame's budget.
+          Traced on the owner's panel: DETAILS' main thread at 4.4 ms a frame against 4.2, the About dropping a quarter of
+          its frames in its fall.  A callback is never lost, only moved to the next drawn refresh, so dt-driven motion is
+          unchanged; below 200 Hz nothing happens at all.  ?dzpace=0 = every refresh, as before; =N every Nth (the bench
+          and the archive read it off their host's address too; the About gets it in its own).  The same script stands in
+          intro.html, film_bench.html, camera.html, archive/index.html and about/bench.html -- keep the five alike.       -->
+    <script>(function(){if(window.__paceRaf)return;var force=null;try{var re=/[?&]dzpace=([^&]*)/,m=re.exec(location.search);if(!m){try{if(window.parent!==window)m=re.exec(window.parent.location.search);}catch(e){}}if(m)force=decodeURIComponent(m[1]);}catch(e){}
+    if(force==='0'){window.__paceRaf={k:1,vsync:0,drawn:0,off:true};return;}
+    var nat=window.requestAnimationFrame,T=8,N=force!==null?Math.max(1,Math.round(+force)||1):0,seen=-1,gap=0,lastDrawn=-1,skipped=0,id=0,queue=new Map(),armed=false,drawn=0,k=1,vsync=0;
+    function arm(){if(!armed){armed=true;nat.call(window,pump);}}
+    function pump(t){armed=false;if(seen>=0){var d=t-seen;if(d>0.5&&d<40){gap=d;vsync=vsync?vsync*0.9+d*0.1:d;}}seen=t;
+    var draw;if(N){draw=skipped>=N-1;}else{draw=lastDrawn<0||gap<=0||(t-lastDrawn)+gap*0.5>=T;}
+    if(!draw){skipped++;arm();return;}
+    k=lastDrawn>=0&&gap>0?Math.max(1,Math.round((t-lastDrawn)/gap)):1;skipped=0;lastDrawn=t;
+    drawn++;var list=Array.from(queue.values());queue.clear();for(var i=0;i<list.length;i++){try{list[i](t);}catch(e){(function(err){setTimeout(function(){throw err;},0);})(e);}}if(queue.size)arm();}
+    window.requestAnimationFrame=function(cb){var i=++id;queue.set(i,cb);arm();return i;};window.cancelAnimationFrame=function(i){queue.delete(i);};
+    window.__paceRaf={get k(){return k;},get vsync(){return vsync;},get drawn(){return drawn;}};})();</script>
+    <!--  ── ?dzwarm=0: THE WARM WHITES BEFORE THE OWNER'S COLOUR PASS (2026-09-29) ─────────────────────────────────────
+          The owner: one warm white per role across the site -- TEXT only ("내가말하는건 텍스트만이야"): lines, borders,
+          fills and glows keep theirs.  Every unified text colour here and in the modules reads var(--kwo-<old hex>, <token>),
+          or rgb(var(--kwo-<hex>-c, <the token's channels>) / a) -- INK #F2EDE4 for type, DIM #CFC7BC for the quieter type
+          (rail.js RAIL.ink / RAIL.dim), LIT #FFF7EA for lit type.  This defines those variables, so every literal is its old
+          self again; canvases read window.__kwOld.  It looks where rooms.js's DZ looks (own address and navigation entry,
+          the parent's, top's).  The same script stands in intro.html, film_bench.html, archive/index.html and
+          about/bench.html -- keep the four alike.  SHOT's sheet is a generated graft: camera-module.js does its own.  -->
+    <script>(function(){var re=/[?&]dzwarm=0(&|$)/,has=function(w){try{if(re.test(w.location.search))return true;var n=w.performance.getEntriesByType('navigation')[0];return !!n&&re.test(new URL(n.name).search);}catch(e){return false;}},o=has(window);try{if(!o&&parent!==window)o=has(parent);if(!o&&top!==window)o=has(top);}catch(e){}window.__kwOld=o;if(!o)return;var H='efe6d8 e8e2d6 ebe5dc f3e6d3 efe9df d2c9bd fff0d6 f6e2c6 f0eae0 efe8dc efe6d4 e8e4dc e8e2d8 fff8e8 fff6e2 fff2da ffeed4 ffedd7 f1ebe1 f1e4d8 eceee6 ece6db ece5db d9d3c9 d4d0c7 d2cfcb d1cdc4 cfc4b3 cabfae'.split(' '),s='';for(var i=0;i<H.length;i++){var h=H[i];s+='--kwo-'+h+':#'+h+';--kwo-'+h+'-c:'+parseInt(h.slice(0,2),16)+' '+parseInt(h.slice(2,4),16)+' '+parseInt(h.slice(4,6),16)+';';}var st=document.createElement('style');st.textContent=':root{'+s+'}';document.head.appendChild(st);})();</script>
+    <!--  ── NO PAGE ZOOM BY A PINCH (2026-09-29, the Mac audit M19) ───────────────────────────────────────────────────
+          A trackpad pinch in Safari zoomed the whole page in the hero, the bench, the archive and the About (the rail off
+          the screen, a scroll bar; two of them would not pinch back) and did nothing in DETAILS or at SHOT's glass, where a
+          wheel handler already cancels it.  WebKit's gesture events are cancelled here, in each of the four documents: the
+          rooms are frames, and a pinch goes to the one under the fingers.  The wheel is left alone -- a non-passive wheel
+          listener would put the bench's and SHOT's native scrolling behind the main thread.  Touch pinches (SHOT's lens,
+          the archive's camera) are pointer events and still arrive.  ?dznozoom=0 = as before.                       -->
+    <script>(function(){var re=/[?&]dznozoom=0(&|$)/,has=function(w){try{return re.test(w.location.search);}catch(e){return false;}};if(has(window)||(parent!==window&&has(parent))||(top!==window&&has(top)))return;var no=function(e){e.preventDefault();};['gesturestart','gesturechange','gestureend'].forEach(function(t){addEventListener(t,no,{passive:false});});})();</script>
+    <!--  ── THE FRAME GAUGE (2026-09-24 night): ?dzfps=1 on the address (the rooms read their host's) puts a small box in
+          this document's corner with what the reader's own machine is doing -- the refresh it measured, the pacer's step,
+          frames drawn a second, the late ones (over 1.5x the median gap) and the worst gap in the last two seconds, and the
+          whole visit's late count and worst gap.  One screenshot from the owner's screen says what no harness can.  Off
+          without the switch; nothing else reads it.  The same script stands in the five documents -- keep them alike.   -->
+    <script>(function(){var on=false;try{var re=/[?&]dzfps=1(&|$)/;on=re.test(location.search);if(!on){try{if(window.parent!==window)on=re.test(window.parent.location.search);}catch(e){}}}catch(e){}
+    if(!on)return;var P=window.__paceRaf,box=null,g=[],all={n:0,o12:0,o25:0,max:0},last=-1,tNext=0;
+    function mk(){box=document.createElement('div');box.id='dzfps';var top=window.parent===window?8:(window.frameElement&&window.frameElement.id==='archiveroom'?44:80);box.style.cssText='position:fixed;top:'+top+'px;right:8px;z-index:2147483647;pointer-events:none;font:11px/1.35 ui-monospace,Consolas,monospace;color:#9f9;background:rgba(0,0,0,.72);padding:4px 7px;border-radius:4px;white-space:pre;text-align:right;letter-spacing:0';document.documentElement.appendChild(box);}
+    function tick(t){requestAnimationFrame(tick);if(last>=0){var d=t-last;if(d>0.2&&d<2000){g.push([t,d]);all.n++;if(d>12.5)all.o12++;if(d>25)all.o25++;if(d>all.max)all.max=d;}}last=t;if(t<tNext)return;tNext=t+500;if(!box){if(!document.documentElement)return;mk();}
+    var cut=t-2000;while(g.length&&g[0][0]<cut)g.shift();if(g.length<4)return;var s=g.map(function(x){return x[1];}).sort(function(a,b){return a-b;}),m=s[s.length>>1],late=0,mx=0;for(var i=0;i<s.length;i++){if(s[i]>m*1.5)late++;if(s[i]>mx)mx=s[i];}
+    var nm=location.pathname.split('/').pop().split('.')[0]||'page';box.textContent=nm+'  vsync '+(P&&P.vsync?(+P.vsync).toFixed(1):'?')+' ms  step '+(P?P.k:'?')+(P&&P.off?' off':'')+'\n2s: '+(1000/m).toFixed(0)+' fps  late '+late+'/'+s.length+'  max '+mx.toFixed(0)+' ms\nvisit: '+all.n+'  >12ms '+all.o12+'  >25ms '+all.o25+'  worst '+all.max.toFixed(0)+' ms';}
+    requestAnimationFrame(tick);})();</script>
+    <!--  ── THE TRAY'S TYPE IN SAFARI (2026-09-29, the Mac audit P-VIS V1: SELECT A PRINT, the index and EST. 2026 stood on
+          the tray as bright white type in Safari 26.6.2, where Chrome engraves them grey) ──  WebKit does not blend DOM type
+          into the WebGL canvas under it -- soft-light over the tray is drawn as the plain source there -- so on WebKit the
+          stack is laid NORMALLY in colours worked back from the mockup's own samples (#7f7467 over #16110d, #3c352d over
+          #0b0907; see .wk-noblend below).  ?dzwkblend=0 = the blend everywhere, as before; =force = the stand-in here too. -->
+    <script>(function(){try{var q=location.search,f=/[?&]dzwkblend=force(&|$)/.test(q),o=/[?&]dzwkblend=0(&|$)/.test(q);
+    var u=navigator.userAgent||'',wk=/AppleWebKit/.test(u)&&!/(Chrome|Chromium|Edg)\//.test(u);
+    if(f||(wk&&!o))document.documentElement.classList.add('wk-noblend');}catch(e){}})();</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <!-- Declared empty on purpose. Without this the browser requests /favicon.ico
+         on every load and takes a 404 for it; picking an actual mark is a brand
+         decision and not one to make quietly in a prototype. -->
+    <link rel="icon" href="data:," />
+    <title>KINORIA / ABOUT</title>
+    <style>
+      /*
+       * TYPE RULES FOR THIS PAGE
+       *
+       *   No serif. Anywhere. Not for headlines, not for numerals.
+       *   No Korean in on-screen copy. Every string the user reads is English.
+       *
+       * Both are standing instructions from the user (2026-08-09). Korean stays
+       * in the source comments and in the reports; it never reaches the canvas.
+       *
+       * That leaves one family doing the whole ladder, which is what the
+       * measured references do anyway -- EDITORIAL_LAYOUT_NOTES §4.1 records the
+       * instrument vocabulary as mono throughout (35mm, TELETECH), and §5.3
+       * 단 rules that our answer is "35mm's mono body inside iyo's card format".
+       * Hierarchy comes from size, weight, tracking and value, never from a
+       * second face.
+       */
+      :root {
+        color-scheme: dark;
+        --mono: ui-monospace, "SF Mono", SFMono-Regular, "Cascadia Mono",
+                Menlo, Consolas, "Liberation Mono", monospace;
+        --ink: var(--kwo-cabfae, #CFC7BC);        /* body */
+        --ink-hi: var(--kwo-efe6d4, #F2EDE4);     /* emphasis -- §2.4 value, not colour */
+        --ink-lo: #7d7365;     /* micro labels */
+        --ink-dim: #6e6558;    /* footnotes */
+        --accent: #b8894f;     /* the one accent. §4.3 budget is 1 colour / 1% */
+        --rule: rgba(200, 186, 164, .28);
+      }
+      html, body { margin: 0; height: 100%; background: #070605; overflow: hidden; }
+      canvas { display: block; }
+      body { font-family: var(--mono); }
+
+      /*
+       * HIDDEN BY DEFAULT, IN CSS.
+       *
+       * This is a debug panel with a border and a background -- a lit rectangle
+       * of text sitting on a black darkroom from the first painted frame. It
+       * was being hidden in JS, which means it is visible for however long the
+       * module takes to run, and visible forever if that module throws. It did
+       * throw. src/bench.js shows it by adding .on when ?debug=1.
+       */
+      #hud {
+        display: none;
+        position: fixed; left: 14px; top: 14px; z-index: 3;
+        font: 12px/1.55 var(--mono);
+        color: #d6cbba; background: rgba(10, 8, 7, 0.68);
+        border: 1px solid #2e2720; border-radius: 4px; padding: 9px 11px;
+        white-space: pre; pointer-events: none;
+      }
+      #hud.on { display: block; }
+
+      /* ④ detail — text left / print right. §8c-1 */
+      #overlay {
+        position: fixed; inset: 0; z-index: 2; display: none;
+        pointer-events: none;
+      }
+      #overlay.on { display: block; }
+      #overlay .col {
+        position: absolute; left: 0; top: 0; bottom: 0; width: min(38vw, 460px);
+        padding: 8vh 34px 6vh 40px; overflow: auto;
+        background: linear-gradient(90deg, rgba(8,7,6,.94) 0%, rgba(8,7,6,.86) 62%, rgba(8,7,6,0) 100%);
+        font: 400 13px/1.8 var(--mono);
+        /* NOT `auto`. This column is 534 px wide -- 27.8% of a 1920 viewport,
+           43% of a 1440 one -- and pointerleave is bound to the canvas, so every
+           time the eye moved from the tray to the text the camera snapped home:
+           54.9 px at up to 198 px/s, repeated on every glance. Nothing in here
+           is clickable, so it has no business taking the pointer. */
+        color: var(--kwo-cfc4b3, #CFC7BC); pointer-events: none;
+      }
+      #overlay h2 {
+        margin: 2px 0 16px; font: 400 19px/1.25 var(--mono);
+        letter-spacing: .02em; text-transform: uppercase; color: var(--ink-hi);
+      }
+      #overlay p { margin: 0 0 14px; }
+      #overlay ul { margin: 0 0 18px; padding-left: 18px; }
+      #overlay li { margin: 0 0 4px; }
+      #overlay code { color: #d8b98a; }
+      #overlay .tag {
+        margin: 18px 0 6px; font-size: 11px;
+        letter-spacing: .09em; color: var(--accent); text-transform: uppercase;
+      }
+
+      /* ── ABOUT: the page's own editorial layer ─────────────────────────
+       *
+       * Anybody, variable on width and weight. The mockup uses the weight axis
+       * hard -- the title is near the top of it and the small caps sit near the
+       * bottom -- so the face is loaded once as a variable font and every size
+       * reaches for its own point on the axis rather than for a second file.
+       */
+      /*
+       * Archivo, variable on weight, 100 to 900 in one file.
+       *
+       * Loaded and not yet used: the page is still set in Anybody and the swap
+       * to this is a job of its own. Nothing references it, so nothing fetches
+       * it -- a @font-face only pulls the file when something is rendered in
+       * it -- and it is here so that swap does not start by hunting for a
+       * font file.
+       */
+      /*  Archivo Black is a separate cut, not the variable at 900: measured,
+       *  the same 400px gives 1933 px of "KINORIA" against the variable's
+       *  1730, and the mockup's wordmark is the wide one.                   */
+      @font-face {
+        font-family: "Archivo Black";
+        src: url("/fonts/ArchivoBlack-Regular.ttf") format("truetype");
+        font-weight: 400;
+        font-display: block;
+      }
+
+      @font-face {
+        font-family: "Archivo";
+        src: url("/fonts/Archivo-Variable.woff2") format("woff2");
+        font-weight: 100 900;
+        font-display: block;
+      }
+
+      @font-face {
+        font-family: "Anybody";
+        src: url("/fonts/Anybody.ttf") format("truetype-variations");
+        font-weight: 100 900;
+        font-stretch: 50% 150%;
+        font-display: block;
+      }
+
+      /*  the group that holds the canvas and the type together, so the blends
+       *  have something to blend with                                        */
+      #aboutui-stage { position: fixed; inset: 0; isolation: isolate; }
+      #aboutui-stage > canvas { display: block; width: 100%; height: 100%; }
+
+      #aboutui {
+        /*  NO z-index HERE.
+         *
+         *  z-index on a positioned element creates a stacking context, and a
+         *  stacking context is exactly what mix-blend-mode blends against. With
+         *  it set, every line was blending with an empty transparent group
+         *  instead of with the scene -- soft light over nothing is the source
+         *  colour, so white type came out white. It sits above the canvas by
+         *  document order anyway.                                             */
+        /*  absolute, NOT fixed. A fixed-position element is a stacking context
+         *  in its own right, so every blend inside it mixed with a transparent
+         *  group and came out as the source colour -- white type stayed white
+         *  whether it sat on the canvas or on a solid patch. The stage above is
+         *  fixed and isolates; this only has to fill it.                      */
+        position: absolute; inset: 0; pointer-events: none;
+        font-family: "Anybody", var(--mono);
+        /*  no `contain`, no opacity, no filter on this element: any of them
+         *  would make it a group and every blend below would then mix with the
+         *  group instead of with the scene under it                          */
+      }
+      /*  The tray's type belongs to the tray. The detail page is a different
+       *  page laid on the same room and the mockup carries none of the rim
+       *  text, so it goes -- as a fade, because the camera is still moving.
+       *  NOT `display: none` (that cuts) and NOT opacity on #aboutui itself
+       *  (that makes it a group, and every soft-light line in it would flatten
+       *  on the way out). The children carry it, and the transition that
+       *  `.settled` removed is put back for exactly this one state.          */
+      #aboutui.hidden > * {
+        opacity: 0 !important;
+        transition: opacity .40s ease !important;
+      }
+      #aboutui.hidden, #aboutui.hidden * { pointer-events: none !important; }
+      #aboutui > * {
+        position: absolute; left: 0; top: 0;
+        white-space: nowrap;
+        opacity: 0; transition: opacity .8s ease .2s;
+      }
+      #aboutui.ready > * { opacity: 1; }
+      /*  the entrance is a transition; everything after it is not. The trace
+       *  amount already eases, so leaving the transition on made the type
+       *  chase it a second behind and never actually arrive.                 */
+      #aboutui.settled > * { transition: none; }
+
+      /*  THE TYPE IS IN THE TRAY, NOT ON IT -- AND IT IS A PHOTOSHOP STACK.
+       *
+       *  The mockup's recipe, given by the person who built it: SELECT A PRINT
+       *  is white on soft-light at 100%, TWO layers. An active index word is
+       *  the same. The four inactive words are soft-light at 100% plus a second
+       *  at 35%. Soft light is not linear, so no single layer at any opacity
+       *  reaches the doubled result -- the second node exists for that reason.
+       *
+       *  Sampled off the mockup, the stack lands at #7f7467 for the prompt and
+       *  #3c352d for a dim index word, against #16110d and #0b0907 behind them.
+       */
+      .aboutui-prompt, .aboutui-imprint, .aboutui-index {
+        font-weight: 500; font-variation-settings: "wdth" 100, "wght" 500;
+        letter-spacing: .115em; text-transform: uppercase;
+        color: #ffffff;
+        mix-blend-mode: soft-light;
+      }
+      .aboutui-imprint { letter-spacing: .13em; }
+      /*  (wk-noblend, the head) WebKit: the soft-light stack laid normally.  Each colour is the mockup's result worked back
+          through a plain alpha over the mockup's own backdrop -- the prompt at 0.5 lands #7f7467 on #16110d, the index's
+          first row at 0.3 lands #3c352d on #0b0907, and the lit word's second row at 0.5 carries it on to the prompt's --
+          so the tray's grain still shows through as it does under soft light, only not per pixel.                    */
+      html.wk-noblend .aboutui-prompt, html.wk-noblend .aboutui-imprint, html.wk-noblend .aboutui-index { mix-blend-mode: normal; }
+      html.wk-noblend .aboutui-prompt { color: rgba(232,215,193,.5); }
+      html.wk-noblend #aboutui.ready > .aboutui-prompt.aboutui-l2 { opacity: 0; }
+      html.wk-noblend .aboutui-imprint { color: rgba(232,215,193,.24); }
+      html.wk-noblend .aboutui-index .aboutui-idx { color: rgba(174,156,134,.3); }
+      html.wk-noblend .aboutui-index.aboutui-l2 .aboutui-idx { color: rgba(194,179,161,.5); opacity: 0; }
+      html.wk-noblend .aboutui-index.aboutui-l2 .aboutui-idx.is-on { opacity: 1; }
+
+      /*  the title reads as pure white in the mockup and sits on the rim's own
+       *  specular, so it is the one line that adds light rather than pushing
+       *  what is under it                                                     */
+      .aboutui-title {
+        font-weight: 800; font-variation-settings: "wdth" 88, "wght" 800;
+        letter-spacing: .012em;
+        color: var(--kwo-efe8dc, #F2EDE4);
+        mix-blend-mode: screen;
+      }
+
+      /*  NOT ITALIC. The slant in the mockup is the rim it is lying on, not the
+       *  face. And the colour is tone-on-tone with the mat -- sampled at
+       *  #a97654 over #201511, which through screen is #9e6b48. Mine was a
+       *  straight yellow and read as a sticker.                               */
+      .aboutui-promise {
+        font-weight: 700; font-variation-settings: "wdth" 92, "wght" 700;
+        font-style: normal; letter-spacing: .004em;
+        color: #9e6b48;
+        mix-blend-mode: screen;
+      }
+
+      /*  the index: one row of words, and a second row behind it that carries
+       *  the rest of the stack                                                */
+      /*  the blend goes on the ROW, not the words: the row carries the
+       *  transform, so it is a stacking context and anything blending inside it
+       *  never reaches the scene                                              */
+      .aboutui-index { display: flex; gap: 0.95em; align-items: baseline; }
+      .aboutui-idx { color: #ffffff; }
+      /*  a bigger target than the letters: the words are small, set on a rim
+       *  that runs away in perspective, and the gaps between them were dead
+       *  space that cleared the hover the moment the pointer crossed one      */
+      .aboutui-index .aboutui-idx { padding: .55em .48em; margin: -.55em -.48em; }
+      .aboutui-idx { transition: opacity .3s ease; }
+      .aboutui-index.aboutui-l2 .aboutui-idx { opacity: .35; }
+      .aboutui-index.aboutui-l2 .aboutui-idx.is-on { opacity: 1; }
+      .aboutui-idx.is-on { color: #ffffff; }
+
+      /*  THE SELECTED WORD TAKES A LITTLE LIGHT.
+       *
+       *  Not a colour change -- the whole layer is blended into the tray, so a
+       *  glow blends too and reads as light spreading on the metal rather than
+       *  as a highlight drawn over it. Three strengths, because the right one
+       *  is a judgement and the difference is small enough to argue about.    */
+      .aboutui-idx { transition: opacity .3s ease, text-shadow .3s ease; }
+      /*  the glow row adds light instead of pushing it: screen, and only the
+       *  selected word is visible on it                                       */
+      .aboutui-index.aboutui-glow { mix-blend-mode: screen; }
+      .aboutui-index.aboutui-glow .aboutui-idx {
+        color: rgb(var(--kwo-fff0d6-c, 255 247 234) / 0); transition: color .3s ease, text-shadow .3s ease;
+      }
+
+      /*  UNDER THE LIGHT THE NAV IS THE ONLY TYPE LEFT.
+       *
+       *  Its soft-light rows have almost nothing to push once the room is dark,
+       *  so the words would fade with everything else. On the glow row they add
+       *  light instead, and that row is what carries them while the light is up.
+       */
+      #aboutui.tracing .aboutui-glow .aboutui-idx {
+        color: rgb(var(--kwo-ffeed4-c, 255 247 234) / .34);
+        text-shadow: 0 0 7px rgba(255,226,190,.30);
+      }
+      #aboutui.tracing .aboutui-glow .aboutui-idx.is-on {
+        color: rgb(var(--kwo-fff8e8-c, 255 247 234) / .92);
+        text-shadow: 0 0 12px rgba(255,238,210,.9),
+                     0 0 28px rgba(255,200,142,.55);
+      }
+
+      #aboutui.glow1 .aboutui-glow .aboutui-idx.is-on {
+        color: rgb(var(--kwo-fff0d6-c, 255 247 234) / .30);
+        text-shadow: 0 0 5px rgba(255,232,198,.35);
+      }
+      #aboutui.glow2 .aboutui-glow .aboutui-idx.is-on {
+        color: rgb(var(--kwo-fff2da-c, 255 247 234) / .52);
+        text-shadow: 0 0 8px rgba(255,232,198,.60),
+                     0 0 18px rgba(255,198,140,.30);
+      }
+      #aboutui.glow3 .aboutui-glow .aboutui-idx.is-on {
+        color: rgb(var(--kwo-fff6e2-c, 255 247 234) / .78);
+        text-shadow: 0 0 10px rgba(255,238,210,.85),
+                     0 0 24px rgba(255,200,142,.50),
+                     0 0 44px rgba(255,168,100,.28);
+      }
+
+      /*  THE NAME READS OFF WHATEVER IS UNDER IT.
+       *
+       *  difference, not a colour: on undeveloped paper the sheet is near
+       *  black and the name comes out white, and the moment the image is up it
+       *  inverts per pixel -- the letters crossing a bright doorway go dark on
+       *  their own. That is what the detail mockup shows, and no single colour
+       *  can do it, because the photograph is light and dark at once.
+       *
+       *  The photograph is the subject; this is a caption on it. Hence the
+       *  weight below the title's and the tracking well above it.            */
+      .aboutui-label {
+        position: absolute; left: 0; top: 0; white-space: nowrap;
+        font-weight: 600; font-variation-settings: "wdth" 96, "wght" 600;
+        letter-spacing: .22em; text-transform: uppercase;
+        color: #fff; mix-blend-mode: difference;
+        /*  the name does not grow when the print comes up. It opened its
+         *  tracking on hover, which reads as the label reacting rather than the
+         *  photograph arriving -- and the photograph is the subject.           */
+        transition: opacity .35s ease;
+      }
+
+      /* ── TRACE TOGGLE ─────────────────────────────────────────────────
+       * It has to stay legible against a frame that is about to go 94% black,
+       * which is why the lit state inverts to the ink rather than dimming.
+       *
+       * The type carries a floor as well as a viewport unit: 1.35vh is 14.6 px
+       * on a 1080 window and 9.7 on a 1280 x 720 one, which is a window people
+       * actually use, so max() puts 11 px under it. Every window taller than
+       * about 815 px is untouched.
+       *
+       * It used to sit opposite a column of operating instructions on the left,
+       * on the same baseline and in the same register. That column is gone and
+       * this is now the only thing in the band.                              */
+      #tracebtn {
+        position: fixed; right: 48px; top: 47.8%; transform: translateY(-50%);
+        z-index: 5; padding: 9px 15px; cursor: pointer;
+        font: 400 max(11px, 1.35vh)/1 var(--mono);
+        letter-spacing: .18em; text-transform: uppercase;
+        color: #a89d8d; background: transparent;
+        border: 1px solid rgba(200,186,164,.22);
+        text-shadow: 0 1px 10px rgba(4,3,2,.95);
+        opacity: 0; transition: opacity .6s ease, color .35s ease,
+                                border-color .35s ease, background .35s ease;
+      }
+      #tracebtn.ready { opacity: 1; }
+      #tracebtn:hover { color: var(--ink-hi); border-color: rgba(200,186,164,.5); }
+      #tracebtn.on {
+        color: #0b0908; background: #c8baa4; border-color: #c8baa4;
+      }
+      /*  ── THE TRACE CONTROL, SECOND DRAWING (2026-09-26, the owner: "VIEW TRACE is tacky where it is -- make it
+       *  pretty and put it somewhere good") -- body.tr2, bench.js, unless ?dztrace2=0 ──
+       *  A mono label in a hard box, floating at the middle of the right edge over the tray's rim: nothing else on
+       *  the page speaks like that.  Now it is one of the page's own pills -- the section pills' face, size, border
+       *  and lit state -- with a small lens drawn in front of the word, on the page's LAST LINE: the baseline BACK TO
+       *  TRAY and NEXT stand on, at the right edge, where the room is plain wood in the tray view and dark ground on a
+       *  print's page.  On, it is lit like the section you are in, and the lens fills with light.  Phones keep theirs
+       *  (the portrait page drops it; a touch tablet keeps a finger's height).                                     */
+      body.tr2:not(.mab-p) #tracebtn {
+        --u: min(1vh, 1vw * 911 / 1920);
+        top: min(calc(50vh + 49.2 * var(--u)), calc(100vh - 3.4 * var(--u)));
+        right: max(24px, calc(3.95 * var(--u)));
+        box-sizing: border-box; height: max(30px, calc(3.13 * var(--u)));
+        display: inline-flex; align-items: center; gap: .78em;
+        padding: .3em 1.05em 0 .9em; border-radius: 999px;
+        font: 300 max(11px, calc(1.476 * var(--u)))/1 "Anybody", var(--mono);
+        font-variation-settings: "wdth" 131; letter-spacing: .12em; text-transform: uppercase;
+        color: #8a6f5f; border: 1px solid #5c4a3e; background: rgba(10, 8, 6, .58);
+        -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+        text-shadow: none;
+        transition: opacity .6s ease, color .25s ease, border-color .25s ease, background .25s ease, box-shadow .25s ease;
+      }
+      /*  the lens: a ring with a point of light in it, drawn in the label's own ink  */
+      body.tr2:not(.mab-p) #tracebtn::before {
+        content: ""; flex: none; width: .95em; height: .95em; margin-top: -.3em; border-radius: 50%;
+        box-sizing: border-box; border: 1px solid currentColor;
+        background: radial-gradient(circle, currentColor 0 22%, transparent 27%);
+        transition: box-shadow .25s ease, background .25s ease;
+      }
+      body.tr2:not(.mab-p) #tracebtn:hover { color: #b3866a; border-color: #7d6350; }
+      body.tr2:not(.mab-p) #tracebtn:hover::before { box-shadow: 0 0 .5em rgba(205, 128, 86, .35); }
+      body.tr2:not(.mab-p) #tracebtn.on {
+        color: #cd8056; border-color: #bd764f; background: rgba(10, 8, 6, .55);
+        box-shadow: 0 0 calc(1.4 * var(--u)) rgba(189, 118, 79, .20);
+      }
+      body.tr2:not(.mab-p) #tracebtn.on::before {
+        background: radial-gradient(circle, #f3c79f 0 30%, rgba(205, 128, 86, .55) 44%, transparent 62%);
+        box-shadow: 0 0 .7em rgba(230, 150, 100, .55);
+      }
+      body.tr2.mab-tl #tracebtn { height: max(44px, calc(3.13 * var(--u))); padding-top: .3em; padding-bottom: 0; }
+      /*  (resp0928) ITS FLOORS SCALE WITH THE WINDOW.  3.13u is 28.5 px at 1920x911, so the 30 px floor is the height
+       *  there -- and a floor in plain px stayed 30 on a 2K window (38, not 40) while the word grew with u.  In --kpx,
+       *  the contract's chrome scale (1 px at 1920x911 and everywhere smaller, 1.33 at 2560x1271, 2 at 4K), the three
+       *  floors are what they were at the design's size and below, and the design's own times K above it.  body.rsp,
+       *  bench.js RESP; ?dzresp=0 = as before.                                                               */
+      body.rsp.tr2:not(.mab-p):not(.mab-tl) #tracebtn {
+        --kpx: clamp(1px, min(100vw / 1920, 100vh / 911), 3px);
+        right: max(calc(24 * var(--kpx)), calc(3.95 * var(--u)));
+        height: max(calc(30 * var(--kpx)), calc(3.13 * var(--u)));
+        font-size: max(calc(11 * var(--kpx)), calc(1.476 * var(--u)));
+      }
+
+      /*
+       *  A PHONE HELD UPRIGHT HAS NO MIDDLE TO PUT THINGS IN.
+       *
+       *  The button is pinned to the vertical centre and inset 48 px from the
+       *  right, which is a wide window's furniture: the bench in the middle and
+       *  a control beside it. At 390 px across there is no beside -- measured on
+       *  that viewport it landed on top of the ORIGIN print, a control over a
+       *  thing you are meant to be able to press. So it goes to the top corner
+       *  the HUD does not use and the middle is given back to the bench.
+       */
+      @media (max-width: 599px) {
+        #tracebtn {
+          top: 16px; right: 16px; transform: none;
+          padding: 8px 13px; letter-spacing: .14em;
+        }
+      }
+      /* ── DETAIL (④) EDITORIAL LAYOUT ──────────────────────────────────
+         Built to reports/references/EDITORIAL_LAYOUT_NOTES.md:
+           §2.1 micro labels 1.3~1.5vh, one single size
+           §2.3 body column 15~28% (median 22.6%)
+           §4.4 Alta Moda — headline top / body bottom / the gap IS the design
+           §1.2 keep the centre empty
+           §2.4 emphasis by value, not colour
+           §5.1 four corner brackets at a FIXED 40px inset; no text bottom-centre
+      */
+      #scrim {
+        position: fixed; inset: 0; z-index: 2; opacity: 0;
+        background: #050403; pointer-events: none;
+        transition: opacity .55s cubic-bezier(.22,.61,.36,1);
+      }
+      #scrim.on { opacity: .80; }
+
+      /* ==================================================================
+         ④ DETAIL — measured off `4_어바웃상세 목업.png`.
+
+         That mockup is a 1920x1080 screenshot whose page area is rows
+         121..1031, i.e. 1920x911 — the same window the tray mockup was shot
+         in. Everything below is that page's own pixels divided by 911 and
+         written as vh, so the column keeps its distance from the print as
+         the window changes shape instead of sliding under it.
+
+         Measured (page px, flat cap / flat x-height, not the em box):
+
+           pill box    y 144..176 (h 33)   left 152   gap 13   cap 15
+           headline    cap top 226.5   baseline 247.5        cap 21
+           body        baseline 289.5, pitch 29.5            x-height 12
+           rows        baseline 426.5, pitch 61.75           x-height 8.5
+           rules       y 439.5 + 61.75i,  x 158..591 (w 434) 2px
+           closing     baseline 805.5                        x-height 23.5
+
+         Anybody is 2000upem, ascent 1590, descent 480, cap 1350, x 1186.
+         So cap = .675em and x = .593em, and with `line-height: 1` a
+         baseline sits (1 + A - D)/2 = .7775em below the box top. Every
+         `top` below is that arithmetic, not a guess: box top = baseline -
+         .7775 * font-size.
+         ================================================================== */
+
+      #detail {
+        /*  THE PAGE'S UNIT.
+         *
+         *  The mockup is a 1920x911 page, so every coordinate on it is a
+         *  fraction of 911 and vh is the honest unit -- while the window is
+         *  at least that wide for its height. Narrower than 2.108:1 the print
+         *  walks left across the screen and a column measured in vh walks
+         *  into it (1440x900: text to 691, print from 625). So the unit is vh
+         *  until the window runs out of width, and width after that. At the
+         *  mockup's own aspect the two terms are equal by construction and
+         *  this is exactly 1vh.
+         *
+         *  It lives HERE and not on :root because captures rasterise #detail
+         *  on its own inside an SVG foreignObject, where there is no document
+         *  element for :root to match -- every calc() would have gone invalid
+         *  and taken the whole layout with it, in the capture only.          */
+        --u: min(1vh, 1vw * 911 / 1920);
+        /*  centred by arithmetic, NOT by translateY(-50%): a transform puts
+         *  the page on its own composited layer and the glyphs re-snap, which
+         *  moved every measured baseline down one pixel for no reason at all  */
+        position: fixed; left: 0; width: 100%;
+        top: calc(50% - 50 * var(--u));
+        height: calc(100 * var(--u));
+        z-index: 3; display: none;
+        color: var(--ink); pointer-events: none;
+        font-family: "Anybody", var(--mono);
+        font-variation-settings: "wdth" 100;
+      }
+      #detail.on { display: block; }
+
+      /*  The masked scrim stays off -- the mockup lays the type straight on
+       *  the room, not through a hole. The LEFT GRADIENT is a different thing
+       *  and it stays: EDITORIAL_LAYOUT_NOTES 3.2 puts it under the type and
+       *  under nothing else, and it is the only reason the column holds when
+       *  the lit edge of the tray swings through it. (It was dropped for one
+       *  round on the reasoning that the mockup has none. The mockup has none
+       *  because the mockup's backdrop is a tray capture whose left side is
+       *  already black.)
+       *
+       *  -100vh top and bottom, not `top:0;bottom:0`: #detail is no longer
+       *  the viewport, it is a 100u-tall page held on the centre, so a
+       *  gradient bounded by it would leave a lit strip above and below at
+       *  any window narrower than 2.108:1.                                  */
+      #detail::before {
+        content: ""; position: absolute;
+        left: 0; width: 42%; top: -100vh; bottom: -100vh;
+        background: linear-gradient(90deg,
+          rgba(6,5,4,.90) 0%, rgba(6,5,4,.78) 46%, rgba(6,5,4,0) 100%);
+      }
+
+      /* --- the About nav, above the headline ------------------------- */
+      #detail .dnav {
+        position: absolute; left: calc(16.685 * var(--u)); top: calc(15.807 * var(--u));
+        display: flex; align-items: flex-start; gap: calc(1.427 * var(--u));
+        pointer-events: auto;
+      }
+      #detail .dpill {
+        appearance: none; background: none; cursor: pointer;
+        height: calc(3.622 * var(--u)); padding: .35em calc(.659 * var(--u)) 0;
+        border-radius: calc(1.15 * var(--u));
+        /*  the top padding is not a taste: centring a flex line centres the em
+         *  box, and Anybody's em box is not centred on its caps -- the label
+         *  landed 2px above the mockup's until this pushed it back down. In em,
+         *  not in u, so it keeps holding when the label's size changes.       */
+        display: inline-flex; align-items: center;
+        font: 300 calc(1.708 * var(--u))/1 "Anybody", var(--mono);
+        /*  tracking puts a dead space after the LAST letter too, so a centred
+         *  label sits half a step left of its pill. text-indent puts that half
+         *  back rather than leaving the box lying about where its ink is.     */
+        letter-spacing: .12em; text-indent: .06em;
+        font-variation-settings: "wdth" 94.6;
+        border: 1px solid #5c4a3e; color: #8a6f5f;
+        transition: color .22s ease, border-color .22s ease;
+      }
+      #detail .dpill:hover { color: #b3866a; border-color: #7d6350; }
+      #detail .dpill.on {
+        color: #cd8056; border-color: #bd764f;
+        box-shadow: 0 0 calc(1.4 * var(--u)) rgba(189,118,79,.20);
+      }
+
+      /* --- headline -------------------------------------------------- */
+      #detail .dhead {
+        position: absolute; left: calc(17.453 * var(--u)); top: calc(24.620 * var(--u)); margin: 0;
+        font: 700 calc(3.41 * var(--u))/1 "Anybody", var(--mono);
+        letter-spacing: .004em; white-space: nowrap;
+        font-variation-settings: "wdth" 103.2;
+        color: #fff;
+      }
+
+      /* --- three body lines ------------------------------------------ */
+      #detail .dbody {
+        position: absolute; left: calc(17.453 * var(--u)); top: calc(29.707 * var(--u));
+        font: 400 calc(2.22 * var(--u))/1.4575 "Anybody", var(--mono);
+        letter-spacing: .004em; color: #cb9476;
+        font-variation-settings: "wdth" 104.1;
+      }
+      #detail .dbody span { display: block; white-space: nowrap; }
+
+      /* --- five ruled rows ------------------------------------------- */
+      #detail .drows {
+        position: absolute; left: calc(17.453 * var(--u)); top: calc(45.596 * var(--u));
+        margin: 0; padding: 0; list-style: none;
+        font: 400 calc(1.58 * var(--u))/1 "Anybody", var(--mono);
+        letter-spacing: .010em; color: #674937;
+        font-variation-settings: "wdth" 107.6;
+      }
+      #detail .drows li {
+        position: relative; height: calc(6.778 * var(--u)); white-space: nowrap;
+      }
+      /* the rule sits 24.1px below the row's own box top, at 911 */
+      #detail .drows li::after {
+        content: ""; position: absolute; left: calc(-.11 * var(--u)); top: calc(2.647 * var(--u));
+        width: calc(47.640 * var(--u)); height: 1px; background: #402a1d;
+      }
+
+      /* --- the closing line ------------------------------------------ */
+      #detail .dclose {
+        position: absolute; left: calc(17.453 * var(--u)); top: calc(85.040 * var(--u));
+        font: 700 calc(4.35 * var(--u))/1 "Anybody", var(--mono);
+        letter-spacing: .002em; white-space: nowrap;
+        font-variation-settings: "wdth" 100.9;
+        color: #8dff3a;
+      }
+
+      /* --- one pass of light between sections ------------------------ */
+      /*  Jumping to another section used to be `innerHTML =`, which is a cut,
+       *  and a cut is the one thing this room does not do. Both sections are
+       *  on the page at once instead, under the same moving edge: ahead of it
+       *  the old copy is still there, behind it the new one already is.
+       *
+       *  `--wipe` has to be REGISTERED to move at all -- an unregistered
+       *  custom property is a string to the engine, and strings do not
+       *  interpolate, so the whole thing would snap at the end of the
+       *  duration and look exactly like the cut it replaces.
+       *
+       *  The mask is taken off again when the pass is over (the class comes
+       *  off in JS). It has to be: a mask that stopped anywhere short of
+       *  clearing the column would hold the tail of the new text hidden for
+       *  good, and text rasterises differently inside a mask -- grayscale
+       *  antialiasing instead of subpixel -- so the resting state should not
+       *  be carrying one.                                                    */
+      @property --wipe {
+        syntax: "<length>";
+        inherits: false;
+        initial-value: 0px;
+      }
+
+      /*  (2026-09-24, measured and NOT taken: will-change: transform here and on #dword .wl, so the moving mask would be
+       *  a compositor layer instead of a repaint -- the pass still dropped every other refresh for 1.2 s on the owner's
+       *  240 Hz panel, 29 late frames against 25 without.  The cost of the wipe is not the column's paint.)         */
+      #detail .dpage { position: absolute; inset: 0; --wipe: calc(-18 * var(--u)); }
+      /*  eased at BOTH ends, not the page's usual .22,.61,.36,1 -- that curve
+       *  is a hard ease-out, and against a travel this short it put the whole
+       *  crossing into the first 190ms and left 430ms of nothing after it. The
+       *  edge should be the slow part.                                       */
+      #detail .dpage.enter,
+      #detail .dpage.leave { transition: --wipe .68s cubic-bezier(.55, .06, .32, 1); }
+      #detail .dpage.enter {
+        -webkit-mask-image: linear-gradient(100deg,
+          #000 calc(var(--wipe) - 16 * var(--u)), transparent var(--wipe));
+                mask-image: linear-gradient(100deg,
+          #000 calc(var(--wipe) - 16 * var(--u)), transparent var(--wipe));
+      }
+      #detail .dpage.leave {
+        -webkit-mask-image: linear-gradient(100deg,
+          transparent calc(var(--wipe) - 16 * var(--u)), #000 var(--wipe));
+                mask-image: linear-gradient(100deg,
+          transparent calc(var(--wipe) - 16 * var(--u)), #000 var(--wipe));
+      }
+      #detail .dpage.enter.go,
+      #detail .dpage.leave.go { --wipe: calc(100 * var(--u)); }
+
+      /* --- the section name, laid on the print itself ----------------- */
+      /*  The letters are a window on the photograph, one stop up: the print's
+       *  own texture reads inside them and the bright parts go to paper white,
+       *  which is what the mockup does -- the coat still shows through the R
+       *  and the floor blows out under GIN. `overlay` with white gets that on
+       *  a BRIGHT picture and vanishes on a dark one (it doubles the base, so
+       *  a dark print keeps the letters dark), and this print is dark. `screen`
+       *  with a mid grey lifts by a fixed amount instead: 1-(1-base)(1-.56),
+       *  so the word is legible over anything and still carries the picture.
+       *  It lives in #aboutui-stage, never in #detail: a fixed, z-indexed
+       *  element is its own stacking context and the blend would then have
+       *  nothing behind it but transparency.                             */
+      /*  the warm-up's pass (bench.js THE DETAIL PAGES ARE OPENED ONCE UNDER THE VEIL): built and painted, never seen  */
+      #detail.warm, #dword.warm { opacity: .002 !important; pointer-events: none !important; }
+      #dword.warm { display: block; }
+      #detail.warm .dpage, #dword.warm .wl { transition: none !important; }
+      #dword {
+        position: absolute; inset: 0; pointer-events: none; display: none;
+        font-family: "Anybody", var(--mono); font-weight: 600;
+        letter-spacing: -.005em; white-space: nowrap;
+      }
+      /*  display, not opacity: an element at opacity < 1 is a group, and a
+       *  group is what mix-blend-mode below would then blend with instead of
+       *  with the room.                                                      */
+      #dword.on { display: block; }
+
+      /*  ONE LAYER PER NAME, EACH CARRYING ITS OWN SHEET'S TRANSFORM.
+       *
+       *  A name belongs to a print, and a section jump changes both. With one
+       *  shared box the outgoing name spent the whole pass lying across the
+       *  incoming photograph. Each layer is placed from its own mesh instead,
+       *  so the one leaving sinks back into the tray with the sheet it names.
+       *
+       *  The mask is in ELEMENT space, so the edge runs along the print's own
+       *  axis and comes out rotated with it for free -- no angle to keep in
+       *  step with the camera. And the one leaving is quicker, and does not
+       *  wait: it has to be gone by the time the new sheet is up.            */
+      #dword .wl {
+        position: absolute; left: 0; top: 0; transform-origin: 0 0;
+        display: flex; align-items: center; justify-content: center;
+        color: #8f8a86; mix-blend-mode: screen;
+        --wipe: -220px;
+      }
+      #dword .wl.enter { transition: --wipe .68s cubic-bezier(.55, .06, .32, 1) .18s; }
+      #dword .wl.leave { transition: --wipe .40s cubic-bezier(.4, 0, .6, 1); }
+      #dword .wl.enter {
+        -webkit-mask-image: linear-gradient(90deg, #000 calc(var(--wipe) - 300px), transparent var(--wipe));
+                mask-image: linear-gradient(90deg, #000 calc(var(--wipe) - 300px), transparent var(--wipe));
+      }
+      #dword .wl.leave {
+        -webkit-mask-image: linear-gradient(90deg, transparent calc(var(--wipe) - 300px), #000 var(--wipe));
+                mask-image: linear-gradient(90deg, transparent calc(var(--wipe) - 300px), #000 var(--wipe));
+      }
+      #dword .wl.enter.go,
+      #dword .wl.leave.go { --wipe: 1300px; }
+
+      /* --- way back --------------------------------------------------- */
+      #detail .close {
+        position: absolute; left: calc(17.453 * var(--u)); top: calc(94.5 * var(--u)); pointer-events: auto;
+        background: none; border: 0; padding: 0; cursor: pointer;
+        color: #674937; font: 400 calc(1.58 * var(--u))/1 "Anybody", var(--mono);
+        letter-spacing: .12em; text-transform: uppercase;
+        transition: color .22s ease;
+      }
+      #detail .close:hover { color: #cb9476; }
+
+      /* ==================================================================
+         THE PRINT'S PAGE, SECOND LAYOUT (2026-09-26, the owner's 어바웃상세 목업1.png / 2.png) -- #detail.v2
+         (nodes.js createDetailPanel v2; ?dzaboutv2=0 = the first layout above, with its own words).
+
+         Measured off the two mockups, which are this page at the owner's window -- 2560x1600 at 150 %, so
+         1707x896 css at DPR 1.5, u = 8.098 css = 12.147 device px, and the 100u page begins 64.65 device px
+         down.  A top is (device y - 64.65) / 12.147, a left device x / 12.147:
+           ABOUT KINORIA   cap 89..149.5, x 211..898 (687 wide)          Archivo 800, 7.24u (cap .688)
+           the pills       y 180..218, x 210..903, spread over that       3.13u tall
+           the lead        four lines, first baseline 309.5, pitch 57.5  Archivo 600, 3.73u on 4.73u
+                           the first words #7ecd32, the rest #d2cfcb
+           the heading     ORIGIN, cap 603..631                          Archivo 700, 3.33u, #d0d0cf
+           the dotted rule y 653..654, x 207..903, 2-on-2 dots           #5b412c
+           the list        from 660: rows of 65 (5.35u), a 1 px #36281b rule under each, the line centred,
+                           Archivo 2.17u #3e2f22; + at x 873..882
+           an open item    its line 600 and 4 % larger, #a67a53, x for +; the text 3 px under the line's row,
+                           Archivo 300 1.65u on 1.98u, 31 px of air to its rule, no rule between the two
+           BACK / NEXT     baseline 1275; NEXT's right edge on the + column
+           the film rail   x 943..978, a 5-code lift; holes x 951..966, 23 on 40 -- the footer's sprockets
+                           (.fperf-r, 17 on 30 at 1920) turned upright, at this window's scale
+         ================================================================== */
+      #detail.v2 .dtitle {
+        position: absolute; left: calc(17.37 * var(--u)); top: calc(.947 * var(--u));
+        font: 800 calc(7.24 * var(--u))/1 "Archivo", var(--mono);
+        /*  Archivo's width axis at 92: the mockup's 687 px (100 gives 740, 90 gives 675 -- measured at the owner's size) */
+        font-variation-settings: "wdth" 92;
+        letter-spacing: -.004em; white-space: nowrap; color: #fff;
+      }
+      #detail.v2 .dnav {
+        left: calc(17.29 * var(--u)); top: calc(9.50 * var(--u));
+        width: calc(57.05 * var(--u)); justify-content: space-between; gap: 0;
+      }
+      #detail.v2 .dpill {
+        height: calc(3.13 * var(--u)); padding: .35em calc(.62 * var(--u)) 0;
+        border-radius: calc(1.0 * var(--u)); font-size: calc(1.476 * var(--u));
+        /*  the mockup's pills are wide-set: ORIGIN 106 px at the owner's size, which Anybody reaches at wdth 131  */
+        font-variation-settings: "wdth" 131;
+      }
+      /*  THE WORDS IN THE PILLS, SET NORMALLY (2026-09-26, the owner: "the pills under ABOUT KINORIA were squashed
+       *  only because I squashed them to match the heights -- the face must not be squashed; set the words normally,
+       *  inside that pill size").  So the pill keeps the mockup's size to the pixel, by its own squashed word laid in
+       *  it unseen (.pr), and the word is set over it at the first layout's size, 1.708u -- the one his squash, 3.622u
+       *  -> 3.13u tall, took down to 1.476u -- in the face's own width, wdth 100, centred.  Measured at his window:
+       *  the pills stay 70.3 / 70.1 / 75.0 / 72.4 / 120.5 x 25.35 px.  The phone's sheet never squashed its pills and
+       *  keeps its word as it was.  ?dzpillface=0 = the squashed word (nodes.js, bench.js PILL_FACE).            */
+      #detail .dpill.pf { display: inline-grid; place-items: center; }
+      #detail .dpill.pf > span { grid-area: 1 / 1; }
+      #detail .dpill.pf .pr { visibility: hidden; }
+      body:not(.mab-p) #detail.v2 .dpill.pf .pt {
+        font-size: calc(1.708em / 1.476); font-variation-settings: "wdth" 100;
+        letter-spacing: .12em; text-indent: .06em;
+      }
+      /*  (2026-09-27 night 2, the owner: "어바웃 메뉴 5개 폰트를 더 볼드하게, 알약 라인을 아주 살짝만 더 두껍게") the word
+       *  300 -> 500 on the visible word only (the unseen .pr still sizes the pill, so the pills keep their measured size),
+       *  and half a CSS pixel of line inside the 1 px border -- 0.75 device px more at 1.5x, a slight thickening where a
+       *  whole border step would double it.  Desktop only.  html.dzpill0 (?dzpillbold=0) = before.                     */
+      html:not(.dzpill0) body:not(.mab-p) #detail.v2 .dpill.pf .pt { font-weight: 500; }
+      html:not(.dzpill0) body:not(.mab-p) #detail.v2 .dpill { box-shadow: inset 0 0 0 .5px #5c4a3e; }
+      html:not(.dzpill0) body:not(.mab-p) #detail.v2 .dpill:hover { box-shadow: inset 0 0 0 .5px #7d6350; }
+      html:not(.dzpill0) body:not(.mab-p) #detail.v2 .dpill.on {
+        box-shadow: inset 0 0 0 .5px #bd764f, 0 0 calc(1.4 * var(--u)) rgba(189,118,79,.20);
+      }
+      #detail.v2 .dlead {
+        position: absolute; left: calc(17.45 * var(--u)); top: calc(16.55 * var(--u)); margin: 0;
+        width: calc(57 * var(--u));
+        font: 600 calc(3.73 * var(--u))/calc(4.73 * var(--u)) "Archivo", var(--mono);
+        letter-spacing: -.012em; color: var(--kwo-d2cfcb, #F2EDE4);
+      }
+      #detail.v2 .dlead em { font-style: normal; color: #7ecd32; }
+      #detail.v2 .dsec {
+        position: absolute; left: calc(17.45 * var(--u)); top: calc(43.88 * var(--u)); margin: 0;
+        font: 700 calc(3.33 * var(--u))/1 "Archivo", var(--mono);
+        letter-spacing: -.004em; color: #d0d0cf;
+      }
+      #detail.v2 .drule {
+        position: absolute; left: calc(17.04 * var(--u)); top: calc(48.44 * var(--u));
+        width: calc(57.38 * var(--u)); height: 1.4px;
+        background-image: repeating-linear-gradient(90deg, #5b412c 0 1.4px, transparent 1.4px 2.8px);
+      }
+      /*  (2026-09-26, the owner, with a crop of oryzo.ai's line: "the rule under the heading does not look like a
+       *  proper line -- make it feel like this one; the colour was good")  Theirs is .o-dashline, read off the live
+       *  page: 1 px tall, a 2 px dash on a 4 px period.  The 1.4 px dots ran on a 2.8 px period -- 4.2 device px at
+       *  the owner's 1.5, so the rhythm slipped a pixel every few dots and read as a smear; 4 px is 6 device px,
+       *  3 on and 3 off, every one alike.  The colour stays.  ?dzdashrule=0 = the dots (bench.js).                */
+      html:not(.dashrule0) #detail.v2 .drule {
+        height: 1px;
+        background-image: repeating-linear-gradient(90deg, #5b412c 0 2px, transparent 0 4px);
+      }
+      #detail.v2 .dlist {
+        position: absolute; left: calc(17.37 * var(--u)); top: calc(49.02 * var(--u));
+        width: calc(57.2 * var(--u)); margin: 0; padding: 0; list-style: none;
+        pointer-events: auto;
+      }
+      #detail.v2 .ditem { border-bottom: 1px solid #36281b; }
+      #detail.v2 .dq {
+        appearance: none; background: none; border: 0; margin: 0; padding: 0 0 0 calc(.08 * var(--u));
+        width: 100%; height: calc(5.35 * var(--u) - 1px); cursor: pointer;     /*  the rule is the row's last pixel  */
+        display: flex; align-items: center; justify-content: space-between; text-align: left;
+        font: 400 max(13px, calc(2.17 * var(--u)))/1 "Archivo", var(--mono);
+        /*  the mockup's #3e2f22, one step up: on DESIGN's and AFTERIMAGE's pages the room's light crosses the list
+         *  and at the mockup's own value the lines went under it                                                  */
+        letter-spacing: -.004em; color: #493729;
+        -webkit-tap-highlight-color: transparent;
+      }
+      #detail.v2 .dq:focus-visible { outline: 1px solid #7d6350; outline-offset: 2px; }
+      /*  hover: a little larger, heavier and brighter -- the owner's three, eased together.  The size is a transform
+       *  from the line's left end, so nothing below it moves while the pointer is on it.                          */
+      #detail.v2 .dq .t {
+        display: block; white-space: nowrap; transform-origin: 0 55%;
+        transition: transform .32s cubic-bezier(.2,.7,.2,1), color .32s ease, font-weight .32s ease;
+      }
+      #detail.v2 .dq .x {
+        position: relative; flex: none; width: calc(.82 * var(--u)); height: calc(.82 * var(--u));
+        margin-right: calc(1.95 * var(--u)); color: #4a3829;
+        transition: transform .42s cubic-bezier(.2,.7,.2,1), color .32s ease;
+      }
+      #detail.v2 .dq .x::before, #detail.v2 .dq .x::after {
+        content: ""; position: absolute; left: 0; right: 0; top: 50%;
+        height: max(1.5px, calc(.19 * var(--u))); margin-top: max(-.75px, calc(-.095 * var(--u)));
+        background: currentColor; border-radius: 1px;
+      }
+      #detail.v2 .dq .x::after { transform: rotate(90deg); }
+      @media (hover: hover) {
+        #detail.v2 .dq:hover .t { transform: scale(1.04); color: #9d8169; font-weight: 600; }
+        #detail.v2 .dq:hover .x { color: #9d8169; }
+      }
+      #detail.v2 .ditem.open .dq .t { transform: scale(1.04); color: #a67a53; font-weight: 600; }
+      #detail.v2 .ditem.open .dq .x { transform: rotate(45deg); color: #775639; }
+      @media (hover: hover) {
+        #detail.v2 .ditem.open .dq:hover .t { color: #c08a5e; }
+        #detail.v2 .ditem.open .dq:hover .x { color: #a67a53; }
+      }
+      /*  the text opens under its line: the row's height grows to the paragraph's own (0fr -> 1fr), and the words
+       *  come up a beat behind it                                                                                */
+      #detail.v2 .da {
+        display: grid; grid-template-rows: 0fr;
+        transition: grid-template-rows .52s cubic-bezier(.2,.7,.2,1);
+      }
+      #detail.v2 .da > div { overflow: hidden; min-height: 0; }
+      #detail.v2 .da p {
+        margin: 0; padding: calc(.25 * var(--u)) calc(1.17 * var(--u)) calc(2.55 * var(--u)) 0;
+        /*  a floor under the owner's size: a 1440 x 900 window's unit is 6.8 px, and 1.65u of it is 11 px  */
+        font: 300 max(12.5px, calc(1.65 * var(--u)))/max(15.5px, calc(1.98 * var(--u))) "Archivo", var(--mono);
+        letter-spacing: 0; color: #aa9887;
+        opacity: 0; transform: translateY(calc(-.5 * var(--u)));
+        transition: opacity .3s ease, transform .52s cubic-bezier(.2,.7,.2,1);
+      }
+      #detail.v2 .ditem.open .da { grid-template-rows: 1fr; }
+      #detail.v2 .ditem.open .da p { opacity: 1; transform: none; transition-delay: .1s, .04s; }
+
+      /*  the last line: the way back on the left, the next section on the right, on the mockup's baseline -- held a
+       *  step above the window's own edge where the page is taller than the window (wider than 2.1:1)            */
+      #detail.v2 .close,
+      #detail.v2 .dnext {
+        top: min(calc(98.41 * var(--u)), calc(45.9 * var(--u) + 50vh));
+      }
+      #detail.v2 .dnext {
+        position: absolute; left: auto; right: calc(100% - 72.78 * var(--u)); pointer-events: auto;
+        background: none; border: 0; padding: 0; cursor: pointer;
+        color: #674937; font: 400 calc(1.58 * var(--u))/1 "Anybody", var(--mono);
+        letter-spacing: .12em; text-transform: uppercase; white-space: nowrap;
+        transition: color .22s ease;
+      }
+      #detail.v2 .dnext:hover { color: #cb9476; }
+      #detail.v2 .dnext .dot { opacity: .6; margin: 0 .15em; }
+      #detail.v2 .dnext .arr { display: inline-block; transition: transform .3s cubic-bezier(.2,.7,.2,1); }
+      #detail.v2 .dnext:hover .arr { transform: translateX(.25em); }
+
+      /*  THE FILM RAIL.  Not a line to read: a strip of lift in the ground's own warmth, and in it the holes, which
+       *  are the same lift again -- the footer's own sprocket band (.fperf-r, 12 x 17 on 30 at 1920) turned upright
+       *  and set at this page's scale.  It runs the window's whole height, like the dark under the column.       */
+      /*  and the dark under the column holds a little further: each print's close-in puts the room's light in a
+       *  different place, and on two of the five it lay across the list                                        */
+      #detail.v2::before {
+        width: 44%;
+        background: linear-gradient(90deg, rgba(6,5,4,.92) 0%, rgba(6,5,4,.86) 58%, rgba(6,5,4,.5) 82%, rgba(6,5,4,0) 100%);
+      }
+      #detail.v2 .drail {
+        position: absolute; left: calc(77.63 * var(--u)); width: calc(2.96 * var(--u));
+        top: -100vh; bottom: -100vh; pointer-events: none;
+        background: rgba(255, 226, 196, .021);
+      }
+      #detail.v2 .drail i {
+        position: absolute; left: calc(.66 * var(--u)); width: calc(1.32 * var(--u)); top: 0; bottom: 0;
+        background-image: repeating-linear-gradient(180deg,
+          rgba(255, 226, 196, .024) 0 calc(1.87 * var(--u)), transparent calc(1.87 * var(--u)) calc(3.29 * var(--u)));
+      }
+      /*  THE LEFT PANEL (2026-09-26 evening, the owner: "the film line with the holes on the left is not meant to light
+       *  up -- that was roughed into the mockup.  Make the left part dark: lay a black plane with some transparency so
+       *  it is set slightly apart from the right.")  The column's dark was a gradient over 44 % fading to nothing, and
+       *  the rail a lighter strip with lighter holes.  Now one flat black at --lp from the window's left edge to the
+       *  rail, and the rail is that plane's edge -- the same black, its holes a little less dark (a perforation, not
+       *  a light) -- so nothing on the left is lighter than what it lies on.  (Then, the owner: "15 % less black" --
+       *  --lp .8 -> .65 -- and "the squares must show": the holes open, below.)
+       *  Desktop only (body.dphone is a switch, on everywhere; its phone rules live under max-width 899px): the
+       *  phone's sheet has its own ground.  ?dzleftpanel=0 = as before; ?dzleftpa= the alpha.                    */
+      @media (min-width: 900px) and (min-height: 500px) {
+        html:not(.leftpanel0) body:not(.mab-p) #detail.v2::before {
+          width: calc(77.63 * var(--u));
+          background: rgba(0, 0, 0, var(--lp, .65));
+        }
+        /*  the rail: the plane's edge.  Its holes are OPEN -- the room shows through them as through a film's
+         *  perforations -- and carry a faint warm lift (--lhl) so they read as the film's squares on any ground; the
+         *  strip around them is the plane's black.  (The first cut had the holes only a little less dark, .68 in .8:
+         *  the owner, "the squares don't show at all".)  Then "35 % less noticeable": the hole's difference from the
+         *  strip, (hole - strip), times .65 on every ground -- a hole of rgba(c, a) over the room R gives (1-a)R + ac,
+         *  the strip .35R, the open hole .95R + .05 x (255,226,196); so a = .26 and c = (32, 28, 25) (bench.js works
+         *  it out again for other ?dzleftpa / ?dzlefthole).                                                      */
+        html:not(.leftpanel0) body:not(.mab-p) #detail.v2 .drail {
+          background: linear-gradient(90deg,
+            rgba(0, 0, 0, var(--lp, .65)) 0 calc(.66 * var(--u)), transparent calc(.66 * var(--u)) calc(1.98 * var(--u)),
+            rgba(0, 0, 0, var(--lp, .65)) calc(1.98 * var(--u)));
+        }
+        html:not(.leftpanel0) body:not(.mab-p) #detail.v2 .drail i {
+          background-image: repeating-linear-gradient(180deg,
+            var(--lhc, rgba(32, 28, 25, .26)) 0 calc(1.87 * var(--u)),
+            rgba(0, 0, 0, var(--lp, .65)) calc(1.87 * var(--u)) calc(3.29 * var(--u)));
+        }
+      }
+      /*  the name on the print steps back while an item's photograph is up (nodes.js setItem)  */
+      #dword .wl span { transition: opacity .4s ease; }
+      #dword.itemopen .wl span { opacity: 0; }
+
+      /*  EVERY LINE CARRIES ITS OWN PATCH OF THE ROOM'S DARK (fix0923, WD-11).
+       *
+       *  The column is laid straight on the room, and the room is not always dark under it: the tray's other
+       *  prints lie there, and a pale paper border behind a row took the dim rows down to the border's own
+       *  tone -- "no coating to wear.", "not the render.", "that counts", measured 1.24-1.45:1 against
+       *  the 1.6-1.7:1 the rows have on the dark they were drawn for.  A soft halo in the ground's own colour
+       *  puts that dark back behind the glyphs, and only where it was missing: over the room's usual dark it
+       *  is dark on dark (a code or two), over a border it is the backing the line needs.  Worst 24 px of any
+       *  line, five sections at 1920x911: 1.24 -> 1.61.  body.dhalo, which bench.js sets unless ?dzdetailhalo=0. */
+      body.dhalo #detail .dhead,
+      body.dhalo #detail .dbody,
+      body.dhalo #detail .drows,
+      body.dhalo #detail .dclose,
+      body.dhalo #detail .close,
+      body.dhalo #detail .dpill,
+      body.dhalo #detail.v2 .dtitle,
+      body.dhalo #detail.v2 .dlead,
+      body.dhalo #detail.v2 .dsec,
+      body.dhalo #detail.v2 .dq,
+      body.dhalo #detail.v2 .da p,
+      body.dhalo #detail.v2 .dnext {
+        text-shadow: 0 0 .5em rgba(6,5,4,.92), 0 0 .18em rgba(6,5,4,.92);
+      }
+
+      /* ==================================================================
+         THE DETAIL PAGE ON A PHONE (fix0923, WP-05) -- readable, not yet designed.
+
+         Everything above is the 1920x911 page in --u, and --u runs out with the width: at 390 px it is
+         1.85 px, so the body was 4.1 px, the rows 2.9, the headline 6.3, and every line began at x 32,
+         under the site's rail. The phone's own design is a later session; this only makes the page READ:
+         one column in real pixels, with a floor under every size and the rail's 40 px (+8) kept clear.
+
+           portrait and narrow (w < 900, h >= 500)   a sheet over the lower half, the print above it
+           lying down (h < 500, w < 1000)           a column on the left, as the desktop page has it
+
+         The copy scrolls inside its own box when it is taller than the sheet -- that box takes the finger,
+         and the room's own touch gestures leave it alone (bench.js, touchMayScrub). The pills and the way
+         back stay outside it, so they never scroll away. The pass between sections keeps its moving edge,
+         in pixels. None of this can match a desktop window of 900 px and up, and none of it applies without
+         body.dphone, which bench.js sets unless ?dzdetailphone=0.
+         ================================================================== */
+      @media (max-width: 899px) and (min-height: 500px), (max-height: 499px) and (max-width: 999px) {
+        body.dphone #detail {
+          --u: 1px;
+          box-sizing: border-box;
+          left: 0; width: 100%;
+        }
+        body.dphone #detail.on {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr);
+          grid-template-rows: auto minmax(0, 1fr) auto;
+          row-gap: 12px;
+        }
+        /*  every piece of the page is positioned, so each paints above the backing below  */
+        body.dphone #detail .dnav {
+          position: relative; left: auto; top: auto; grid-area: 1 / 1;
+          flex-wrap: wrap; gap: 5px;
+        }
+        /*  one row of five on a 390 px phone: 10.5 px, tracking down from .12em  */
+        body.dphone #detail .dpill {
+          height: 26px; padding: 0 8px; border-radius: 13px;
+          font-size: 10.5px; letter-spacing: .08em; text-indent: .04em;
+        }
+        body.dphone #detail .dpage {
+          position: relative; inset: auto; grid-area: 2 / 1;
+          overflow-y: auto; overscroll-behavior: contain;
+          pointer-events: auto;
+          --wipe: -60px;
+        }
+        body.dphone #detail .dpage.enter.go,
+        body.dphone #detail .dpage.leave.go { --wipe: 900px; }
+        body.dphone #detail .dpage.enter {
+          -webkit-mask-image: linear-gradient(100deg, #000 calc(var(--wipe) - 60px), transparent var(--wipe));
+                  mask-image: linear-gradient(100deg, #000 calc(var(--wipe) - 60px), transparent var(--wipe));
+        }
+        body.dphone #detail .dpage.leave {
+          -webkit-mask-image: linear-gradient(100deg, transparent calc(var(--wipe) - 60px), #000 var(--wipe));
+                  mask-image: linear-gradient(100deg, transparent calc(var(--wipe) - 60px), #000 var(--wipe));
+        }
+        body.dphone #detail .dhead {
+          position: static; margin: 0 0 8px;
+          font-size: 18px; line-height: 1.2; white-space: normal;
+        }
+        body.dphone #detail .dbody {
+          position: static;
+          font-size: 13.5px; line-height: 1.45;
+        }
+        body.dphone #detail .dbody span { white-space: normal; }
+        body.dphone #detail .drows {
+          position: static; margin: 10px 0 0;
+          font-size: 12.5px; line-height: 1.3;
+        }
+        body.dphone #detail .drows li { height: auto; padding: 7px 0 7px; white-space: normal; }
+        body.dphone #detail .drows li::after { top: auto; bottom: 0; left: 0; width: 100%; }
+        body.dphone #detail .dclose {
+          position: static; margin: 12px 0 4px;
+          font-size: 19px; line-height: 1.2; white-space: normal;
+        }
+        body.dphone #detail .close {
+          position: relative; left: auto; top: auto; grid-area: 3 / 1; justify-self: start;
+          padding: 8px 0; font-size: 11.5px;
+        }
+      }
+      /*  a sheet over the lower half: the camera's close-in puts the print in the middle of a tall screen  */
+      @media (max-width: 899px) and (min-height: 500px) {
+        body.dphone #detail {
+          top: auto; bottom: 0;
+          height: min(54vh, 560px);
+          padding: 34px 16px 8px 48px;
+        }
+        body.dphone #detail::before {
+          left: 0; width: 100%; top: 0; bottom: 0;
+          background: linear-gradient(180deg,
+            rgba(6,5,4,0) 0, rgba(6,5,4,.86) 40px, rgba(6,5,4,.93) 100%);
+        }
+      }
+      @media (max-width: 899px) and (min-width: 600px) and (min-height: 500px) {
+        body.dphone #detail { height: min(46vh, 600px); padding-left: 56px; padding-right: 28px; }
+        body.dphone #detail .dpill { height: 30px; font-size: 12.5px; padding: 0 12px; border-radius: 15px; }
+        body.dphone #detail .dhead { font-size: 22px; }
+        body.dphone #detail .dbody { font-size: 15.5px; }
+        body.dphone #detail .drows { font-size: 14px; }
+        body.dphone #detail .dclose { font-size: 23px; }
+        body.dphone #detail .close { font-size: 13px; }
+      }
+      /*  lying down: the close-in puts the print right of centre, so the column goes where the desktop's is  */
+      @media (max-height: 499px) and (max-width: 999px) {
+        body.dphone #detail {
+          top: 0; bottom: 0; height: auto;
+          width: min(46vw, 420px);
+          padding: 14px 18px 6px 48px;
+        }
+        body.dphone #detail::before {
+          left: 0; width: 100%; top: 0; bottom: 0;
+          background: linear-gradient(90deg,
+            rgba(6,5,4,.93) 0%, rgba(6,5,4,.86) 70%, rgba(6,5,4,0) 100%);
+        }
+        /*  390 px of height: a step down, so the whole section fits without scrolling on a turned phone  */
+        body.dphone #detail.on { row-gap: 8px; }
+        body.dphone #detail .dhead { font-size: 16px; margin-bottom: 6px; }
+        body.dphone #detail .dbody { font-size: 12.5px; line-height: 1.4; }
+        body.dphone #detail .drows { font-size: 11.5px; margin-top: 8px; }
+        body.dphone #detail .drows li { padding: 6px 0; }
+        body.dphone #detail .dclose { font-size: 17px; margin: 10px 0 2px; }
+      }
+
+      /* ==================================================================
+         THE ABOUT ON A PHONE, RECOMPOSED (mobile0923 m-about, 2026-09-23).
+
+         Every rule below needs a class bench.js sets only on a touch or portrait screen (mabApply), never on a
+         desktop, and only with ?dzm / ?dzmabout on:
+           body.mab-p      a portrait screen (w <= h, w <= 900): phones upright and tablets upright
+           body.mab-bar    a phone (min side <= 500) whose host draws the rail as its top bar -- 48 px + the safe
+                           area, full width, over this frame at z 60: nothing of this page goes above 56 px, and
+                           the left 40 px are free (20 px margins)
+           body.mab-rail   a portrait tablet, or a phone with ?dzmrail=0: the 40 px rail stays, so 48 px and up
+           body.mab-l      a phone on its side (not designed: it only clears the bar)
+           body.mab-tl     a touch tablet on its side: the desktop page, with a floor under its type
+           body.mab-detail a print's page is open
+
+         THE TRAY: the camera stands the tray up the screen (bench.js, stages.js portraitPose), and the rim's
+         words come off it into the page -- the title and the promise at the top, big; SELECT A PRINT and the
+         five names at the foot, as five 44 px targets (aboutui.js builds them).  The names on the sheets stay.
+         ================================================================== */
+      #aboutui > .aboutui-m { display: none; }
+      body.mab-p #aboutui > .aboutui-title,
+      body.mab-p #aboutui > .aboutui-promise,
+      body.mab-p #aboutui > .aboutui-prompt,
+      body.mab-p #aboutui > .aboutui-imprint,
+      body.mab-p #aboutui > .aboutui-index { display: none; }
+      body.mab-p #aboutui > .aboutui-m {
+        display: block; right: 0; bottom: 0; white-space: normal;
+        font-family: "Anybody", var(--mono);
+      }
+      /*  the names on the prints: a step less tracking, so an 11 px floor (aboutui.js) still fits the narrowest  */
+      body.mab-p .aboutui-label { letter-spacing: .16em; }
+      /*  the room is darkened only under the type, top and foot; the pile between is left as it is lit  */
+      body.mab-p .aboutui-m .mab-shade { position: absolute; left: 0; right: 0; pointer-events: none; }
+      body.mab-p .aboutui-m .mab-shade-t {
+        top: 0; height: calc(205px + var(--mab-sat, env(safe-area-inset-top, 0px)));
+        background: linear-gradient(180deg, rgba(7,6,5,.88) 0, rgba(7,6,5,.7) 52%, rgba(7,6,5,0) 100%);
+      }
+      body.mab-p .aboutui-m .mab-shade-b {
+        bottom: 0; height: 200px;
+        background: linear-gradient(0deg, rgba(7,6,5,.92) 0, rgba(7,6,5,.66) 56%, rgba(7,6,5,0) 100%);
+      }
+      /*  18 px under the site's top bar (48 px + the top inset; a frame reads the inset from the host, bench.js)  */
+      body.mab-p .aboutui-m .mab-head {
+        position: absolute; left: 20px; right: 20px;
+        top: calc(66px + var(--mab-sat, env(safe-area-inset-top, 0px)));
+      }
+      body.mab-rail .aboutui-m .mab-head { left: 56px; right: 28px; top: 30px; }
+      /*  the rim title's own face, filling the column: 390 - 2 x 20 over ABOUT KINORIA's advance (7.62 em)  */
+      body.mab-p .aboutui-m .mab-title {
+        font-weight: 800; font-variation-settings: "wdth" 88, "wght" 800;
+        letter-spacing: .012em; white-space: nowrap;
+        font-size: min(calc((100vw - 40px) / 7.62), 76px); line-height: .92;
+        color: var(--kwo-efe8dc, #F2EDE4);
+      }
+      body.mab-rail .aboutui-m .mab-title { font-size: min(calc((100vw - 84px) / 7.62), 76px); }
+      body.mab-p .aboutui-m .mab-promise {
+        margin-top: 10px;
+        font-weight: 700; font-variation-settings: "wdth" 92, "wght" 700;
+        font-size: 16px; line-height: 1.3; color: #c68d63;
+      }
+      body.mab-p .aboutui-m .mab-index {
+        position: absolute; left: 20px; right: 20px; bottom: var(--mab-ib);
+      }
+      /*  ── ABOUT / KINORIA, THE PROMISE AT THE RIGHT, THE PILLS LOWER (2026-09-25, the owner's S23) ─────────────────
+       *  "the pills 30 % lower, their row gap as it is; VIEW TRACE just deleted; with the room that frees, ABOUT KINORIA
+       *  as ABOUT / KINORIA, and the subtitle on the right, right-aligned -- lay it out well."  KINORIA is set to fill
+       *  the column less a fifth (it is the long line), so ABOUT leaves a column on its right: the promise stands
+       *  there, right-aligned to the page's edge, hung from ABOUT's cap line -- the title reads down the left, the
+       *  promise answers it from the right.  The pile's band (bench.js mabTrayBand) is the head's foot to the index's
+       *  top: the head grows ~34 px and the index gives back 26 + the kicker's 6, so the prints keep their size.
+       *  The pills keep a thumb's reach: their hit area runs 4 px past each edge into the gap (8 px, unchanged).
+       *  aboutui.js puts body.mab-h2 on; ?dzmabhead=0 = as before.                                            */
+      body.mab-p.mab-h2 { --mab-chip: 31px; --mab-krow: 30px; }
+      /*  (2026-09-25, later) "A, and take the title and the subtitle down 15 % for more room for the photographs":
+       *  5.1 -> 6.0 and 88 -> 74.8 px; the promise follows (aboutui.js fitHead sizes it off this); the pile's band
+       *  is the head's foot, so the prints take what the head gives back.  ?dzmabsmall=0 = 5.1 as before.        */
+      body.mab-p.mab-h2 .aboutui-m .mab-title {
+        white-space: normal; font-size: min(calc((100vw - 40px) / 5.1), 88px); line-height: .9;
+      }
+      body.mab-p.mab-h2.mab-hs .aboutui-m .mab-title { font-size: min(calc((100vw - 40px) / 6), 74.8px); }
+      body.mab-p.mab-h2 .aboutui-m .mab-title span { display: block; }
+      /*  (2026-09-25, later) the owner: "keep yours, but move the orange subtitle under KINORIA, as wide as KINORIA"
+       *  -- and "also try it beside ABOUT, smaller, as tall as ABOUT's letters; show me both, I will choose".
+       *  ?dzmabsub=below (body.mab-sub-b, the default) / right (body.mab-sub-r).  The sizes here are the fallback
+       *  before the face loads; aboutui.js fitHead sets the size, the width axis and the place from the glyphs.  */
+      body.mab-p.mab-h2 .aboutui-m .mab-bl { display: inline-block; width: 0; height: 0; vertical-align: baseline; }
+      body.mab-p.mab-h2.mab-sub-b .aboutui-m .mab-promise {
+        position: static; margin-top: 11px; white-space: nowrap; text-align: left;
+        font-size: 12.6px; line-height: 1;
+      }
+      body.mab-p.mab-h2.mab-sub-r .aboutui-m .mab-promise {
+        position: absolute; top: 0; right: 0; margin-top: 0; white-space: nowrap; text-align: right;
+        font-size: 12.5px; line-height: 1.3;
+      }
+      /*  SELECT A PRINT a touch lower, nearer its pills ("아주 조금만 아래로"): 5 px, the row's height kept  */
+      body.mab-p.mab-h2 .aboutui-m .mab-kick { padding-top: 10px; }
+      body.mab-p.mab-h2 .aboutui-m .mab-idx { position: relative; font-size: 12px; }
+      body.mab-p.mab-h2 .aboutui-m .mab-idx::after { content: ""; position: absolute; left: 0; right: 0; top: -4px; bottom: -4px; }
+      body.mab-p.mab-h2 #tracebtn { display: none !important; }
+      body.mab-rail { --mab-ib: 30px; }
+      body.mab-rail .aboutui-m .mab-index { left: 56px; right: 28px; }
+      /*  the kicker row is the trace control's row too (#tracebtn, below): one height, one baseline  */
+      body.mab-p {
+        --mab-ib: calc(18px + var(--mab-sab, env(safe-area-inset-bottom, 0px)));   /*  the index's foot  */
+        --mab-chip: 44px; --mab-gap: 8px; --mab-krow: 36px;
+      }
+      body.mab-p .aboutui-m .mab-kick {
+        box-sizing: border-box; height: var(--mab-krow); margin: 0 0 8px 2px;
+        display: flex; align-items: center;
+        font-weight: 500; font-variation-settings: "wdth" 100, "wght" 500;
+        font-size: 11.5px; letter-spacing: .16em; color: #a3927f;
+      }
+      body.mab-p .aboutui-m .mab-list {
+        display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--mab-gap);
+      }
+      /*  three over two: five names do not fit one row of a 390 px phone at a size a finger can hit  */
+      body.mab-p .aboutui-m .mab-idx { grid-column: span 2; }
+      body.mab-p .aboutui-m .mab-idx:nth-child(n+4) { grid-column: span 3; }
+      body.mab-p .aboutui-m .mab-idx {
+        -webkit-appearance: none; appearance: none; margin: 0; box-sizing: border-box;
+        height: var(--mab-chip); padding: .28em 4px 0; border-radius: calc(var(--mab-chip) / 2);
+        display: flex; align-items: center; justify-content: center;
+        border: 1px solid #5c4a3e; background: rgba(8,7,6,.5);
+        color: #b0937d; font: 400 13px/1 "Anybody", var(--mono); font-variation-settings: "wdth" 96;
+        letter-spacing: .1em; text-indent: .05em; text-transform: uppercase;
+        pointer-events: auto; touch-action: none; cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        transition: color .22s ease, border-color .22s ease, box-shadow .22s ease;
+      }
+      body.mab-p .aboutui-m .mab-idx.is-on {
+        color: #e09a70; border-color: #bd764f; box-shadow: 0 0 14px rgba(189,118,79,.22);
+      }
+      /*  under the light the page's introduction steps back, as the rim's does; the names stay  */
+      body.mab-p #aboutui.tracing .aboutui-m .mab-head,
+      body.mab-p #aboutui.tracing .aboutui-m .mab-shade { opacity: .08; }
+      /*  a tablet upright: the same page at a tablet's reading distance  */
+      @media (min-width: 600px) {
+        body.mab-p { --mab-chip: 50px; --mab-gap: 10px; --mab-krow: 40px; }
+        body.mab-p .aboutui-m .mab-promise { font-size: 20px; margin-top: 14px; }
+        body.mab-p .aboutui-m .mab-kick { font-size: 13px; }
+        body.mab-p .aboutui-m .mab-idx { font-size: 15px; }
+        body.mab-p .aboutui-m .mab-shade-t { height: 250px; }
+        body.mab-p .aboutui-m .mab-shade-b { height: 250px; }
+      }
+
+      /*  THE TRACE CONTROL: on the kicker's row, at its right end, over the thumb.  The whole top band is the
+       *  site's (the phone's pill -- or bar -- sits over it, z 60), so nothing of this page's goes up there.  */
+      body.mab-p #tracebtn {
+        top: auto; right: 20px; transform: none;
+        bottom: calc(var(--mab-ib) + 2 * var(--mab-chip) + var(--mab-gap) + 8px);
+        box-sizing: border-box; height: var(--mab-krow); display: flex; align-items: center;
+        padding: 0 15px; border-radius: calc(var(--mab-krow) / 2); letter-spacing: .14em;
+        background: rgba(10,9,8,.55);
+      }
+      body.mab-rail #tracebtn { right: 28px; }
+      body.mab-p #tracebtn.on { background: #c8baa4; }
+      /*  a hit area past it, as the site's own controls have  */
+      body.mab-p #tracebtn::before { content: ""; position: absolute; left: -10px; right: -10px; top: -6px; bottom: -6px; }
+      /*  a print's page is a page: the room's control steps out of it  */
+      body.mab-p.mab-detail #tracebtn { display: none; }
+
+      /* ------------------------------------------------------------------
+         A PRINT'S PAGE, ON A PORTRAIT SCREEN.
+
+         The references' panel (Bruno's): the subject on top, the page under it, and the page scrolls INSIDE
+         itself.  The camera dollies the print into the band above the panel (bench.js mabSolvePortrait, focus:
+         it reads the same --mab-panel), the panel is a sheet over the lower half, and every touch that starts
+         on it is the page's: it scrolls the text, it never closes the page and never leaves the room (bench.js
+         touchstart).  Closing is one control, CLOSE, in the sixth place of the section grid -- three over
+         three, the five sections and the way out -- under the thumb and never in the top band, which is the
+         site's.  Body 16 px, rows 15 px, the headline and the closing line big.
+         ------------------------------------------------------------------ */
+      body.mab-p #detail {
+        --u: 1px;
+        --dp-t: 20px; --dp-l: 20px; --dp-r: 20px; --dp-h: 40px; --dp-g: 8px;
+        box-sizing: border-box;
+        left: 0; width: 100%; top: auto; bottom: 0;
+        height: var(--mab-panel, 52%);
+        padding: var(--dp-t) var(--dp-r) 0 var(--dp-l);
+        pointer-events: auto; touch-action: pan-y;
+      }
+      body.mab-rail #detail { --dp-l: 56px; --dp-r: 32px; }
+      body.mab-p #detail.on {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr);
+        row-gap: 4px;
+      }
+      body.mab-p #detail::before {
+        left: 0; width: 100%; top: -36px; bottom: 0;
+        background: linear-gradient(180deg,
+          rgba(6,5,4,0) 0, rgba(6,5,4,.9) 36px, rgba(6,5,4,.95) 100%);
+      }
+      /*  three over three: the five sections, and the page's own close in the sixth place (.close, below)  */
+      body.mab-p #detail .dnav {
+        position: relative; left: auto; top: auto; grid-area: 1 / 1;
+        display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--dp-g);
+      }
+      body.mab-p #detail .dpill {
+        grid-column: span 2; box-sizing: border-box;
+        height: var(--dp-h); padding: .3em 4px 0; border-radius: calc(var(--dp-h) / 2); justify-content: center;
+        font-size: 12.5px; letter-spacing: .1em; text-indent: .05em;
+        touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+      }
+      body.mab-p #detail .dpage {
+        position: relative; inset: auto; grid-area: 2 / 1; min-height: 0;
+        overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+        touch-action: pan-y; pointer-events: auto;
+        padding: 6px 0 calc(30px + var(--mab-sab, env(safe-area-inset-bottom, 0px)));
+        scrollbar-width: none;
+        --wipe: -60px;
+      }
+      body.mab-p #detail .dpage::-webkit-scrollbar { display: none; }
+      body.mab-p #detail .dpage.enter.go,
+      body.mab-p #detail .dpage.leave.go { --wipe: 900px; }
+      body.mab-p #detail .dpage.enter {
+        -webkit-mask-image: linear-gradient(100deg, #000 calc(var(--wipe) - 60px), transparent var(--wipe));
+                mask-image: linear-gradient(100deg, #000 calc(var(--wipe) - 60px), transparent var(--wipe));
+      }
+      body.mab-p #detail .dpage.leave {
+        -webkit-mask-image: linear-gradient(100deg, transparent calc(var(--wipe) - 60px), #000 var(--wipe));
+                mask-image: linear-gradient(100deg, transparent calc(var(--wipe) - 60px), #000 var(--wipe));
+      }
+      body.mab-p #detail .dhead {
+        position: static; margin: 14px 0 12px;
+        font-size: 26px; line-height: 1.12; white-space: normal;
+      }
+      body.mab-p #detail .dbody {
+        position: static;
+        font-size: 16px; line-height: 1.5;
+      }
+      /*  the desktop's three set lines run on as one paragraph here: set as lines they broke mid-phrase  */
+      body.mab-p #detail .dbody span { display: inline; white-space: normal; }
+      body.mab-p #detail .dbody span + span::before { content: " "; }
+      /*  15 px, and a step lighter than the desktop's #674937 -- 2.3:1 there is a quiet row, here it is unread  */
+      body.mab-p #detail .drows {
+        position: static; margin: 18px 0 0;
+        font-size: 15px; line-height: 1.4; color: #93705a;
+      }
+      body.mab-p #detail .drows li { height: auto; padding: 11px 0; white-space: normal; }
+      body.mab-p #detail .drows li::after { top: auto; bottom: 0; left: 0; width: 100%; }
+      body.mab-p #detail .dclose {
+        position: static; margin: 22px 0 6px;
+        font-size: 25px; line-height: 1.15; white-space: normal;
+      }
+      /*  THE CLOSE: the sixth place of the section grid, over the thumb and under the text it closes -- never in
+       *  the top band, which is the site's (the phone's pill or bar sits over it).  A light outline where the
+       *  sections have a brown one: an action among places.  It keeps its name for a screen reader (BACK TO
+       *  TRAY) and shows the short one.                                                                    */
+      body.mab-p #detail .close {
+        /*  grid-area auto: the phone column put it in a grid row, and a grid row would be its containing block  */
+        position: absolute; left: auto; bottom: auto; grid-area: auto;
+        top: calc(var(--dp-t) + var(--dp-h) + var(--dp-g)); right: var(--dp-r);
+        width: calc((100% - var(--dp-l) - var(--dp-r) - 2 * var(--dp-g)) / 3); height: var(--dp-h);
+        box-sizing: border-box; padding: .2em 0 0;
+        display: flex; align-items: center; justify-content: center;
+        border: 1px solid rgba(242,237,228,.34); border-radius: calc(var(--dp-h) / 2);
+        background: rgba(242,237,228,.07); color: var(--kwo-efe6d4, #F2EDE4);
+        font: 500 0/1 "Archivo", var(--mono); letter-spacing: 0;
+        pointer-events: auto; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+      }
+      body.mab-p #detail .close::after { content: "CLOSE \2715"; font-size: 12px; letter-spacing: .12em; }
+      body.mab-p #detail .close:hover { color: #fff; border-color: rgba(242,237,228,.55); }
+      /*  a tablet upright: the same page, a step up  */
+      @media (min-width: 600px) {
+        body.mab-p #detail { --dp-t: 26px; --dp-h: 44px; --dp-g: 10px; }
+        body.mab-p #detail .dpill { font-size: 14px; }
+        body.mab-p #detail .close::after { font-size: 13px; }
+        body.mab-p #detail .dhead { font-size: 32px; }
+        body.mab-p #detail .dbody { font-size: 19px; }
+        body.mab-p #detail .drows { font-size: 17px; }
+        body.mab-p #detail .dclose { font-size: 31px; }
+      }
+
+      /*  THE SECOND LAYOUT IN THE SHEET (#detail.v2, 2026-09-26).  The sheet's grid stays -- the pills three over
+       *  three with CLOSE, the page scrolling inside -- and the page's parts come into its flow at a phone's sizes:
+       *  the lead big, the heading and its dotted rule, the six lines as 48 px targets that open in place.  The
+       *  title, the film rail and NEXT belong to the desktop page (the sheet has its pills and its CLOSE).        */
+      body.mab-p #detail.v2 .dtitle, body.mab-p #detail.v2 .drail, body.mab-p #detail.v2 .dnext { display: none; }
+      body.mab-p #detail.v2 .dnav { width: auto; }
+      body.mab-p #detail.v2 .dpill { font-variation-settings: "wdth" 94.6; }
+      body.mab-p #detail.v2 .dlead { position: static; width: auto; margin: 14px 0 16px;
+        font-size: 21px; line-height: 1.24; letter-spacing: -.01em; }
+      body.mab-p #detail.v2 .dsec { position: static; margin: 0 0 9px; font-size: 17px; line-height: 1; }
+      body.mab-p #detail.v2 .drule { position: relative; left: auto; top: auto; width: 100%; }
+      body.mab-p #detail.v2 .dlist { position: static; width: auto; margin: 0; pointer-events: auto; }
+      body.mab-p #detail.v2 .dq { height: 48px; padding: 0; font-size: 15.5px; color: #7a5e49;
+        touch-action: manipulation; }
+      body.mab-p #detail.v2 .dq .x { width: 10px; height: 10px; margin: 0 4px 0 12px; color: #7a5e49; }
+      body.mab-p #detail.v2 .dq .x::before, body.mab-p #detail.v2 .dq .x::after { height: 1.5px; margin-top: -.75px; }
+      body.mab-p #detail.v2 .dq .t { white-space: normal; }
+      body.mab-p #detail.v2 .ditem.open .dq .t { color: #c08a5e; transform: none; }
+      body.mab-p #detail.v2 .da p { padding: 0 8px 16px 0; font-size: 14.5px; line-height: 1.5; color: #b9a795; transform: none; }
+      /*  the first phone column (body.dphone) only where its own media query holds -- the class is set everywhere  */
+      @media (max-width: 899px) and (min-height: 500px), (max-height: 499px) and (max-width: 999px) {
+        body.dphone #detail.v2 .dtitle, body.dphone #detail.v2 .drail, body.dphone #detail.v2 .dnext { display: none; }
+        body.dphone #detail.v2 .dnav { width: auto; }
+        body.dphone #detail.v2 .dpill { font-variation-settings: "wdth" 94.6; }
+        body.dphone #detail.v2 .dlead { position: static; width: auto; margin: 14px 0 16px;
+        font-size: 21px; line-height: 1.24; letter-spacing: -.01em; }
+        body.dphone #detail.v2 .dsec { position: static; margin: 0 0 9px; font-size: 17px; line-height: 1; }
+        body.dphone #detail.v2 .drule { position: relative; left: auto; top: auto; width: 100%; }
+        body.dphone #detail.v2 .dlist { position: static; width: auto; margin: 0; pointer-events: auto; }
+        body.dphone #detail.v2 .dq { height: 48px; padding: 0; font-size: 15.5px; color: #7a5e49;
+        touch-action: manipulation; }
+        body.dphone #detail.v2 .dq .x { width: 10px; height: 10px; margin: 0 4px 0 12px; color: #7a5e49; }
+        body.dphone #detail.v2 .dq .x::before, body.dphone #detail.v2 .dq .x::after { height: 1.5px; margin-top: -.75px; }
+        body.dphone #detail.v2 .dq .t { white-space: normal; }
+        body.dphone #detail.v2 .ditem.open .dq .t { color: #c08a5e; transform: none; }
+        body.dphone #detail.v2 .da p { padding: 0 8px 16px 0; font-size: 14.5px; line-height: 1.5; color: #b9a795; transform: none; }
+      }
+      @media (min-width: 600px) {
+        body.mab-p #detail.v2 .dlead { font-size: 27px; }
+        body.mab-p #detail.v2 .dsec { font-size: 20px; }
+        body.mab-p #detail.v2 .dq { height: 54px; font-size: 18px; }
+        body.mab-p #detail.v2 .da p { font-size: 16.5px; }
+      }
+      /*  a touch tablet on its side keeps the desktop page (its u is ~5.6 px): the lines get a finger's height  */
+      body.mab-tl #detail.v2 .dq { font-size: max(14px, calc(2.17 * var(--u))); height: max(40px, calc(5.35 * var(--u))); }
+      body.mab-tl #detail.v2 .da p { font-size: max(13px, calc(1.65 * var(--u))); line-height: 1.45; }
+
+      /*  A PHONE ON ITS SIDE keeps the column the desktop has, but it starts under the top bar, not beneath it  */
+      body.mab-l.mab-bar #detail {
+        padding-top: calc(62px + var(--mab-sat, env(safe-area-inset-top, 0px)));
+        padding-left: calc(20px + var(--mab-sal, env(safe-area-inset-left, 0px)));
+      }
+      body.mab-l #detail .dpill { height: 32px; }
+      body.mab-l #detail .close { padding: 10px 14px 10px 0; }
+
+      /*  A TOUCH TABLET ON ITS SIDE: the desktop's page, whose unit is 5.6 px at 1180x734 -- rows 8.85 px, the
+       *  pills 20 px tall, BACK TO TRAY an 80 x 9 target.  The layout stays; the type gets a floor and the
+       *  controls a finger's height.                                                                          */
+      body.mab-tl #detail .dpill {
+        font-size: max(12px, calc(1.708 * var(--u)));
+        height: max(40px, calc(3.622 * var(--u)));
+        border-radius: max(20px, calc(1.15 * var(--u)));
+      }
+      body.mab-tl #detail .dbody { font-size: max(14px, calc(2.22 * var(--u))); }
+      body.mab-tl #detail .drows { font-size: max(12.5px, calc(1.58 * var(--u))); color: #8a6752; }
+      body.mab-tl #detail .close {
+        font-size: max(12px, calc(1.58 * var(--u)));
+        padding: 14px 16px 14px 0; margin-top: -14px;
+      }
+      /*  and the trace control a finger's height (it is centred on its own middle, so it grows both ways)  */
+      body.mab-tl #tracebtn { padding-top: 14px; padding-bottom: 14px; }
+
+      /* ==================================================================
+         THE FOOTER — a copy of `푸터 목업_카피할것.png`.
+
+         The mockup is 1920x1080 and every number below is read off it, so
+         the stage is literally 1920x1080 px and everything inside is placed
+         in the mockup's own pixels. It is then scaled to COVER the window,
+         because the wordmark bleeds off both edges and the columns run to
+         both margins -- letterboxing a design that is built to touch the
+         edges is how you lose the design.
+
+         MEASURED (mockup px, from tools/about_footer_fit.py). These are what
+         the ARTBOARD holds, not what ships -- the ground and the sprockets
+         have both been chosen since, and footerfx owns those. Overwriting a
+         measurement with a later decision, which this line had, loses the
+         only record of where the decision started:
+
+           ground          #121111        frame fill  #1e1c1c
+           rule            #4d4d4d  2px, dash 7 gap 5
+           perforation     #252422  11 wide, 17.5 tall, pitch 30.4
+           peach           #e8b59c        orange      #b66238
+
+           rules           y 142 · 200 · 257 · 609
+                           left  x 6..766     right x 1144..1917
+           perf lanes      x 789..799 and 1108..1118, y 0..795
+           gates           x 825..1086 (262 wide), rounded 10
+                           y 81..257 · 277..603 · 617..766
+
+           baselines       name 118 · rowA 178 · rowB 236
+                           R-big 115 · R-mid 181 · R-low 240
+                           R-small 583 · quote 654/696/738 · seoul 782
+           cap heights     24 · 18 · 18 · 21 · 21 · 21 · 15 · 30 · 18
+           wordmark        cap top 805, cap 277, flush to the bottom edge
+
+         Archivo is 1000upem with cap .688 and x-height .528, so a baseline
+         sits .834em below the box top at line-height 1. Every `top` here is
+         `baseline - .834 * font-size` -- arithmetic, not eyeballing.
+
+         SIZES ARE THE MOCKUP'S x 0.7, user's call. The BASELINES above are
+         not: a line that sat on 178 still sits on 178, so the grid the mockup
+         drew is untouched and only the type on it got smaller. That is also
+         why every `top` moved -- it is the same subtraction with a smaller
+         font. The wordmark is not type and did not scale: it is drawn art,
+         full-bleed by design, and shrinking it would leave a margin the
+         mockup does not have.
+         ================================================================== */
+      #footer {
+        position: fixed; inset: 0; z-index: 4;
+        /*  no background: the ground colour is the WebGL clear behind this,
+         *  and the falling cartridges and the strip's photographs are drawn
+         *  there. An opaque footer would hide its own scene.                */
+        background: none;
+        overflow: hidden;
+        opacity: 0; transition: opacity .5s ease;
+        font-family: "Archivo", var(--mono);
+        font-synthesis: none;
+      }
+      #footer[hidden] { display: none; }
+      /*
+       *  IT TAKES NO CLICKS UNTIL IT IS UP.
+       *
+       *  The element is laid out well before the drop lands -- see the
+       *  pre-layout in bench.js -- so from then on it is a full-screen fixed
+       *  box sitting over the bench at opacity 0. Without this it would eat
+       *  every pointer event on the page, and the site's left rail with them.
+       */
+      #footer { pointer-events: none; }
+      #footer.on { pointer-events: auto; }
+      /*  the bench's own furniture does not come down with us               */
+      body.under #tracebtn,
+      body.under #overlay { opacity: 0 !important; pointer-events: none !important; }
+      /*  and neither does the detail page (2026-09-17).  #detail is z-index 3 under a footer
+       *  that has no background, so its column read straight through the footer; #dword is
+       *  placed off a camera that is now under the floor.  `under` goes on while the fall's
+       *  veil is still opaque and comes off in the task before the climb puts the veil back,
+       *  so the veil stays the fade both ways.  visibility, not opacity: tab order, and
+       *  opacity on #dword would make it a blend group.                                      */
+      body.under #detail,
+      body.under #dword { visibility: hidden !important; }
+      /*  and the tray's own rim type (fix0923, WD-15): under the floor the tray is behind the camera and
+       *  aboutui.place() hides it already, so no normal frame changes -- this is for any state that leaves
+       *  a camera looking at the tray while the footer is up (the rail's 03 -> 04 did).  body.fzre is set
+       *  by bench.js unless ?dzfootagain=0.                                                               */
+      body.fzre.under #aboutui { visibility: hidden !important; }
+      #footer.on { opacity: 1; }
+      #footer a { color: inherit; text-decoration: none; }
+      #footer a:hover { color: #fff; }
+      #footer :focus-visible { outline: 2px solid #e8b59c; outline-offset: 3px; }
+
+      /*  1920x1080 of mockup, scaled to cover. `--s` is set on resize in JS:
+       *  CSS cannot divide two lengths into the bare number scale() needs.  */
+      #footer .fstage {
+        position: absolute; left: 50%; top: 50%;
+        width: 1920px; height: 1080px;
+        transform: translate(-50%, -50%) scale(var(--s, 1));
+        transform-origin: 50% 50%;
+      }
+      #footer .fstage > * { position: absolute; }
+
+      /*  only v5 uses these two  */
+      /*  the blocks that belong to one layout only  */
+
+      /* ---- the strip ------------------------------------------------- */
+      /*
+       *  THE HOLES' COLOUR, DECLARED ONCE AND ONLY HERE.
+       *
+       *  Both bands use it -- the desktop's and the phone's -- and it used to
+       *  be written into each of them as a fallback, which is two places to
+       *  change a colour that is one decision. On :root so ?perf= can put
+       *  another one on body and win.
+       */
+      :root { --perf: #1c1614; }
+
+      #footer .fperf {
+        top: 0; width: 11px; height: 796px;
+        background-image: repeating-linear-gradient(180deg,
+          #252422 0 17.5px, transparent 17.5px 30.2px);
+        background-position: 0 -3.5px;
+      }
+      #footer .fperf-r { left: 1108px; }
+
+
+      /* ---- type ------------------------------------------------------- */
+      /*  the left column is set right-ragged against the gutter at 766 and
+       *  the right column left-ragged from 1144 -- the two of them frame the
+       *  strip rather than sitting beside it                                */
+      #footer .t {
+        line-height: 1; white-space: nowrap;
+        font-weight: 500; color: #e8b59c;
+      }
+
+      #footer .f-name  { right: 1154px; top:  99.3px; font-size: 22.4px; font-weight: 700; color: #fff; }
+      /*  full width, so the cells' own `right` resolves against the stage --
+       *  an absolutely positioned parent that shrink-wraps takes that over
+       *  and the whole row lands somewhere else entirely (it rendered at 0%) */
+
+      /*  three cells, each right-aligned to its own column edge: 237, 453,
+       *  764 -- measured, both rows agree to the pixel                      */
+
+
+      #footer .f-rbig  { left: 1146px; top:  98.1px; font-size: 20.2px; color: #fff; }
+      #footer .f-rmid  { left: 1145px; top: 164.0px; font-size: 20.4px; color: #b66238; }
+      #footer .f-seoul { right: 1155px; top: 767.6px; font-size: 17.2px; color: #fff; }
+
+      /*  the quote runs straight through the strip: it breaks mid-word on the
+       *  left ("arbi-") and picks the word up on the right ("trary"), which
+       *  is the whole reason the strip sits in the middle of a sentence      */
+      #footer .fq {
+        font-size: 28.4px; font-weight: 700; color: #e8b59c;
+        line-height: 29.4px; white-space: pre; letter-spacing: -.004em;
+      }
+      #footer .fq-l { right: 1156px; top: 630.3px; text-align: right; }
+      #footer .fq-r { left: 1144px;  top: 630.3px; }
+
+      /*
+       * v3: THE RUNG THAT WAS MISSING BETWEEN 28 px AND 280 px.
+       *
+       * The type ran 14.4, 17.2, 20.4, 22.4, 28.4 -- five sizes inside one
+       * octave -- and then the wordmark at 280. Nothing lived in between, so
+       * the page had a whisper and a shout and no speaking voice, and every
+       * block below the rules read as the same weight of thing.
+       *
+       * Two elements are promoted, and only two, because a middle rung with
+       * five things on it is not a rung:
+       *
+       *   the name       22.4 -> 44. This is a portfolio footer and the maker
+       *                  is the second subject after the brand. It sits in the
+       *                  empty band above the first rule with room to spare.
+       *   the statement  28.4 -> 35. It is the one piece of writing on the
+       *                  page and it was set at the size of a caption.
+       *
+       * BASELINES DO NOT MOVE, as everywhere else here: top is recomputed as
+       * baseline - .834 * size, so the grid the mockup drew is untouched and
+       * only the type on it changes.
+       *
+       * 35 AND NOT MORE, and the ceiling is arithmetic rather than taste. The
+       * statement's longest line measures 600 px at 28.4 and the column is 758
+       * px wide, so 758/600 x 28.4 = 35.9 is where it stops fitting -- and at
+       * 35 the existing line breaks still hold, which matters because the
+       * break is the design: the sentence snaps mid-word across the strip.
+       *
+       * A first attempt put it at 38 in four re-broken lines and ran the last
+       * line straight through "Seoul EST 2026". I had checked the block
+       * against the wordmark's 799.6 and missed the colophon at 768 sitting
+       * between them. Three lines at 35 end at 734, which clears it by 34.
+       */
+
+
+      /* ================================================================== */
+      /*  v6 -- THE THIRD LAYOUT                                            */
+      /* ================================================================== */
+      /*
+       * Copied off 어바웃 새 레이아웃.png, measured rather than eyeballed.
+       *
+       *   THE CARTRIDGES TAKE THE WHOLE TOP -- 1920 x 656 -- and a HORIZONTAL
+       *   sprocket band cuts them off at y 668-679. Same 17-on-30 dash and the
+       *   same #252422 as the vertical strip, turned through ninety degrees.
+       *
+       *   FOUR COLUMNS underneath, at x 95, 537, 813 and 1145. No dashed
+       *   rules at all in this one: the perforation is the only line.
+       *
+       *   THE WORDMARK is where the second artboard had it, x 1144-1874 at
+       *   y 927, unchanged between the two.
+       *
+       * Four sizes, and they are grouped rather than left as sixteen separate
+       * solves -- every measured value lands within a pixel of one of them:
+       *
+       *   20.4   every label, the role, all four contacts
+       *   21.3   the three paragraphs and the project spec
+       *   24.3   the name, the copyright and the availability line
+       *
+       * The first pass had these at 21.5 / 23.0 / 24.8 / 27.2, solved by
+       * dividing each string's INK width off the mockup by its ADVANCE width
+       * in Archivo and multiplying by the 1.067 the previous artboard needed.
+       * That factor is wrong for CAPS: capitals carry tighter side bearings,
+       * so the correction over-corrected and every capitalised block rendered
+       * 6 to 13 percent wide. These three come from the direct ratio instead
+       * -- our own render measured against the mockup, same font, same
+       * renderer, no model of bearings in between.
+       *
+       * Three colours, all measured off the mockup:
+       *   #ffffff   the name, the copyright, the availability line, the mark
+       *   #b58d79   the labels: what each column IS
+       *   #875f4b   the running text under each label
+       *
+       * Line height is 25 everywhere there is more than one line, which is the
+       * pitch every multi-line block in the mockup is set on.
+       */
+
+      /*
+       *  THE BOTTOM ROW MOVES AS ONE.
+       *
+       *  The wordmark, the copyright and the availability line share a
+       *  horizontal band, and the mockup leaves 46 px of ground under it --
+       *  the same margin it leaves above the first line of type, so on paper
+       *  it is balanced. Hung from the bottom of a window rather than centred
+       *  in a page, that same 46 px reads as slack. One variable moves all
+       *  three, so the row stays a row.
+       */
+      body.fv6 { --fbase: 20px; }
+
+      /*
+       *  THE STAGE HANGS FROM THE BOTTOM OF THE WINDOW.
+       *
+       *  Centred and covering, a window shorter than 16:9 crops the design
+       *  top AND bottom -- and everything that must be read is along the
+       *  bottom. Pinned there, the only thing a short window can take is the
+       *  top of the cartridges. transform-origin has to move with it, or the
+       *  scale would still grow about the middle and push the bottom off.
+       */
+      body.fv6 #footer .fstage {
+        top: auto; bottom: 0;
+        transform: translateX(-50%) scale(var(--s, 1));
+        transform-origin: 50% 100%;
+      }
+
+      /*
+       *  THE CUT ITSELF, and it is a painted strip rather than the clip.
+       *
+       *  The cartridges are clipped at 690, under the sprockets; this covers
+       *  656 to 690 in the ground's own colour, so its TOP EDGE is what the
+       *  eye reads as the boundary. A clipping plane discards fragments and a
+       *  discard has no antialiasing, so the last row of it came out at
+       *  partial coverage -- 163 over a white label, 62 over a black cap, the
+       *  same line going light and dark by column. The browser's own edge
+       *  blends against a colour instead and stays even the whole way across.
+       *
+       *  EVERY NUMBER IN HERE COMES FROM THE SCENE. --cut, --cuth and --fg
+       *  are published by publishFooterVars() in bench.js out of footerfx's
+       *  own FOOTER_BAND and GROUND, because this edge has two painters and
+       *  used to have two owners. The CSS held its own copy of the hex, the
+       *  scene put the same hex through three's colour management, they
+       *  disagreed by a factor of ten, and the strip stood up as a brown bar
+       *  across the whole width.
+       *
+       *  --bs is 1 here: on desktop the stage is already scaled, so a design
+       *  pixel IS this rule's pixel. The phone sets it to its own scale and
+       *  the same expressions carry over.
+       *
+       *  --fg falls back to transparent rather than to a hex. If it were ever
+       *  missing you would see the canvas, which is the same colour by
+       *  definition -- a wrong fallback is just a second owner in disguise.
+       */
+      body.fv6 #footer .fcut {
+        left: 0; width: 1920px;
+        top: calc(var(--cut) * 1px * var(--bs, 1));
+        height: calc(var(--cuth) * 1px * var(--bs, 1));
+        background: var(--fg, transparent);
+      }
+
+      /*
+       *  THE SPROCKET BAND, turned through ninety degrees.
+       *
+       *  The holes are A LIFT OFF THE GROUND, not a colour of their own. They
+       *  were #252422 while the ground walked from #1a1512 down to #14100e --
+       *  seventeen codes above it and neutral with it, so as the ground got
+       *  warmer and darker the holes stayed grey and the gap widened into a
+       *  row of grey chips. #1c1614 is the ground's own channel ratio at 1.4x:
+       *  brighter by eight codes, and the same brown while it does it.
+       */
+      /*  12 design px below the cut, and 12 tall: the offset is this layout's
+       *  own choice, the cut it hangs from is not                          */
+      body.fv6 #footer .fperf-r {
+        left: 0; width: 1920px;
+        top: calc((var(--cut) + 12) * 1px * var(--bs, 1));
+        height: calc(12px * var(--bs, 1));
+        background-image: repeating-linear-gradient(90deg,
+          var(--perf) 0 17px, transparent 17px 30px);
+        background-position: 12px 0;
+      }
+      /*  (resp0928) PAST 2.3:1 THE BAND RUNS ON TO THE WINDOW'S EDGES.  The artboard is scaled by min(W, 2.3 H) there
+       *  (bench.js fitFooter), so the window shows ground either side of its 1920; the strip and the sprockets carry on
+       *  through it, --fext design px each way -- whole 30 px periods, so the holes keep their places.  body.fwide only
+       *  where there is such width (bench.js); nothing else changes.                                                */
+      body.rsp.fwide.fv6 #footer .fcut,
+      body.rsp.fwide.fv6 #footer .fperf-r {
+        left: calc(-1px * var(--fext, 0)); width: calc(1920px + 2px * var(--fext, 0));
+      }
+      body.rsp.fwide.fv6 #footer .fperf-r { background-position: calc(12px + 1px * var(--fext, 0)) 0; }
+
+      /*  every top is baseline - .834 x size; multi-line blocks add half the
+       *  leading, (25 - size) / 2, because that is where the first baseline
+       *  falls when the line box is taller than the type                   */
+
+      /* -- column 1, x 95 ------------------------------------------------ */
+      body.fv6 #footer .f-lab {
+        left: 95px; top: 749.5px; font-size: 20.4px; font-weight: 700; color: #b58d79;
+      }
+      body.fv6 #footer .f-name {
+        left: 95px; right: auto; top: 777.8px;
+        font-size: 24.3px; font-weight: 700; color: #fff;
+      }
+      body.fv6 #footer .f-role {
+        left: 95px; top: 846.2px; font-size: 20.4px; line-height: 25px;
+        font-weight: 400; color: #875f4b; white-space: pre;
+      }
+      body.fv6 #footer .fq-l {
+        left: 95px; right: auto; text-align: left; top: 923.1px;
+      }
+      body.fv6 #footer .f-seoul {
+        left: 95px; right: auto; top: calc(1014.2px + var(--fbase));
+        font-size: 24.3px; font-weight: 700; color: #fff;
+        text-transform: none; letter-spacing: normal;
+      }
+
+      /* -- column 2, x 537 ----------------------------------------------- */
+      body.fv6 #footer .f-cts { left: 0; top: 0; right: 0; }
+      body.fv6 #footer .f-cts span { position: absolute; display: block; }
+      body.fv6 #footer .k1 { left: 537px; top: 749.5px; font-size: 20.4px; font-weight: 700; color: #b58d79; }
+      body.fv6 #footer .k2 { left: 537px; top: 779.5px; font-size: 20.4px; font-weight: 700; color: #b58d79; }
+      body.fv6 #footer .k3 { left: 813px; top: 749.5px; font-size: 20.4px; font-weight: 700; color: #b58d79; }
+      body.fv6 #footer .k4 { left: 813px; top: 779.5px; font-size: 20.4px; font-weight: 700; color: #b58d79; }
+      body.fv6 #footer .fq-r {
+        display: block; left: 537px; text-align: left; top: 923.1px;
+      }
+      body.fv6 #footer .f-avail {
+        left: 537px; top: calc(1014.2px + var(--fbase)); font-size: 24.3px; font-weight: 700; color: #fff;
+      }
+
+      /* -- column 4, x 1145 ---------------------------------------------- */
+      body.fv6 #footer .f-rbig {
+        left: 1145px; top: 697.8px; font-size: 20.4px; font-weight: 700; color: #b58d79;
+      }
+      body.fv6 #footer .f-spec {
+        left: 1145px; top: 746.1px; font-size: 21.3px; line-height: 25px;
+        font-weight: 400; color: #875f4b; white-space: pre;
+      }
+      body.fv6 #footer .f-rmid {
+        left: 1145px; top: 846.1px; font-size: 21.3px; line-height: 25px;
+        font-weight: 400; color: #875f4b; white-space: pre;
+      }
+
+      /*  the two three-line paragraphs share one rule  */
+      body.fv6 #footer .fq {
+        font-size: 21.3px; line-height: 25px; font-weight: 400; color: #875f4b;
+      }
+
+      /*  THE PROJECT LINE MOVES INTO THE SECOND COLUMN (2026-09-26, the owner's 푸터 변경 1.png) -- body.fv7, bench.js,
+       *  unless ?dzfoot7=0.  It sat above the fourth column's spec, alone at 697.8; now it fills the second column's gap
+       *  between the contacts and the paragraph, on the role's two lines (their baselines 865.5 / 890.5, one design px
+       *  higher in the mockup), with a line of its own under it in the name's white.  The cartridges take the room it
+       *  left (footerfx.js FOOT7: the cut 656 -> 700).                                                              */
+      #footer .f-solo { display: none; }
+      body.fv6.fv7 #footer .f-rbig { left: 537px; top: 847.5px; }
+      /*  19.2, not the labels' 20.4: the mockup's line is 375 px wide where 20.4 sets 402 (device px at the owner's
+       *  window), and 19 px of cap where 20.4 gives 20.  Same baseline, 889.5.                                   */
+      body.fv6.fv7 #footer .f-solo {
+        display: block; left: 537px; top: 873.5px;
+        font-size: 19.2px; font-weight: 700; color: #fff;
+      }
+
+      body.fv6 #footer .fmark {
+        left: 1144px; top: calc(926.7px + var(--fbase)); width: 730px; height: 106.6px;
+      }
+
+      /* ==================================================================
+         EVERY SCREEN TOO SMALL TO SHRINK THE MOCKUP ONTO.
+
+         Everything above this lays a 1920 x 1080 design out in design pixels
+         and scales the whole thing. That is why it works: one grid, one
+         scale, nothing to keep in sync. It is also why it runs out -- the
+         type is 20.4 x w / 1920, so 13.6 px on a 1280 laptop, 8.2 px on a
+         768 tablet and 4.1 px on a 390 phone.
+
+         So below that this abandons the scaled stage for the TYPE and keeps
+         it for the SCENE. The stage becomes a plain column in real pixels;
+         the two pieces of furniture that have to line up with the cartridges
+         -- the strip that covers the clip, and the sprocket band -- stay
+         absolute and are placed from --bs, the scene's own design scale.
+
+         WHICH LAYOUT is decided once, at load, from both sides of the screen
+         (see FOOTER_FLOW). HOW MANY COLUMNS is not: that follows the live
+         width, so turning a tablet re-flows it without changing what it is.
+
+              < 600     one column      phones upright
+             >= 600     two columns     phones turned, tablets upright
+             >= 1000    three columns   tablets turned
+
+         The sizes step with it. 12 px of label is right on a 390 px phone
+         and mean on a 1180 px tablet, where the same line has three times
+         the room and is read from twice the distance.
+
+         WHAT IS DROPPED, and it is the two paragraphs I was asked to write:
+         the one under DESIGNED & BUILT BY and the one under the contacts.
+         Everything the user wrote or measured stays -- the KINORIA concept
+         line first, then the spec, then their name, role and contacts. A
+         phone footer that keeps four hundred words keeps none of them.
+         ================================================================== */
+      body.fflow #footer .fstage {
+        position: absolute; inset: 0;
+        width: auto; height: auto;
+        transform: none;
+        display: flex; flex-direction: column; align-items: flex-start;
+        box-sizing: border-box;
+        /*  clear of the band, which is where the cartridges are clipped --
+         *  cut + cuth is the scene's own bottom edge                       */
+        padding: calc((var(--cut) + var(--cuth)) * 1px * var(--bs) + 26px) 22px 24px;
+      }
+      body.fflow #footer .fstage > * { position: static; }
+      /*  THE RAIL IS A LEFT COLUMN ON A PHONE TOO (fix0923, WP-06).  22 px put every line -- the contact
+       *  address, AVAILABLE FOR SELECTED PROJECTS, the K of the mark -- under the site's rail (x 0..40,
+       *  z 60), which does not move to the top on a phone.  48 = rail + 8, the same edge the two- and
+       *  three-column layouts already keep.  body.frail unless ?dzfootrail=0.                          */
+      @media (max-width: 599px) {
+        body.fflow.frail #footer .fstage { padding-left: 48px; }
+      }
+
+      /*  the two that belong to the scene rather than to the column  */
+      /*  the strip only has to REACH the clip; below that it is the ground
+       *  painting over the ground. A floor of 14 px so it still has room for
+       *  the sprockets when the band is short                             */
+      body.fflow #footer .fcut {
+        position: absolute; left: 0; right: 0; width: auto;
+        top: calc(var(--cut) * 1px * var(--bs));
+        height: max(calc(var(--cuth) * 1px * var(--bs)), 14px);
+      }
+      /*
+       *  AND THE SPROCKETS ARE NOT SCALED WITH IT.
+       *
+       *  Scaled, they came out 6.2 px tall with 8 codes of contrast and
+       *  disappeared -- which takes the one mark that says where the film
+       *  ends off the only screen where the cut has nothing else to read it
+       *  against. 8 px and a shorter pitch instead: the same holes, sized for
+       *  the screen they are on rather than for the design they came from.
+       */
+      body.fflow #footer .fperf-r {
+        position: absolute; left: 0; right: 0; width: auto;
+        top: calc(var(--cut) * 1px * var(--bs) + 3px);
+        height: 8px;
+        background-image: repeating-linear-gradient(90deg,
+          var(--perf) 0 13px, transparent 13px 22px);
+        background-position: 9px 0;
+      }
+
+      /*  the two paragraphs I was asked to write, which a small screen
+       *  cannot afford -- see the note at the top of this block  */
+      body.fflow #footer .fq-l,
+      body.fflow #footer .fq-r { display: none; }
+
+      /*  KINORIA first: on a screen this size the one line that says what the
+       *  thing IS cannot be in the fourth column                          */
+      body.fflow #footer .f-rbig {
+        order: 1; font-size: 15px; font-weight: 700; color: #fff;
+        white-space: normal; line-height: 1.3; margin: 0 0 10px;
+      }
+      /*  (fv7) and on a phone it stands under the project line, which heads the column there  */
+      body.fflow.fv7 #footer .f-solo {
+        display: block; order: 1; font-size: 11.5px; font-weight: 700; color: #fff;
+        letter-spacing: .02em; line-height: 1.3; margin: -6px 0 12px;
+      }
+      body.fflow #footer .f-spec {
+        order: 2; font-size: 13px; font-weight: 400; color: #875f4b;
+        white-space: pre-line; line-height: 1.45; margin: 0 0 12px;
+      }
+      body.fflow #footer .f-rmid {
+        order: 3; font-size: 13px; font-weight: 400; color: #875f4b;
+        white-space: pre-line; line-height: 1.45; margin: 0 0 24px;
+      }
+      body.fflow #footer .f-lab {
+        order: 4; font-size: 12px; font-weight: 700; color: #b58d79;
+        margin: 0 0 5px;
+      }
+      body.fflow #footer .f-name {
+        order: 5; font-size: 18px; font-weight: 700; color: #fff;
+        margin: 0 0 9px;
+      }
+      body.fflow #footer .f-role {
+        order: 6; font-size: 12px; font-weight: 400; color: #875f4b;
+        white-space: pre-line; line-height: 1.5; margin: 0 0 20px;
+      }
+      /*  four links on two rows rather than two columns of two  */
+      body.fflow #footer .f-cts {
+        order: 7; display: flex; flex-wrap: wrap;
+        column-gap: 20px; row-gap: 7px; margin: 0 0 18px;
+      }
+      /*  half the column each, so it breaks 2 and 2 like the desktop grid.
+       *  Left to wrap it broke 3 and 1 and left INSTAGRAM on a line of its
+       *  own, and at 12 px of gap the four would not fit a 360 px phone.  */
+      body.fflow #footer .f-cts span {
+        position: static; font-size: 13px; font-weight: 700; color: #b58d79;
+        flex: 0 0 calc(50% - 10px);
+      }
+      body.fflow #footer .f-avail {
+        order: 8; font-size: 12px; font-weight: 700; color: #fff;
+        margin: 0 0 18px;
+      }
+      /*  full bleed of the column, which is the one place the mark can be
+       *  its own size on a screen this narrow                            */
+      /*  margin-top: auto takes the slack -- 55 px of it at 390x844 -- and
+       *  puts it above the mark instead of below the copyright, which is
+       *  where the desktop layout has it too                              */
+      body.fflow #footer .fmark {
+        order: 9; left: auto; top: auto;
+        width: 100%; height: auto; margin: auto 0 14px;
+      }
+      body.fflow #footer .f-seoul {
+        order: 10; font-size: 12px; font-weight: 700; color: #fff; margin: 0;
+      }
+
+      /*
+       *  FROM 600 ACROSS, TWO COLUMNS.
+       *
+       *  A phone on its side is 390 tall and 844 wide: one column ran 132 px
+       *  past the bottom, and the footer does not scroll. A tablet upright is
+       *  820 wide with room to spare, and one column of it is a ribbon down
+       *  the middle of an empty page. Both want the same thing, and it is the
+       *  WIDTH they have in common, not the orientation -- which was only
+       *  ever standing in for it.
+       *
+       *  Placed by hand rather than left to wrap: a wrap breaks wherever it
+       *  happens to run out and can put a name in one column and its label in
+       *  the other.
+       */
+      @media (min-width: 600px) {
+        body.fflow #footer .fstage {
+          display: grid;
+          grid-template-columns: 43% 1fr;
+          /*  the fourth row takes every leftover pixel and the mark sits at
+           *  the bottom of it. Packed to the top instead, an iPad Air ended
+           *  its type at 693 of 1180 and left 487 px of bare ground under it;
+           *  this is the same thing margin-top: auto does in one column.  */
+          grid-template-rows: auto auto auto auto 1fr auto;
+          column-gap: 30px;
+          align-content: start;
+          padding-top: calc((var(--cut) + var(--cuth)) * 1px * var(--bs) + 18px);
+        }
+        body.fflow #footer .f-rbig  { grid-area: 1 / 1; margin-bottom: 8px; }
+        body.fflow #footer .f-spec  { grid-area: 2 / 1; margin-bottom: 8px; }
+        body.fflow #footer .f-rmid  { grid-area: 3 / 1; margin-bottom: 14px; }
+        body.fflow #footer .f-lab   { grid-area: 1 / 2; margin-bottom: 4px; }
+        body.fflow #footer .f-name  { grid-area: 2 / 2; margin-bottom: 8px; }
+        body.fflow #footer .f-role  { grid-area: 3 / 2; margin-bottom: 14px; }
+        body.fflow #footer .f-cts   { grid-area: 4 / 2; margin-bottom: 8px; }
+        /*  row five is the slack and the mark sits at the bottom of it; row
+         *  six is the pair of lines the artboard puts along its bottom edge */
+        body.fflow #footer .fmark   { grid-area: 5 / 1; align-self: end; margin: 0 0 10px; }
+        body.fflow #footer .f-seoul { grid-area: 6 / 1; }
+        body.fflow #footer .f-avail { grid-area: 6 / 2; margin-bottom: 0; }
+      }
+
+      /*
+       *  AND WHERE THERE IS HEIGHT, THE MARK RUNS THE FULL WIDTH.
+       *
+       *  It is drawn art and full-bleed by design -- 43% of the page is a
+       *  logo, not a wordmark. The height test is not decoration: spanning
+       *  both columns on an 844 x 390 phone makes it 112 px tall and pushes
+       *  the copyright off the bottom, so it only does it where the pixels
+       *  to pay for it exist.
+       */
+      @media (min-width: 600px) and (max-width: 999px) and (min-height: 700px) {
+        body.fflow #footer .fmark { grid-area: 5 / 1 / 6 / 3; }
+      }
+
+      /*
+       *  FROM 1000 ACROSS, THREE -- and they are the mockup's own three.
+       *
+       *  A tablet on its side has 1112 to 1180 px of width, which is most of
+       *  a laptop's, and two columns of it leaves the right half of the page
+       *  holding one paragraph. Three puts the reading order back the way the
+       *  artboard has it: who made it, how to reach them, what it is.
+       *
+       *  The contacts span the first two rows rather than sitting in one. In
+       *  a grid the row height is the tallest thing in it, and four links on
+       *  two lines would have pushed the two labels beside them down by 30 px
+       *  for no reason anybody could see.
+       */
+      @media (min-width: 1000px) {
+        body.fflow #footer .fstage {
+          grid-template-columns: 1fr 1fr 1.2fr;
+          grid-template-rows: auto auto auto 1fr auto;
+          column-gap: 40px;
+        }
+        body.fflow #footer .f-lab   { grid-area: 1 / 1; margin-bottom: 5px; }
+        body.fflow #footer .f-name  { grid-area: 2 / 1; margin-bottom: 10px; }
+        body.fflow #footer .f-role  { grid-area: 3 / 1; margin-bottom: 0; }
+        body.fflow #footer .f-cts   { grid-area: 1 / 2 / 3 / 3; margin-bottom: 0; }
+        body.fflow #footer .f-avail { grid-area: 3 / 2; margin-bottom: 0; }
+        body.fflow #footer .f-rbig  { grid-area: 1 / 3; margin-bottom: 5px; }
+        body.fflow #footer .f-spec  { grid-area: 2 / 3; margin-bottom: 10px; }
+        body.fflow #footer .f-rmid  { grid-area: 3 / 3; margin-bottom: 0; }
+        /*
+         *  AND THE MARK GOES BACK TO THE BOTTOM RIGHT, which is where the
+         *  artboard has it: 730 px of 1920, or 38% of the width, under the
+         *  project column. Run across all three it was 1088 px on an 1180 px
+         *  tablet -- 250 px tall, most of a screen that only gave the
+         *  cartridges 295. Three columns is the artboard's own arrangement,
+         *  so the mark takes the artboard's own place in it.
+         */
+        body.fflow #footer .fmark   { grid-area: 4 / 3; align-self: end; margin: 26px 0 10px; }
+        body.fflow #footer .f-seoul { grid-area: 5 / 1; }
+        /*  four across, now that there is room for four  */
+        body.fflow #footer .f-cts span { flex: 0 0 auto; }
+        body.fflow #footer .f-cts { column-gap: 26px; }
+      }
+
+      /*
+       *  AND THE TYPE STEPS WITH THE WIDTH.
+       *
+       *  12 px of label is right on a 390 px phone and mean on a 1180 px
+       *  tablet: the same line has three times the room and is read from
+       *  twice the distance. Two steps, on the same widths the columns turn
+       *  at, so a size change and a column change never happen separately.
+       */
+      @media (min-width: 600px) {
+        body.fflow #footer .f-rbig  { font-size: 17px; }
+        body.fflow #footer .f-spec,
+        body.fflow #footer .f-rmid  { font-size: 14.5px; }
+        body.fflow #footer .f-lab,
+        body.fflow #footer .f-role  { font-size: 13.5px; }
+        body.fflow #footer .f-name  { font-size: 21px; }
+        body.fflow #footer .f-cts span { font-size: 14.5px; }
+        body.fflow #footer .f-avail,
+        body.fflow #footer .f-seoul { font-size: 13.5px; }
+        /*  the site's left rail wants the first 40 px. A phone hands its
+         *  nav to the top and can spend that width on type; anything wider
+         *  should not, so this clears the rail with room to spare.       */
+        body.fflow #footer .fstage { padding-left: 48px; padding-right: 30px; }
+      }
+      @media (min-width: 1000px) {
+        body.fflow #footer .f-rbig  { font-size: 20px; }
+        body.fflow #footer .f-spec,
+        body.fflow #footer .f-rmid  { font-size: 16.5px; }
+        body.fflow #footer .f-lab,
+        body.fflow #footer .f-role  { font-size: 15.5px; }
+        body.fflow #footer .f-name  { font-size: 25px; }
+        body.fflow #footer .f-cts span { font-size: 16.5px; }
+        body.fflow #footer .f-avail,
+        body.fflow #footer .f-seoul { font-size: 15.5px; }
+        body.fflow #footer .fstage { padding-left: 56px; padding-right: 40px; }
+      }
+      /*  (resp0928) A DESKTOP WINDOW STOOD UP -- 1080 x 1750 -- IS THE UPRIGHT TABLET, NOT THE TURNED ONE.  Past 1000 px
+       *  the columns above are the turned tablet's three, drawn for 1180 x 820: on a tall window they ended at a third of
+       *  the page and left 600 px of ground over a mark a third of the width.  body.fport (bench.js fitFooter, a flowing
+       *  footer on a window taller than wide) puts back the upright one's two, the mark across both at the foot, and a
+       *  band of at least its 52 % (footerfx.js FOOTER_FL.DH); the type keeps this width's step.                     */
+      @media (min-width: 1000px) {
+        body.fflow.fport #footer .fstage {
+          grid-template-columns: 43% 1fr;
+          grid-template-rows: auto auto auto auto 1fr auto;
+          column-gap: 40px;
+        }
+        body.fflow.fport #footer .f-rbig  { grid-area: 1 / 1; margin-bottom: 8px; }
+        body.fflow.fport #footer .f-spec  { grid-area: 2 / 1; margin-bottom: 8px; }
+        body.fflow.fport #footer .f-rmid  { grid-area: 3 / 1; margin-bottom: 14px; }
+        body.fflow.fport #footer .f-lab   { grid-area: 1 / 2; margin-bottom: 4px; }
+        body.fflow.fport #footer .f-name  { grid-area: 2 / 2; margin-bottom: 8px; }
+        body.fflow.fport #footer .f-role  { grid-area: 3 / 2; margin-bottom: 14px; }
+        body.fflow.fport #footer .f-cts   { grid-area: 4 / 2; margin-bottom: 8px; column-gap: 20px; }
+        body.fflow.fport #footer .f-cts span { flex: 0 0 calc(50% - 10px); }
+        body.fflow.fport #footer .fmark   { grid-area: 5 / 1 / 6 / 3; align-self: end; margin: 0 0 10px; }
+        body.fflow.fport #footer .f-seoul { grid-area: 6 / 1; }
+        body.fflow.fport #footer .f-avail { grid-area: 6 / 2; margin-bottom: 0; }
+      }
+
+      /* ==================================================================
+         THE FOOTER ON A PHONE, AS PRIORITY BLOCKS (mobile0923 m-about).
+
+         The references' footers (ORYZO, Lusion) all read the same way down a phone: one big statement first,
+         then the ways to reach the maker two-up with targets a thumb can hit, then the small print.  The column
+         above was the desktop's four columns stacked in their own order, the one sentence that says what this
+         is set at 13 px, and four 14 px-tall links.  Now:
+             KINORIA - Independent Concept Project            the kicker
+             A mechanical camera experience ...              the statement, 23 px
+             DESIGNED & BUILT BY / name / role  |  spec       two-up
+             SH@ / LINKEDIN // BEHANCE / INSTAGRAM            two-up, 44 px rows under a rule
+             AVAILABLE ... / the mark / (c)                  the small print, the mark full width
+         Nothing is cut: every line the phone footer had is still there.  The pill has the top, so the left
+         40 px are the column's (20 px margins); with the rail back (?dzmrail=0) it keeps 48.
+         ================================================================== */
+      @media (max-width: 599px) {
+        body.fflow.mab-p #footer .fstage {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+          grid-template-areas:
+            "kick kick" "state state" "lab spec" "name spec" "role spec"
+            "cts cts" "avail avail" "slack slack" "mark mark" "copy copy";
+          grid-template-rows: auto auto auto auto auto auto auto 1fr auto auto;
+          column-gap: 18px; align-content: stretch;
+          padding: calc((var(--cut) + var(--cuth)) * 1px * var(--bs) + 22px) 20px
+                   calc(16px + var(--mab-sab, env(safe-area-inset-bottom, 0px)));
+        }
+        body.fflow.mab-p.mab-rail #footer .fstage { padding-left: 48px; }
+        body.fflow.mab-p #footer .f-rbig {
+          grid-area: kick; margin: 0 0 8px;
+          font-size: 12.5px; font-weight: 700; color: #b58d79; line-height: 1.3;
+        }
+        /*  (fv7, 2026-09-26) BUILT SOLO gets its own row under the project line, as it stands on the desktop  */
+        body.fflow.mab-p.fv7 #footer .fstage {
+          grid-template-areas:
+            "kick kick" "solo solo" "state state" "lab spec" "name spec" "role spec"
+            "cts cts" "avail avail" "slack slack" "mark mark" "copy copy";
+          grid-template-rows: auto auto auto auto auto auto auto auto 1fr auto auto;
+        }
+        body.fflow.mab-p.fv7 #footer .f-rbig { margin-bottom: 3px; }
+        body.fflow.mab-p.fv7 #footer .f-solo {
+          grid-area: solo; margin: 0 0 12px;
+          font-size: 11px; font-weight: 700; color: #fff; letter-spacing: .02em; line-height: 1.3;
+        }
+        body.fflow.mab-p #footer .f-rmid {
+          grid-area: state; margin: 0 0 20px;
+          font-size: 23px; line-height: 1.18; font-weight: 600; color: var(--kwo-f1e4d8, #F2EDE4);
+          white-space: normal; letter-spacing: -.005em;
+        }
+        body.fflow.mab-p #footer .f-lab { grid-area: lab; margin: 0 0 5px; font-size: 11.5px; }
+        body.fflow.mab-p #footer .f-name { grid-area: name; margin: 0 0 6px; font-size: 18px; line-height: 1.15; }
+        body.fflow.mab-p #footer .f-role { grid-area: role; margin: 0; font-size: 12px; line-height: 1.45; }
+        body.fflow.mab-p #footer .f-spec {
+          grid-area: spec; margin: 0; align-self: start;
+          font-size: 12px; line-height: 1.45; white-space: pre-line;
+        }
+        body.fflow.mab-p #footer .f-cts {
+          grid-area: cts; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+          column-gap: 18px; row-gap: 0; margin: 18px 0 12px;
+        }
+        body.fflow.mab-p #footer .f-cts span { font-size: 14px; flex: none; min-width: 0; }
+        body.fflow.mab-p #footer .f-cts a {
+          display: flex; align-items: center; justify-content: space-between; gap: 6px;
+          box-sizing: border-box; min-height: 46px; padding: 2px 0 0;
+          border-top: 1px solid rgba(181,141,121,.26);
+          -webkit-tap-highlight-color: rgba(232,181,156,.12);
+        }
+        body.fflow.mab-p #footer .f-cts a[target]::after { content: "\2197"; font-weight: 400; opacity: .72; }
+        body.fflow.mab-p #footer .f-avail { grid-area: avail; margin: 0; font-size: 12px; }
+        body.fflow.mab-p #footer .fmark { grid-area: mark; width: 100%; height: auto; margin: 0 0 10px; }
+        body.fflow.mab-p #footer .f-seoul { grid-area: copy; margin: 0; font-size: 12px; }
+        /*  ── THE PHONE'S FOOTER FITS ITS SCREEN (2026-09-25, the owner's S23: "the KINORIA mark and those at the
+         *  bottom are cut -- shouldn't that be adjusted, responsively?") ──────────────────────────────────────────
+         *  The mark first: an SVG at width 100 % gives its grid row no height (the row measured 0 on the S23), so the
+         *  copyright was laid 10 px under the mark's TOP and drawn across it wherever the column did fit.  Its
+         *  height now comes from the column's width (the artwork's 1923.55 x 280.89).  Then --fz, which bench.js
+         *  fitPhoneFooter sets to the least that puts the copyright above the bottom padding (0 where it already
+         *  is): the statement 23 px towards 16, the links' rows 46 towards 34, the gaps a few px each.
+         *  body.ffit unless ?dzfootfit=0.                                                                        */
+        body.fflow.mab-p.ffit #footer .fmark {
+          height: calc((100vw - 40px) * .146025);
+          margin-bottom: calc(10px - 4px * min(1, var(--fz, 0)));
+        }
+        body.fflow.mab-p.mab-rail.ffit #footer .fmark { height: calc((100vw - 68px) * .146025); }
+        body.fflow.mab-p.ffit #footer .fstage {
+          padding-top: calc((var(--cut) + var(--cuth)) * 1px * var(--bs) + 22px - 6px * var(--fz, 0));
+        }
+        body.fflow.mab-p.ffit #footer .f-rbig { margin-bottom: calc(8px - 2px * var(--fz, 0)); }
+        body.fflow.mab-p.ffit.fv7 #footer .f-rbig { margin-bottom: 3px; }
+        body.fflow.mab-p.ffit.fv7 #footer .f-solo { margin-bottom: calc(10px - 3px * var(--fz, 0)); }
+        body.fflow.mab-p.ffit #footer .f-rmid {
+          font-size: max(16px, calc(23px - 4.5px * var(--fz, 0)));
+          margin-bottom: calc(20px - 6px * var(--fz, 0));
+        }
+        body.fflow.mab-p.ffit #footer .f-role,
+        body.fflow.mab-p.ffit #footer .f-spec { font-size: calc(12px - .5px * min(1, var(--fz, 0))); }
+        body.fflow.mab-p.ffit #footer .f-cts { margin: calc(18px - 6px * var(--fz, 0)) 0 calc(12px - 4px * var(--fz, 0)); }
+        body.fflow.mab-p.ffit #footer .f-cts a { min-height: max(34px, calc(46px - 8px * var(--fz, 0))); }
+        /*  AVAILABLE keeps a gap over the mark when the slack row above the mark is gone (a fitted column)  */
+        body.fflow.mab-p.ffit #footer .f-avail { margin-bottom: calc(10px - 3px * min(1, var(--fz, 0))); }
+      }
+      /*  AND ON A TABLET, upright or on its side, the same four links are a finger tall (they were 16-18 px): the
+       *  rows open to 40 px, the words stay where they were drawn.  Not on a phone on its side: 390 px of height
+       *  has no 40 px to give, and the copyright under the links would go off the bottom of a footer that does
+       *  not scroll -- there it stays as it was.                                                               */
+      @media (min-width: 600px) {
+        body.fflow.mab-p #footer .f-cts,
+        body.fflow.mab-tl #footer .f-cts { row-gap: 0; }
+        body.fflow.mab-p #footer .f-cts a,
+        body.fflow.mab-tl #footer .f-cts a {
+          display: inline-flex; align-items: center; min-height: 40px;
+          -webkit-tap-highlight-color: rgba(232,181,156,.12);
+        }
+      }
+
+      /* ---- the wordmark ----------------------------------------------- */
+      /*  flush to the bottom edge and clipped by both margins. Cap 277 at
+       *  Archivo's .688 is 402.6px, and its baseline lands 2px past the
+       *  bottom of the frame, which is where the mockup puts it.            */
+      /*
+       *  THE WORDMARK IS THE ACTUAL ARTWORK, NOT A FONT.
+       *
+       *  `svg/KINORIA_aligned.svg` is the drawn mark and the mockup's wordmark
+       *  IS that vector -- which two measurements settle and no amount of font
+       *  hunting would have: the O's counter is .522 of its outer diameter in
+       *  the mockup and .513 in the SVG, against Archivo Black's .320, and the
+       *  stem is .288 of the O against the SVG's .293.
+       *
+       *  Placed by solving the two I stems, the furthest-apart landmarks the
+       *  mark has: scale 8.51168, x -1.58. Every other letter then lands
+       *  within 4 px of where the mockup has it, unforced -- N 464.6 against
+       *  464, O 811.7 against 812, R 1142.7 against 1143.
+       */
+      #footer .fmark {
+        left: -1.58px; top: 799.6px;
+        width: 1923.55px; height: 280.89px;
+        display: block;
+      }
+      #footer .fmark path { fill: #fff; }
+
+      /*
+         Arriving from the archive.
+         The archive's exit fades to the wall colour and then to black, and the
+         navigation happens inside that black. If this page then snapped on at
+         full brightness the whole point of the descent would be lost in one
+         frame, so ?fade=1 starts it black and lifts the veil once the scene is
+         actually ready -- which also means the load has somewhere to hide.
+      */
+      #veil {
+        position: fixed; inset: 0; z-index: 5; background: #000;
+        pointer-events: none; opacity: 0;
+        transition: opacity 1.1s cubic-bezier(.4,0,.2,1);
+      }
+      #veil.on { opacity: 1; }
+
+      #err {
+        position: fixed; inset: 0; z-index: 4; display: none;
+        align-items: center; justify-content: center; padding: 28px;
+        font: 12px/1.6 var(--mono); color: #ff9b8a;
+        white-space: pre-wrap; background: rgba(8, 6, 5, .95);
+      }
+    </style>
+    <script type="module" crossorigin src="/about/assets/bench-D0pZHiy4.js"></script>
+  </head>
+  <body>
+    <div id="hud">LOADING…</div>
+    <div id="tracebtn">VIEW TRACE</div>
+    <div id="overlay"></div>
+    <div id="scrim"></div>
+    <div id="detail"></div>
+    <!--
+      THE FOOTER, on the mockup's own grid.
+
+      The mockup's strings were placeholders -- "idk what", "Something i wanna
+      say about me", four lines of the Declaration of Human Rights standing in
+      for a paragraph. The grid they sit on is the design and it has not moved
+      a pixel; only the words have.
+
+      WHAT GOES WHERE, and why:
+
+        left, top     the person. This site is a portfolio piece, so the maker
+                      is named first and reachable in two lines -- four places
+                      to find him, one address, one number.
+        right, top    the brand, in the same three-line shape: what it is, what
+                      it asks of you, what it refuses to do.
+        right, middle the turn. One quiet line admitting the whole thing is
+                      invented, placed where the eye lands before the big
+                      statement rather than buried in a legal footnote.
+        across        the statement itself, and it runs THROUGH the strip: the
+                      left column breaks mid-word and the right picks it up.
+                      That is the mockup's own device and the reason the film
+                      is in the middle of a sentence.
+        left, bottom  the colophon: where, when, and that none of it is for
+                      sale.
+    -->
+    <footer id="footer" aria-label="Site footer" hidden>
+      <div class="fstage">
+
+        <div class="t f-name">Seunghyuk Kim</div>
+
+        <!--  v4 drops the brand name from this line: it is on the page at
+              288 px directly below, and saying it twice is repetition and
+              not emphasis. The span is hidden rather than the string being
+              written out twice, so there is one copy to keep right.      -->
+        <!--
+              v6's four columns need five blocks the earlier layouts do not
+              have. They are hidden by default and shown only under body.fv6,
+              so nothing else on this page has to know about them.
+        -->
+        <div class="fcut"></div>
+        <div class="t f-lab">DESIGNED &amp; BUILT BY</div>
+        <div class="t f-role">DESIGNER &amp; DIRECTOR
+SEOUL, KR</div>
+        <div class="t f-cts">
+          <span class="k1"><a href="mailto:sh@seunghyuk.com">SH@seunghyuk.com</a></span>
+          <span class="k2"><a href="https://www.linkedin.com/in/seunghyuk-kim" target="_blank" rel="noreferrer noopener">LINKEDIN</a></span>
+          <span class="k3"><a href="https://www.behance.net/henrykin1" target="_blank" rel="noreferrer noopener">BEHANCE</a></span>
+          <span class="k4"><a href="https://www.instagram.com/gim.sh/" target="_blank" rel="noreferrer noopener">INSTAGRAM</a></span>
+        </div>
+        <div class="t f-avail">AVAILABLE FOR SELECTED PROJECTS</div>
+        <div class="t f-spec">Brand / 3D / Interaction / Web
+Concept, Art Direction, Design &amp; Development
+2026 &mdash; Seoul, KR</div>
+
+        <div class="t f-rbig">KINORIA - Independent Concept Project</div>
+        <!--  (2026-09-26, the owner's 푸터 변경 1.png) under the project line, in the second column: body.fv7  -->
+        <div class="t f-solo">BUILT SOLO. PAIN IN THE ASS.</div>
+        <div class="t f-rmid">A concept website for a mechanical film
+camera. Pick a film and take four photos.</div>
+
+        <!--  the three-line break belongs to the first mockup, where the
+              sentence ran THROUGH the strip and picked itself up on the
+              other side. The second artboard has one column and no other
+              side, so v5 carries its own two-line break.                -->
+        <div class="fq fq-l">I design and build my own projects, so
+what you see is what I drew. Most of
+the work is deciding what to leave out.</div>
+        <!--  the mockup repeats one paragraph in all three columns to fill
+              the grid. The user marked the first two and asked for those,
+              and only those, to be written: three lines each, the same
+              length, saying what belongs under their own headings. The
+              third one -- under the project spec, where the sentence is
+              actually about KINORIA -- is the mockup's own, verbatim.   -->
+        <div class="fq fq-r">Open to brand, product and editorial
+work. The quickest way in is an email
+with the problem rather than the brief.</div>
+
+        <!--  one line everywhere else, two corner labels in v5  -->
+        <div class="t f-seoul">&copy; 2026 SEUNGHYUK KIM</div>
+
+        <div class="fperf fperf-r"></div>
+
+        <svg class="fmark" viewBox="0 -0.4 225.99 33" role="img" aria-label="KINORIA"
+             xmlns="http://www.w3.org/2000/svg">
+          <path id="shared-o" d="M111.993,7.722c4.654,0,8.44,3.786,8.44,8.44s-3.786,8.44-8.44,8.44-8.44-3.786-8.44-8.44,3.786-8.44,8.44-8.44M111.993-.278c-9.08,0-16.44,7.36-16.44,16.44s7.36,16.44,16.44,16.44,16.44-7.36,16.44-16.44S121.072-.278,111.993-.278h0Z"/>
+          <path id="k" d="M0,0h9.624v13.632L19.008,0h10.824l-11.472,16.224,11.496,16.176h-10.8l-9.432-13.608v13.608H0V0Z"/>
+          <path id="i-1" d="M37.311.038h9.648v32.4h-9.648V.038Z"/>
+          <path id="n" d="M54.767.076h15.384l10.176,25.056h.072l.096-25.056h9.648v32.4h-15.24l-10.392-25.56h-.12v25.56h-9.624V.076Z"/>
+          <path id="r" d="M134.439.114h19.92c3.824,0,6.368,1,7.632,3s1.896,4.392,1.896,7.176c0,2.752-.668,5.064-2.004,6.936s-3.972,2.808-7.908,2.808h-9.816v12.48h-9.72V.114ZM151.143,14.13c1.152,0,1.944-.312,2.376-.936.432-.624.648-1.544.648-2.76,0-1.248-.22-2.188-.66-2.82-.44-.632-1.228-.948-2.364-.948h-6.984v7.464h6.984ZM146.991,17.514l9.6-.36,7.992,15.36h-10.512l-7.08-15Z"/>
+          <path id="i-2" d="M176.414.152h9.648v32.4h-9.648V.152Z"/>
+          <path id="a" d="M202.206.178h13.68l10.104,32.424h-9.984l-1.872-7.368h-10.104l-1.92,7.368h-9.984L202.206.178ZM212.598,18.898l-3.456-13.08h-.096l-3.456,13.08h7.008Z"/>
+        </svg>
+
+      </div>
+    </footer>
+    <div id="veil"></div>
+    <div id="err"></div>
+    <!--  THE RAIL, ONLY WHEN THIS PAGE IS THE PAGE.
+
+          On the reader's route this room is an iframe under the bench's own
+          rail, so mounting one here would put two on the screen.
+          `top === window` answers that without asking the parent anything --
+          a cross-origin parent cannot be asked, and a same-origin one loses
+          to timing.  Deployed, /about/bench.html is a real address with no
+          bench above it, and until now it had no way out.
+
+          /nav/rail.js is ONE file, served from the entrance, so it resolves
+          on the deployed origin and through 5178.  It does NOT resolve on
+          this room's own dev server: 5186 runs under --base /about/, where
+          /nav/rail.js is a 404 and /about/nav/rail.js answers 200 with
+          index.html -- 1,241 bytes of text/html -- which the import then
+          fails to parse.  So the catch names what happened: a bare
+          SyntaxError in the console reads like a real bug, and that exact
+          200-that-is-not-a-file has cost this repository a day already.
+
+          The rail is navigation and the room is the content.  It must not
+          be able to take the room down with it.                          -->
+  <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"32de69accd6949df8de58a8b91b13e3c","r":1,"spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>

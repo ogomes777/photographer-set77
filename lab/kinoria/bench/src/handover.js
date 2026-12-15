@@ -1,0 +1,1 @@
+const CREAM=[224.4/255,216.4/255,197.1/255];const CORE=[224/255,209/255,189/255];const H={cx:.4931,cy:.4121,ax:.26,ay:.15,soft:.7,k:.6};const coreAlpha=e=>{if(e<=1)return 1;let t=Math.min(1,Math.max(0,(e-1)/H.soft));t=t*t*(3-2*t);return 1-Math.pow(t,H.k)};export{CORE,CREAM,H,coreAlpha};

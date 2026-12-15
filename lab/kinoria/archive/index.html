@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="en">
+<script type="module" crossorigin src="/archive/assets/index-DjequBlV.js"></script>
+
+<meta charset="utf-8" />
+<!--  ── THE PAGE DRAWS AT MOST ~120 TIMES A SECOND (2026-09-24, the owner's 240 Hz panel) ─────────────────────────
+      requestAnimationFrame is paced here, before any other script: a callback runs on a refresh only when the time
+      since the last drawn refresh plus half of this refresh reaches 8 ms -- every 2nd refresh at 240 Hz, every 3rd at
+      360, every one at 165 and below.  Decided from THIS refresh's length, not a measured rate (2026-09-24 night: the
+      owner's panel is 120 Hz idle and 240 Hz the moment the wheel moves -- Windows dynamic refresh -- and a median
+      of the last 32 gaps followed each flip 16-32 frames late, mis-pacing every scroll's start and end).  Every callback
+      runs on every 2nd refresh (360 Hz: every 3rd) and never on the ones between, so this document's loops -- three's,
+      the site's own, and the style/layout/paint they cause -- keep one 120 Hz clock with twice the frame's budget.
+      Traced on the owner's panel: DETAILS' main thread at 4.4 ms a frame against 4.2, the About dropping a quarter of
+      its frames in its fall.  A callback is never lost, only moved to the next drawn refresh, so dt-driven motion is
+      unchanged; below 200 Hz nothing happens at all.  ?dzpace=0 = every refresh, as before; =N every Nth (the bench
+      and the archive read it off their host's address too; the About gets it in its own).  The same script stands in
+      intro.html, film_bench.html, camera.html, archive/index.html and about/bench.html -- keep the five alike.       -->
+<script>(function(){if(window.__paceRaf)return;var force=null;try{var re=/[?&]dzpace=([^&]*)/,m=re.exec(location.search);if(!m){try{if(window.parent!==window)m=re.exec(window.parent.location.search);}catch(e){}}if(m)force=decodeURIComponent(m[1]);}catch(e){}
+if(force==='0'){window.__paceRaf={k:1,vsync:0,drawn:0,off:true};return;}
+var nat=window.requestAnimationFrame,T=8,N=force!==null?Math.max(1,Math.round(+force)||1):0,seen=-1,gap=0,lastDrawn=-1,skipped=0,id=0,queue=new Map(),armed=false,drawn=0,k=1,vsync=0;
+function arm(){if(!armed){armed=true;nat.call(window,pump);}}
+function pump(t){armed=false;if(seen>=0){var d=t-seen;if(d>0.5&&d<40){gap=d;vsync=vsync?vsync*0.9+d*0.1:d;}}seen=t;
+var draw;if(N){draw=skipped>=N-1;}else{draw=lastDrawn<0||gap<=0||(t-lastDrawn)+gap*0.5>=T;}
+if(!draw){skipped++;arm();return;}
+k=lastDrawn>=0&&gap>0?Math.max(1,Math.round((t-lastDrawn)/gap)):1;skipped=0;lastDrawn=t;
+drawn++;var list=Array.from(queue.values());queue.clear();for(var i=0;i<list.length;i++){try{list[i](t);}catch(e){(function(err){setTimeout(function(){throw err;},0);})(e);}}if(queue.size)arm();}
+window.requestAnimationFrame=function(cb){var i=++id;queue.set(i,cb);arm();return i;};window.cancelAnimationFrame=function(i){queue.delete(i);};
+window.__paceRaf={get k(){return k;},get vsync(){return vsync;},get drawn(){return drawn;}};})();</script>
+<!--  ── ?dzwarm=0: THE WARM WHITES BEFORE THE OWNER'S COLOUR PASS (2026-09-29) ─────────────────────────────────────
+      The owner: one warm white per role across the site -- TEXT only ("내가말하는건 텍스트만이야"): lines, borders,
+      fills and glows keep theirs.  Every unified text colour here and in the modules reads var(--kwo-<old hex>, <token>),
+      or rgb(var(--kwo-<hex>-c, <the token's channels>) / a) -- INK #F2EDE4 for type, DIM #CFC7BC for the quieter type
+      (rail.js RAIL.ink / RAIL.dim), LIT #FFF7EA for lit type.  This defines those variables, so every literal is its old
+      self again; canvases read window.__kwOld.  It looks where rooms.js's DZ looks (own address and navigation entry,
+      the parent's, top's).  The same script stands in intro.html, film_bench.html, archive/index.html and
+      about/bench.html -- keep the four alike.  SHOT's sheet is a generated graft: camera-module.js does its own.  -->
+<script>(function(){var re=/[?&]dzwarm=0(&|$)/,has=function(w){try{if(re.test(w.location.search))return true;var n=w.performance.getEntriesByType('navigation')[0];return !!n&&re.test(new URL(n.name).search);}catch(e){return false;}},o=has(window);try{if(!o&&parent!==window)o=has(parent);if(!o&&top!==window)o=has(top);}catch(e){}window.__kwOld=o;if(!o)return;var H='efe6d8 e8e2d6 ebe5dc f3e6d3 efe9df d2c9bd fff0d6 f6e2c6 f0eae0 efe8dc efe6d4 e8e4dc e8e2d8 fff8e8 fff6e2 fff2da ffeed4 ffedd7 f1ebe1 f1e4d8 eceee6 ece6db ece5db d9d3c9 d4d0c7 d2cfcb d1cdc4 cfc4b3 cabfae'.split(' '),s='';for(var i=0;i<H.length;i++){var h=H[i];s+='--kwo-'+h+':#'+h+';--kwo-'+h+'-c:'+parseInt(h.slice(0,2),16)+' '+parseInt(h.slice(2,4),16)+' '+parseInt(h.slice(4,6),16)+';';}var st=document.createElement('style');st.textContent=':root{'+s+'}';document.head.appendChild(st);})();</script>
+<!--  ── NO PAGE ZOOM BY A PINCH (2026-09-29, the Mac audit M19) ───────────────────────────────────────────────────
+      A trackpad pinch in Safari zoomed the whole page in the hero, the bench, the archive and the About (the rail off
+      the screen, a scroll bar; two of them would not pinch back) and did nothing in DETAILS or at SHOT's glass, where a
+      wheel handler already cancels it.  WebKit's gesture events are cancelled here, in each of the four documents: the
+      rooms are frames, and a pinch goes to the one under the fingers.  The wheel is left alone -- a non-passive wheel
+      listener would put the bench's and SHOT's native scrolling behind the main thread.  Touch pinches (SHOT's lens,
+      the archive's camera) are pointer events and still arrive.  ?dznozoom=0 = as before.                       -->
+<script>(function(){var re=/[?&]dznozoom=0(&|$)/,has=function(w){try{return re.test(w.location.search);}catch(e){return false;}};if(has(window)||(parent!==window&&has(parent))||(top!==window&&has(top)))return;var no=function(e){e.preventDefault();};['gesturestart','gesturechange','gestureend'].forEach(function(t){addEventListener(t,no,{passive:false});});})();</script>
+<!--  ── THE FRAME GAUGE (2026-09-24 night): ?dzfps=1 on the address (the rooms read their host's) puts a small box in
+      this document's corner with what the reader's own machine is doing -- the refresh it measured, the pacer's step,
+      frames drawn a second, the late ones (over 1.5x the median gap) and the worst gap in the last two seconds, and the
+      whole visit's late count and worst gap.  One screenshot from the owner's screen says what no harness can.  Off
+      without the switch; nothing else reads it.  The same script stands in the five documents -- keep them alike.   -->
+<script>(function(){var on=false;try{var re=/[?&]dzfps=1(&|$)/;on=re.test(location.search);if(!on){try{if(window.parent!==window)on=re.test(window.parent.location.search);}catch(e){}}}catch(e){}
+if(!on)return;var P=window.__paceRaf,box=null,g=[],all={n:0,o12:0,o25:0,max:0},last=-1,tNext=0;
+function mk(){box=document.createElement('div');box.id='dzfps';var top=window.parent===window?8:(window.frameElement&&window.frameElement.id==='archiveroom'?44:80);box.style.cssText='position:fixed;top:'+top+'px;right:8px;z-index:2147483647;pointer-events:none;font:11px/1.35 ui-monospace,Consolas,monospace;color:#9f9;background:rgba(0,0,0,.72);padding:4px 7px;border-radius:4px;white-space:pre;text-align:right;letter-spacing:0';document.documentElement.appendChild(box);}
+function tick(t){requestAnimationFrame(tick);if(last>=0){var d=t-last;if(d>0.2&&d<2000){g.push([t,d]);all.n++;if(d>12.5)all.o12++;if(d>25)all.o25++;if(d>all.max)all.max=d;}}last=t;if(t<tNext)return;tNext=t+500;if(!box){if(!document.documentElement)return;mk();}
+var cut=t-2000;while(g.length&&g[0][0]<cut)g.shift();if(g.length<4)return;var s=g.map(function(x){return x[1];}).sort(function(a,b){return a-b;}),m=s[s.length>>1],late=0,mx=0;for(var i=0;i<s.length;i++){if(s[i]>m*1.5)late++;if(s[i]>mx)mx=s[i];}
+var nm=location.pathname.split('/').pop().split('.')[0]||'page';box.textContent=nm+'  vsync '+(P&&P.vsync?(+P.vsync).toFixed(1):'?')+' ms  step '+(P?P.k:'?')+(P&&P.off?' off':'')+'\n2s: '+(1000/m).toFixed(0)+' fps  late '+late+'/'+s.length+'  max '+mx.toFixed(0)+' ms\nvisit: '+all.n+'  >12ms '+all.o12+'  >25ms '+all.o25+'  worst '+all.max.toFixed(0)+' ms';}
+requestAnimationFrame(tick);})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>KINORIA / ARCHIVE</title>
+<meta name="description" content="Photographs taken by visitors to KINORIA, all from the same four scenes." />
+<meta name="theme-color" content="#000000" />
+<link rel="icon" href="data:," />
+<!-- what a pasted link shows. og:image must be absolute for every reader of
+     it, so set the domain here when the domain is known. -->
+<meta property="og:type" content="website" />
+<meta property="og:title" content="KINORIA / ARCHIVE" />
+<meta property="og:description" content="Photographs taken by visitors to KINORIA, all from the same four scenes." />
+<meta property="og:image" content="/og.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="KINORIA / ARCHIVE" />
+<meta name="twitter:description" content="Photographs taken by visitors to KINORIA, all from the same four scenes." />
+<meta name="twitter:image" content="/og.jpg" />
+<style>
+  @font-face {
+    font-family: "Archivo";
+    src: url("/fonts/Archivo-Variable.woff2") format("woff2");
+    font-weight: 100 900; font-display: block;
+  }
+  :root {
+    --bg: #000;                    /* black, and it is meant to be black */
+    --ink: var(--kwo-ebe5dc, #F2EDE4);
+    --dim: rgb(var(--kwo-ebe5dc-c, 242 237 228) / .56);
+    --faint: rgb(var(--kwo-ebe5dc-c, 242 237 228) / .30);
+    --you: #ffa04e;
+    /* K, the chrome's scale (2026-09-28 evening, the responsive pass: reports/resp0928/RESP_COMMON.md): 1 px at 1920 x 911
+       and every smaller window, K px on a big desktop one (2560 x 1271: 1.33, 3840 x 1991: 2) -- kinoria.js rzShape writes
+       it on the root; unwritten (?dzresp=0, ?dzresparchive=0, a touch screen) it is 1px and every size below is as before */
+    --kpx: 1px;
+    --m: calc(44 * var(--kpx));    /* the page margin */
+    --f: "Archivo", system-ui, sans-serif;
+  }
+  @media (max-width: 720px) { :root { --m: 20px; } }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; background: var(--bg); overflow: hidden; }
+  body { font-family: var(--f); color: var(--ink); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-decoration: none; }
+  canvas#c {
+    position: fixed; inset: 0; width: 100%; height: 100%; display: block;
+    /* the room coming up: 1.4 s, and ?arfade=<ms> for whoever owns the
+       transition that arrives here (J-K).  A written curve, not `ease`. */
+    opacity: 0; transition: opacity 1.4s cubic-bezier(.4, 0, .2, 1); touch-action: none;
+  }
+  body.up canvas#c { opacity: 1; }
+  body.dragging { cursor: grabbing !important; }
+  body.dragging canvas#c { cursor: grabbing !important; }
+
+  /* ── type ─────────────────────────────────────────────────────────── */
+  .lab {
+    font-size: calc(10.5 * var(--kpx)); line-height: 1.5; font-weight: 500;
+    letter-spacing: .16em; text-transform: uppercase; color: var(--dim);
+    font-variation-settings: "wght" 500;
+  }
+  .lab b { font-weight: 600; color: var(--ink); font-variation-settings: "wght" 600; }
+  .lab i { font-style: normal; color: var(--you); }
+
+  /* ── the opening line ─────────────────────────────────────────────── */
+  #say {
+    position: fixed; inset: 0; display: grid; place-items: center; z-index: 5;
+    text-align: center; pointer-events: none; padding: 0 var(--m);
+  }
+  #say h1 {
+    font-size: clamp(34px, 4.8vw, 78px); line-height: 1.02; font-weight: 200;
+    font-variation-settings: "wght" 200; letter-spacing: -.018em;
+    opacity: 0; transform: translateY(10px);
+    transition: opacity 1.1s ease, transform 1.4s cubic-bezier(.2,.7,.2,1);
+  }
+  #say h1 em { font-style: normal; color: var(--dim); }
+  body.saying #say h1 { opacity: 1; transform: none; }
+  body.said #say h1 { opacity: 0; transform: translateY(-14px); transition-duration: .9s, 1.2s; }
+
+  /* ── the frame of type around the picture ─────────────────────────── */
+  #ui { position: fixed; inset: 0; z-index: 4; pointer-events: none; }
+  /* inside a film the photographs run to the edge, so the type gets a little
+   * of the room's own dark under it -- never a box, a falling-off */
+  #scrimT, #scrimB {
+    position: fixed; left: 0; right: 0; height: calc(200 * var(--kpx)); z-index: 3; pointer-events: none;
+    opacity: 0; transition: opacity .9s ease;
+  }
+  #scrimT { top: 0; background: linear-gradient(180deg, rgba(0,0,0,.82), rgba(0,0,0,0)); }
+  #scrimB { bottom: 0; background: linear-gradient(0deg, rgba(0,0,0,.86), rgba(0,0,0,0)); }
+  body.in #scrimT, body.in #scrimB { opacity: 1; }
+  #ui > * { opacity: 0; transition: opacity .9s ease; }
+  body.up #ui > * { opacity: 1; }
+
+  /* ── the way out ──────────────────────────────────────────────────── */
+  /* the type does not come down the wall with the photographs: the moment
+   * the post starts to open, everything written on the room goes, and what
+   * is left falling is the photographs and the dark. */
+  body.leaving #ui > *, body.leaving #ui > #rec.on, body.leaving #ui > #tag.on,
+  body.leaving #scrimT, body.leaving #scrimB {
+    opacity: 0 !important;
+    transition: opacity .5s cubic-bezier(.4, 0, .75, .2);
+  }
+
+  #brand { position: absolute; left: var(--m); top: var(--m); }
+  #brand .lab b { letter-spacing: .22em; }
+  #brand .lab span { margin-left: calc(14 * var(--kpx)); color: var(--faint); }
+
+  #back {
+    position: absolute; left: var(--m); top: calc(var(--m) + 34 * var(--kpx));
+    pointer-events: auto; opacity: 0 !important; transition: opacity .6s ease;
+  }
+  body.in #back { opacity: 1 !important; }
+  #back .lab { color: var(--dim); transition: color .3s ease; }
+  #back:hover .lab { color: var(--ink); }
+  #back .lab::before { content: "\2190"; margin-right: calc(10 * var(--kpx)); }
+
+  #live { position: absolute; right: var(--m); top: calc(var(--m) - 8 * var(--kpx)); text-align: right; }
+  #count {
+    font-size: calc(40 * var(--kpx)); line-height: 1; font-weight: 200; letter-spacing: -.02em;
+    font-variation-settings: "wght" 200; font-variant-numeric: tabular-nums;
+    transition: color .25s ease;
+  }
+  #count.tick { color: var(--you); }
+  #live .lab { margin-top: calc(8 * var(--kpx)); }
+  #ago { font-variant-numeric: tabular-nums; }
+  @media (max-width: 720px) { #count { font-size: 30px; } }
+
+  /* bottom left: what is under the pointer, or what you are holding */
+  #rec {
+    position: absolute; left: var(--m); bottom: var(--m); max-width: 46vw;
+    opacity: 0; transition: opacity .3s ease;
+  }
+  body.up #ui > #rec { opacity: 0; }        /* outranks the #ui > * rule above */
+  body.up #ui > #rec.on { opacity: 1; }
+  #rec h2 {
+    font-size: calc(22 * var(--kpx)); line-height: 1.1; font-weight: 300; letter-spacing: -.01em;
+    font-variation-settings: "wght" 300;
+  }
+  #rec h2.you { color: var(--you); }
+  #rec .lab { margin-top: calc(7 * var(--kpx)); }
+
+  /* bottom centre: how, said quietly */
+  #hint {
+    position: absolute; left: 50%; bottom: calc(var(--m) + 2 * var(--kpx)); transform: translateX(-50%);
+    white-space: nowrap; color: var(--faint); transition: opacity .8s ease;
+  }
+  body.up #ui > #hint.off { opacity: 0; }
+  @media (max-width: 900px) { #hint { display: none; } }
+  /* the first time a way of acting begins, this line comes up in the order of
+     things for a moment and goes back (design night 2026-09-20, item 7 -- the
+     same numbers in all four rooms; kinoria.js decides when, ?dzonb=0 never).
+     Up: 350 ms ease-out to full paper, +0.04em and a faint warm light, then one
+     1.6 s breath of that light, 0.5 -> 0.9 -> 0.5 -- the intro's and the bench's
+     own light (gate5_hero/src/onboard.js: 0 0 .11em / 0 0 .44em, times the
+     breath).  Down: 300 ms on the reader's first action, 700 ms ease-in-out by
+     itself.  ?onbgreen=1 (.onb-green): the same clock in the site's signal
+     green on dark, #6EAB72, light and all; the tracking is left alone. */
+  #hint.onb-lift {
+    color: #cac1af;
+    text-shadow: 0 0 .055em rgba(255, 237, 215, .4), 0 0 .22em rgba(255, 233, 205, .2);
+    transition: color .35s cubic-bezier(.22, .61, .36, 1), letter-spacing .35s cubic-bezier(.22, .61, .36, 1),
+                text-shadow .35s cubic-bezier(.22, .61, .36, 1), opacity .8s ease;
+    animation: onbGlow 1.6s cubic-bezier(.37, 0, .63, 1) .35s 1;
+  }
+  #hint.onb-lift:not(.onb-green) { letter-spacing: .20em; }
+  #hint.onb-green.onb-lift {
+    color: #6eab72;
+    text-shadow: 0 0 .055em rgba(110, 171, 114, .4), 0 0 .22em rgba(110, 171, 114, .2);
+    animation-name: onbGlowGreen;
+  }
+  #hint.onb-settle-fast { transition: color .3s ease-out, letter-spacing .3s ease-out, text-shadow .3s ease-out, opacity .8s ease; }
+  #hint.onb-settle-slow { transition: color .7s cubic-bezier(.45, 0, .55, 1), letter-spacing .7s cubic-bezier(.45, 0, .55, 1),
+                                      text-shadow .7s cubic-bezier(.45, 0, .55, 1), opacity .8s ease; }
+  @keyframes onbGlow {
+    0%, 100% { text-shadow: 0 0 .055em rgba(255, 237, 215, .4), 0 0 .22em rgba(255, 233, 205, .2); }
+    50% { text-shadow: 0 0 .099em rgba(255, 237, 215, .72), 0 0 .396em rgba(255, 233, 205, .36); }
+  }
+  @keyframes onbGlowGreen {
+    0%, 100% { text-shadow: 0 0 .055em rgba(110, 171, 114, .4), 0 0 .22em rgba(110, 171, 114, .2); }
+    50% { text-shadow: 0 0 .099em rgba(110, 171, 114, .72), 0 0 .396em rgba(110, 171, 114, .36); }
+  }
+  @media (prefers-reduced-motion: reduce) { #hint.onb-lift { animation: none; } }
+  /* THE LIGHT IN PX (checker r0921, fix2 item 2).  The em values above are the
+     24 px bench line's, so on this 10.5 px line the glow was 2.3 times smaller:
+     measured at the breath's top, +26/+10/+4/+2 levels 1-4 px off the letters
+     and nothing past 5 px, where the bench's line gains +42/+25/+14/+9/+6/+4/+3/+2
+     out to 8 px.  So the light is the bench's own in px -- 0 0 2.64g px and
+     0 0 10.56g px, g 0.5 -> 0.9 -> 0.5 on the same clock -- and because thin
+     10.5 px letters cover less ground, the same light is laid on again (tight
+     x1.25, wide x1.75) until the measured gain matches the bench's at every px
+     from 1 to 8 within 7 % (+45/+25/+13/+9/+6/+4/+3/+2, fix2/glow).  The ink
+     warms to the bench's 255,247,234.  Green: the bench's green light, wide
+     x1.6, matched to the bench's green the same way.  kinoria.js adds .onb-px;
+     ?dzonbpx=0 leaves it off and the line is the rules above, untouched. */
+  /* (2026-09-28 evening) the light in px is the line's own, so it goes up with the line by K (--kpx; 1px = as before) */
+  #hint.onb-px.onb-lift {
+    color: rgb(255, 247, 234);
+    text-shadow: 0 0 calc(1.32 * var(--kpx)) rgba(255, 237, 215, .4), 0 0 calc(1.32 * var(--kpx)) rgba(255, 237, 215, .1), 0 0 calc(5.28 * var(--kpx)) rgba(255, 233, 205, .2), 0 0 calc(5.28 * var(--kpx)) rgba(255, 233, 205, .15);
+    animation-name: onbGlowPx;
+  }
+  #hint.onb-px.onb-green.onb-lift {
+    color: #6eab72;
+    text-shadow: 0 0 calc(1.32 * var(--kpx)) rgba(110, 171, 114, .4), 0 0 calc(5.28 * var(--kpx)) rgba(110, 171, 114, .2), 0 0 calc(5.28 * var(--kpx)) rgba(110, 171, 114, .12);
+    animation-name: onbGlowPxGreen;
+  }
+  @keyframes onbGlowPx {
+    0%, 100% { text-shadow: 0 0 calc(1.32 * var(--kpx)) rgba(255, 237, 215, .4), 0 0 calc(1.32 * var(--kpx)) rgba(255, 237, 215, .1), 0 0 calc(5.28 * var(--kpx)) rgba(255, 233, 205, .2), 0 0 calc(5.28 * var(--kpx)) rgba(255, 233, 205, .15); }
+    50% { text-shadow: 0 0 calc(2.376 * var(--kpx)) rgba(255, 237, 215, .72), 0 0 calc(2.376 * var(--kpx)) rgba(255, 237, 215, .18), 0 0 calc(9.504 * var(--kpx)) rgba(255, 233, 205, .36), 0 0 calc(9.504 * var(--kpx)) rgba(255, 233, 205, .27); }
+  }
+  @keyframes onbGlowPxGreen {
+    0%, 100% { text-shadow: 0 0 calc(1.32 * var(--kpx)) rgba(110, 171, 114, .4), 0 0 calc(5.28 * var(--kpx)) rgba(110, 171, 114, .2), 0 0 calc(5.28 * var(--kpx)) rgba(110, 171, 114, .12); }
+    50% { text-shadow: 0 0 calc(2.376 * var(--kpx)) rgba(110, 171, 114, .72), 0 0 calc(9.504 * var(--kpx)) rgba(110, 171, 114, .36), 0 0 calc(9.504 * var(--kpx)) rgba(110, 171, 114, .216); }
+  }
+  @media (prefers-reduced-motion: reduce) { #hint.onb-px.onb-lift, #hint.onb-px.onb-green.onb-lift { animation: none; } }
+
+  /* bottom right: the map, and yours */
+  #panel {
+    position: absolute; right: var(--m); bottom: var(--m); width: calc(232 * var(--kpx));
+    opacity: 0 !important; transition: opacity .7s ease; pointer-events: none;
+  }
+  body.in #panel { opacity: 1 !important; pointer-events: auto; }
+  #ptitle { display: flex; justify-content: space-between; margin-bottom: calc(9 * var(--kpx)); }
+  #mc { display: block; width: calc(232 * var(--kpx)); height: calc(130.5 * var(--kpx)); cursor: crosshair; border-radius: 1px; }
+  #mine { margin-top: calc(16 * var(--kpx)); }
+  #mine.off { display: none; }
+  #thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(6 * var(--kpx)); margin-top: calc(8 * var(--kpx)); }
+  #thumbs button {
+    appearance: none; border: 0; background: #151517; padding: 0; cursor: pointer;
+    aspect-ratio: 3 / 2; overflow: hidden; border-radius: 1px; position: relative;
+    outline: 1px solid rgba(255,160,78,0); transition: outline-color .3s ease, opacity .3s ease;
+    opacity: .55;
+  }
+  #thumbs button img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  #thumbs button:hover { opacity: 1; }
+  #thumbs button.here { opacity: 1; outline-color: rgba(255,160,78,.9); }
+  @media (max-width: 720px) {
+    #panel { width: 150px; }
+    #mc { width: 150px; height: 84.4px; }
+    /* the panel is too narrow to carry a label on both sides: the film's
+       name stays, the count goes -- it is on the record line anyway */
+    #pstate { display: none; }
+    #thumbs { gap: 4px; }
+    #rec { max-width: calc(100vw - 190px); }
+    #rec h2 { font-size: 16px; }
+    #live { top: calc(var(--m) - 4px); }
+    #count { font-size: 26px; }
+  }
+
+  /* ── THE OWNER'S LAYOUT (2026-09-21, item 2: "아카이빙 레이아웃 목업.PNG") ──
+     body.arcl, set by kinoria.js; ?arclayout=0 leaves the class off and the
+     page is the layout above, untouched.  Measured off the mock-up in px:
+       top centre   "Last one 1 min ago"  Archivo 300, cap 11.4 px, caps from y 76
+                    "12,451 PHOTOGRAPHS"  Archivo 600, one line, 360 px wide, caps from y 104
+       under ring   four dots, 8 px, 30.5 px apart, 73.5 px under the post (kinoria.js puts them)
+       bottom       the title (mock-up: "SEE OTHERS PHOTOS", 257 px wide; the owner's dummy -- the words
+                    are now SAME SCENES, OTHER DECISIONS.: the four films are the scenes the reader
+                    just shot, and every print on them is someone else's choice of moment)
+                    Archivo 600, caps end 76 px off the bottom,
+                    18 px over the hint, which does not move
+     The count and its two lines are the same three elements as before, so
+     the live number, its tick and the last-one clock are the same code.
+     The brand line is gone in the mock-up.
+     THE MOCK-UP IS ONE SIZE OF A PICTURE THAT SCALES.  The post is drawn at
+     min(w, 2.098 h) wide, so on 2560x1305 it is 1.34 times the mock-up's and
+     type in fixed px went small beside it (checker, r0921).  kinoria.js
+     writes --arck (the post's scale, 0.8..1.6, 1 on a phone and at 1920x911)
+     and --arctop (the count's top, centred in the band over the post as the
+     mock-up has it) on every resize; the fallbacks are the mock-up's own. */
+  #arcDots, #arcTitle { display: none; }
+  body.arcl #brand { display: none; }
+  body.arcl #live {
+    left: 50%; right: auto; top: var(--arctop, 74px); transform: translateX(-50%);
+    display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline;
+    column-gap: calc(8px * var(--arck, 1)); width: max-content; text-align: center;
+  }
+  body.arcl #count, body.arcl #live > .lab:nth-child(2) {
+    margin: 0; font-size: calc(32.5px * var(--arck, 1)); line-height: 1; font-weight: 600; font-variation-settings: "wght" 600;
+    letter-spacing: 0; text-transform: uppercase; color: #fff;
+  }
+  body.arcl #count.tick { color: var(--you); }
+  body.arcl #live > .lab:nth-child(3) {
+    order: -1; flex: 0 0 100%; margin: 0 0 calc(9px * var(--arck, 1));
+    font-size: calc(16.5px * var(--arck, 1)); line-height: 1; font-weight: 300; font-variation-settings: "wght" 300;
+    letter-spacing: 0; text-transform: none; color: #fff;
+  }
+  /* a film under the pointer comes forward and grows past the post's foot and
+     up under the count (the cursor field's lift, as before).  A dark falling-off
+     keeps the white legible on a photograph; on the room's black it is nothing. */
+  body.arcl #live, body.arcl #arcTitle { text-shadow: 0 0 calc(14 * var(--kpx)) rgba(0,0,0,.55), 0 var(--kpx) calc(3 * var(--kpx)) rgba(0,0,0,.4); }
+  /* the lens ring hid the number; here the number and its word are one line */
+  body.arcl.lensring #live { opacity: 0 !important; }
+  /* the title sits on the hint, which does not move or grow: its bottom stays put, only the type scales */
+  body.arcl #arcTitle {
+    display: block; position: absolute; left: 50%; bottom: calc(72 * var(--kpx)); transform: translateX(-50%);
+    white-space: nowrap; font-size: calc(24px * var(--arck, 1)); line-height: 1; font-weight: 600;
+    font-variation-settings: "wght" 600; letter-spacing: 0; color: #fff;
+  }
+  /* (2026-09-28 evening) a desktop window on its side (kinoria.js rz.port, h / w > 1.15): the mock-up stands as one group round the
+     ring -- the counter over it, the dots, the title at the mock-up's gap under it (--arctitle) and the hint on the title as in the
+     mock-up (--arthint) -- instead of the counter and the title at the two ends of a tall dark window.  Inside a film the hint is
+     the film's line at the foot, as everywhere. */
+  body.arcl.rz-port #arcTitle { top: var(--arctitle); bottom: auto; }
+  body.arcl.rz-port:not(.in) #hint { top: var(--arthint); bottom: auto; }
+  /* which of the four faces you.  The fallback top is the post's foot at
+     1920 wide; kinoria.js measures the real foot once the post stands still.
+     No transition of its own: a `transition` here outranks #ui > * and the
+     dots stopped fading with the rest (measured: gone in one frame on the
+     way out while the hint took 0.5 s) */
+  body.arcl #arcDots {
+    display: flex; position: absolute; left: 50%; top: calc(50% + 16.6vw);
+    transform: translate(-50%, -50%);
+  }
+  #arcDots button {
+    appearance: none; border: 0; background: none; padding: 0; margin: 0;
+    width: calc(30.5px * var(--arck, 1)); height: calc(30px * var(--arck, 1)); position: relative; cursor: pointer;
+    pointer-events: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  #arcDots button::before {
+    content: ""; position: absolute; left: 50%; top: 50%;
+    width: calc(8px * var(--arck, 1)); height: calc(8px * var(--arck, 1)); margin: calc(-4px * var(--arck, 1)) 0 0 calc(-4px * var(--arck, 1));
+    box-sizing: border-box; border: var(--kpx) solid #fff; border-radius: 50%; background: rgba(255,255,255,0);
+    box-shadow: 0 0 0 calc(1.5 * var(--kpx)) rgba(0,0,0,.35), 0 0 calc(6 * var(--kpx)) rgba(0,0,0,.45);
+    transition: background-color .3s ease, transform .3s ease;
+  }
+  #arcDots button.on::before { background: #fff; transform: scale(.9); }
+  #arcDots button:not(.on):hover::before { background: rgba(255,255,255,.35); }
+  #arcDots button:focus { outline: none; }
+  #arcDots button:focus-visible::before { box-shadow: 0 0 0 calc(3 * var(--kpx)) rgba(255,255,255,.28), 0 0 calc(6 * var(--kpx)) rgba(0,0,0,.45); }
+  /* only a room that is up, and not a film, and not on its way out, takes a click */
+  body.arcl.up:not(.in):not(.leaving):not(.dz-water-moving) #arcDots button { pointer-events: auto; }
+  /* inside a film the photographs run to the edge: these are the room's, and go.
+     The count went too (r0921): in the corner at weight 200 it stayed out of the
+     way, but top centre in white 600 it sat on the middle of the photographs. */
+  body.arcl.up.in #ui > #arcTitle, body.arcl.up.in #ui > #arcDots, body.arcl.up.in #ui > #live { opacity: 0; }
+  /* THE RECORD LINE AND THE TITLE SHARE A ROW BELOW ~930 px.  The room's #rec
+     (the film under the pointer: "Rush / 340 photographs · seven seconds") is
+     bottom left and the title bottom centre; on a phone the two boxes overlap
+     and read as one line (checker, r0921).  On a narrow screen the room's name
+     for a film is the dots' job; inside a film the record line is back, and the
+     title has gone. */
+  @media (max-width: 960px) { body.arcl.up:not(.in) #ui > #rec.on { opacity: 0; } }
+  @media (max-width: 720px) {
+    body.arcl #live { top: calc(var(--m) + 30px); column-gap: 6px; }
+    body.arcl #count, body.arcl #live > .lab:nth-child(2) { font-size: 22px; }
+    body.arcl #live > .lab:nth-child(3) { font-size: 13px; margin-bottom: 7px; }
+    body.arcl #arcTitle { font-size: 16px; bottom: calc(var(--m) + 28px); }   /* 29 characters: 16 px keeps them clear of the rail at 390 */
+  }
+
+  /* a photograph that just landed says so, for a moment, beside itself */
+  #tag {
+    position: absolute; left: 0; top: 0; white-space: nowrap; color: var(--dim);
+    transition: opacity .35s ease; will-change: transform;
+  }
+  body.up #ui > #tag { opacity: 0; }
+  body.up #ui > #tag.on { opacity: 1; }
+  #tag.you { color: var(--you); }
+  #tag::before {
+    content: ""; display: inline-block; width: calc(5 * var(--kpx)); height: calc(5 * var(--kpx)); border-radius: 50%;
+    background: rgba(235,229,220,.56); margin-right: calc(8 * var(--kpx)); vertical-align: var(--kpx);
+  }
+
+  /* WHEN THE PAGE CANNOT BE DRAWN. No WebGL, or the context is lost: the
+     archive is a picture and there is no version of it in words, so this
+     says what happened and stops rather than pretending. */
+  #dead {
+    position: fixed; inset: 0; z-index: 20; display: none; place-items: center;
+    background: var(--bg); text-align: center; padding: 0 var(--m);
+  }
+  body.dead #dead { display: grid; }
+  body.dead #ui, body.dead #say, body.dead canvas#c { display: none; }
+  #dead p { font-size: 15px; line-height: 1.7; font-weight: 200; color: var(--dim); max-width: 30em; }
+  #dead b { display: block; margin-bottom: 14px; color: var(--ink); font-weight: 400; }
+
+  /* ══ ON A PHONE (mobile0923 m-archive, 2026-09-23) ════════════════════════════════════════════════
+     kinoria.js puts ONE of three classes on the body, and only while ?dzm and ?dzmarchive are not 0.
+     A desktop wears none of them and every rule here is scoped under one: a desktop reads none of this.
+       mz-p  a phone held upright (min side <= 500, W < H): the drum lies down (kinoria.js "ON A PHONE THE
+             DRUM LIES DOWN") -- the counter under the rail's pill, the drum across the width, the four dots
+             and a line of help under it, the title as the page's headline, the NEXT line at the foot
+       mz-l  a phone on its side: the ring as it was, held clear of the pill, nothing on top of anything
+       mz-t  a touch screen that is not a phone (tablets): fixes only -- 44 px hit areas, nothing redrawn
+     On a phone the rail is a pill (rail.js, d71c42e): the top 56 px are its and the left 40 px are free,
+     so this room runs to 18 px margins.  Type: labels 11 px and up, the headline fills the width.      */
+  #mzNext { display: none; }
+  body.arcl.mz-p #live { top: calc(66px + var(--mzsat, env(safe-area-inset-top, 0px))); column-gap: 8px; }
+  /*  (2026-09-25, the owner on the S23: "the largest type 20 % smaller each; the dots and the help line a little lower;
+      the spacing is not designed -- stifling, no strong and weak") the two big lines at 0.8, and the room in groups:
+      the counter's two lines tight, the drum, the dots and the help as one pair under it (kinoria.js mzLayout), the
+      title, NEXT.  ?dzmarcrhythm=0 = as before (mz-r below is the class the switch takes away).  */
+  body.arcl.mz-p #count, body.arcl.mz-p #live > .lab:nth-child(2) { font-size: clamp(22px, 7.2vw, 31px); }
+  body.arcl.mz-p.mz-r #count, body.arcl.mz-p.mz-r #live > .lab:nth-child(2) { font-size: clamp(18px, 5.76vw, 25px); }
+  body.arcl.mz-p #live > .lab:nth-child(3) { font-size: 13px; margin-bottom: 9px; }
+  body.arcl.mz-p #arcTitle {
+    width: calc(100% - 36px); white-space: normal; text-wrap: balance; text-align: center;
+    font-size: clamp(24px, 8.2vw, 35px); line-height: 1.04; letter-spacing: -.01em;
+    bottom: calc(96px + var(--mzsab, env(safe-area-inset-bottom, 0px)));
+  }
+  body.arcl.mz-p.mz-r #arcTitle { font-size: clamp(19px, 6.56vw, 28px); line-height: 1.08; bottom: calc(92px + var(--mzsab, env(safe-area-inset-bottom, 0px))); }
+  body.arcl.mz-p.mz-r #live > .lab:nth-child(3) { margin-bottom: 5px; }
+  body.arcl.mz-p #arcDots button, body.arcl.mz-l #arcDots button { width: 44px; height: 44px; touch-action: none; }
+  body.arcl.mz-p #hint {
+    display: block; top: var(--mzhint, 72%); bottom: auto; transform: translate(-50%, -50%);
+    font-size: 11px; letter-spacing: .15em; color: var(--dim);
+  }
+  body.arcl.mz-p.in #hint { display: none; }
+  /* the way out, said at the foot: NEXT, a hairline that fills as the post opens, 04 ABOUT, an arrow.
+     Tap = the whole way out; a drag from it (or from anywhere off the drum) scrubs it like a wheel. */
+  body.mz-p #mzNext {
+    display: flex; align-items: center; gap: 14px;
+    position: absolute; left: 18px; right: 18px; bottom: calc(22px + var(--mzsab, env(safe-area-inset-bottom, 0px))); height: 48px;
+    margin: 0; padding: 0; border: 0; background: none; color: var(--ink);
+    font: 500 11.5px/1 var(--f); font-variation-settings: "wght" 500; letter-spacing: .16em; text-transform: uppercase;
+    -webkit-appearance: none; appearance: none; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent; pointer-events: none;
+  }
+  body.mz-p.up:not(.in):not(.dz-water-moving) #mzNext { pointer-events: auto; }
+  #mzNext .a { color: var(--dim); }
+  #mzNext .ln { flex: 1 1 auto; position: relative; height: 1px; background: rgba(235,229,220,.26); overflow: hidden; }
+  #mzNext .ln b { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; background: #fff; transform-origin: 0 50%; transform: scaleX(var(--mzp, 0)); }
+  #mzNext .b { color: #fff; font-weight: 600; font-variation-settings: "wght" 600; }
+  #mzNext .ar {
+    flex: 0 0 auto; width: 36px; height: 36px; margin-left: -2px; display: grid; place-items: center;
+    border: 1px solid rgba(235,229,220,.45); border-radius: 50%; font-size: 15px; letter-spacing: 0; color: #fff;
+  }
+  /* it stays while the post opens -- its hairline is the way out filling -- and goes when the fall begins */
+  body.mz-p.leaving #ui > #mzNext { opacity: 1 !important; transition: opacity .35s ease; }
+  body.mz-p.mz-fall #ui > #mzNext, body.mz-p.in #ui > #mzNext { opacity: 0 !important; }
+  /* the film view: a way back you can hit (was an 86 x 16 link under the rail), a map and your four as one card */
+  body.mz-p #back, body.mz-l #back {
+    top: calc(64px + var(--mzsat, env(safe-area-inset-top, 0px))); left: 16px; height: 44px; display: flex; align-items: center; padding: 0 18px 0 15px;
+    border: 1px solid rgba(235,229,220,.3); border-radius: 22px; background: rgba(6,6,6,.55); touch-action: manipulation;
+  }
+  body.mz-p #back .lab, body.mz-l #back .lab { font-size: 11.5px; color: var(--ink); }
+  body.mz-p:not(.in) #back, body.mz-l:not(.in) #back, body.mz-t:not(.in) #back { pointer-events: none; }
+  body.mz-p #panel, body.mz-l #panel {
+    left: 18px; right: 18px; width: auto; bottom: calc(18px + var(--mzsab, env(safe-area-inset-bottom, 0px)));
+    display: grid; grid-template-columns: 1fr 1fr; grid-template-areas: "t t" "m y"; column-gap: 12px; row-gap: 9px; align-items: start;
+  }
+  body.mz-l #panel { left: auto; width: 372px; bottom: 14px; }
+  body.mz-p #ptitle, body.mz-l #ptitle { grid-area: t; margin: 0; }
+  /* (2026-09-28, the owner) no NOON / OUT IN THE FIELD in a phone's film view (kinoria.js MZ_NOPT, ?dzmptitle=0) */
+  body.mz-nopt.mz-p #ptitle, body.mz-nopt.mz-l #ptitle { display: none; }
+  body.mz-nopt.mz-p #panel, body.mz-nopt.mz-l #panel { grid-template-areas: "m y"; }
+  body.mz-p #pstate, body.mz-l #pstate { display: inline; }
+  body.mz-p #mc, body.mz-l #mc { grid-area: m; width: 100%; height: auto; aspect-ratio: 16 / 9; }
+  /* the map is dragged to look round the film: a finger on it is the map's, not the browser's pan (pointercancel) */
+  body.mz-p #mc, body.mz-l #mc, body.mz-t #mc { touch-action: none; }
+  body.mz-p #mine, body.mz-l #mine { grid-area: y; margin: 0; }
+  body.mz-p #thumbs, body.mz-l #thumbs { grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 7px; }
+  /*  (2026-09-25, the owner: "line the film's picture up with your four") the picture starts where the four do -- under
+      the Your four line -- so the two blocks share a top edge: that line is 11 px at .lab's 1.5, then #thumbs' 7 px. */
+  body.mz-p.mz-r #mc { margin-top: calc(11px * 1.5 + 7px); }
+  body.mz-p #panel .lab, body.mz-l #panel .lab { font-size: 11px; }
+  body.mz-p #rec { left: 18px; max-width: calc(100% - 36px); bottom: calc(158px + var(--mzsab, env(safe-area-inset-bottom, 0px))); }
+  /* ...and the dark under that card goes as high as the card does.  The room's falling-off is 200 px, and on a phone
+     the card is 160 px of type and thumbnails over photographs that run to the edge: behind its title row the
+     falling-off was down to a fifth, and OUT IN THE FIELD (the dim ink) sat on a photograph (the S23, 2026-09-24).
+     Still a falling-off, never a box: held dark to the card's top, gone by the record's.  ?dzmscrim=0 = 200 px.  */
+  body.mz-p:not(.mzscrim0) #scrimB {
+    height: calc(310px + var(--mzsab, env(safe-area-inset-bottom, 0px)));
+    background: linear-gradient(0deg, rgba(0,0,0,.88) 0, rgba(0,0,0,.8) 55%, rgba(0,0,0,0) 100%);
+  }
+  body.mz-p #tag, body.mz-l #tag { font-size: 11px; }
+  /* a phone on its side: the counter under the pill, the ring held to the height between (kinoria.js layout) */
+  body.arcl.mz-l #live { top: calc(58px + var(--mzsat, env(safe-area-inset-top, 0px))); column-gap: 7px; }
+  body.arcl.mz-l #count, body.arcl.mz-l #live > .lab:nth-child(2) { font-size: 20px; }
+  body.arcl.mz-l #live > .lab:nth-child(3) { font-size: 12px; margin-bottom: 5px; }
+  body.arcl.mz-l #arcTitle { font-size: 17px; bottom: 14px; }
+  /* a tablet: the same look, with hit areas a finger can find (the dots were 24-30 px tall, ALL FOUR 16) */
+  body.mz-t #arcDots button { touch-action: none; }
+  /* ...and across too: at the iPad's 0.8 scale a dot's box is 24 px wide, a finger's is 44 (an audit, 2026-09-24).  The
+     box grows, not the dot or the row -- the dots stay where the mock-up puts them; a tap between two goes to the right one */
+  body.mz-t #arcDots button::after { content: ""; position: absolute; left: -10px; right: -10px; top: -10px; bottom: -10px; }
+  /* Your four's thumbnails on a tablet are 53 x 36: the box reaches 44 without moving the grid */
+  body.mz-t #thumbs button { position: relative; }
+  body.mz-t #thumbs button::after { content: ""; position: absolute; left: 0; right: 0; top: -4px; bottom: -4px; }
+  body.mz-t #back::after { content: ""; position: absolute; left: -12px; right: -12px; top: -14px; bottom: -14px; }
+
+  /* the readout is for whoever is building this */
+  #hud {
+    position: fixed; left: var(--m); top: 50%; z-index: 9; display: none;
+    font: 10px/1.6 var(--f); letter-spacing: .04em; color: rgb(var(--kwo-ebe5dc-c, 242 237 228) / .35);
+    white-space: pre; pointer-events: none;
+  }
+  body.debug #hud { display: block; }
+</style>
+
+<canvas id="c"></canvas>
+<div id="scrimT"></div><div id="scrimB"></div>
+
+<div id="say"><h1>Everybody else's<br />photographs.</h1></div>
+
+<div id="ui">
+  <div id="brand"><div class="lab"><b>Kinoria</b><span>Archive</span></div></div>
+  <a id="back" href="#"><div class="lab">All films</div></a>
+
+  <div id="live">
+    <div id="count">2,418</div>
+    <div class="lab">photographs</div>
+    <div class="lab">Last photo <span id="ago">—</span></div>
+  </div>
+
+  <div id="rec"><h2></h2><div class="lab"></div></div>
+  <div id="tag" class="lab"></div>
+  <div id="arcDots" role="group" aria-label="Films"></div>
+  <div id="arcTitle">FOUR SCENES, EVERYONE&rsquo;S PHOTOS.</div>
+  <div id="hint" class="lab">Drag to look around · click a film to go in</div>
+  <button id="mzNext" type="button" aria-label="Next: 04 About"><span class="a">Next</span><i class="ln"><b></b></i><span class="b">04 About</span><span class="ar" aria-hidden="true">&#8595;</span></button>
+
+  <div id="panel">
+    <div id="ptitle" class="lab"><b id="pclip">—</b><span id="pstate"></span></div>
+    <canvas id="mc"></canvas>
+    <div id="mine" class="off">
+      <div class="lab"><i>Your photos</i></div>
+      <div id="thumbs"></div>
+    </div>
+  </div>
+</div>
+
+<div id="dead"><p><b>This page is drawn by the graphics card.</b>
+  Your browser is not giving it one. It works in a current Chrome, Safari,
+  Firefox or Edge with hardware acceleration switched on.</p></div>
+
+<noscript><div style="position:fixed;inset:0;display:grid;place-items:center;
+  background:#000;color:#8a857e;font:200 15px/1.7 system-ui,sans-serif;padding:0 44px;text-align:center">
+  <p>The archive is drawn in the browser. It needs JavaScript.</p></div></noscript>
+
+<div id="hud"></div>
+
+<!-- the site cursor (2026-09-28): /nav/cursor.js is the intro's src/cursor.js, served by the loop's origin; framed by the bench this page
+     reports what is under the pointer upward.  Loaded by address so the build leaves it alone; missing (the room's own server) = the system cursor. -->
+<!--  ── THE NAV RAIL, WHEN THIS DOCUMENT IS THE PAGE ───────────────────────
+
+      This room is normally an iframe inside the bench, and the bench's own
+      rail (z60) sits above it -- so an unguarded rail in here would draw TWO,
+      one on top of the other in the same 40px.  Opened DIRECTLY the room had
+      no navigation at all: measured on the deploy build, the intro, the bench
+      and the finder all carried the rail and these two carried nothing, so a
+      visitor handed this link landed with no way out.
+      Top-level only.  `window.top === window` is the whole test.
+
+      ONE FILE, not a copy: the rail is the intro's own src/rail.js, served by
+      PRACTICE/FILM/serve.mjs and proxied at 5178.  A navigation that disagrees
+      with itself between two pages is worse than none.  The rail carries its
+      own addresses, so nothing here has to know where the sections live.
+
+      ── TWO TRAPS, AND BOTH ARE vite ────────────────────────────────────────
+
+      1.  NOT type="module".  vite lifts an inline module script out into a
+          `?html-proxy` virtual module and runs import analysis on it, and the
+          rail is not in this tree, so it answers 500:
+              Failed to resolve import ... Does the file exist?
+          A classic script is left alone, and dynamic import works in one.
+
+      2.  THE PATH IS ASSEMBLED, NOT WRITTEN.  This room is served with a base
+          (`--base /about/`, `--base /archive/`) and **vite rewrites absolute
+          paths it finds in the HTML text** -- including inside a string in a
+          script, and including inside this comment.  Written literally, the
+          browser received:
+              import/about/nav/rail.jsjs")
+          which is a syntax error, and the comment above it was eaten too.
+          Joining the parts at runtime leaves nothing for it to rewrite.
+
+      The bench and the finder are served by a static server, which is why
+      neither trap shows there.                                             -->
+<script>
+  if (window.top === window) {
+    import(["", "nav", "rail.js"].join("/"))
+      .then(function (m) { window.__rail = m.makeRail({ fade: 1 }); window.__rail.at(2, 0); })
+      .catch(function () {});   //  방이 혼자 떠도 레일 하나 없다고 죽지는 않는다
+  }
+</script>
+
+</html>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"32de69accd6949df8de58a8b91b13e3c","r":1,"spa":2}' crossorigin="anonymous"></script>
