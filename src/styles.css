@@ -77,3 +77,85 @@ body { font-family: var(--font-sans); font-size: clamp(16px, 1.05vw + 10px, 19px
 
 @keyframes vf-scan { from { transform: translateY(0); } to { transform: translateY(218px); } }
 .vf-scan { animation: vf-scan 2.4s var(--ease-io) 2 alternate; }
+
+/* ── Ritual (chapter 03 · docs/audit/kinoria/animation-blueprints.md) ─────────────────────────── */
+.ritual-stage {
+  position: relative; min-height: clamp(560px, 78svh, 860px); border: 1px solid var(--color-line); border-radius: 18px; overflow: hidden;
+  background: radial-gradient(120% 90% at 30% 20%, #1a110d 0%, #0b0908 55%, #050505 100%); isolation: isolate;
+}
+.ritual-hud { position: absolute; inset: 0; width: 100%; height: 100%; color: rgb(239 237 232 / 0.55); pointer-events: none; }
+.ritual-loader { position: absolute; inset: 0; display: grid; place-items: center; }
+.ritual-loader::before { content: ''; position: absolute; inset: 0; background: radial-gradient(40% 30% at 30% 45%, rgb(255 180 107 / 0.22), transparent 70%), radial-gradient(30% 24% at 72% 40%, rgb(255 210 160 / 0.16), transparent 70%); filter: blur(18px); }
+.ritual-loader__read { position: absolute; left: 50%; bottom: 13%; transform: translateX(-50%); display: flex; gap: 1.6em; font-size: 13px; letter-spacing: 0.12em; color: var(--color-paper); font-variant-numeric: tabular-nums; }
+.ritual-loader__pct { color: var(--color-ruby-bright); }
+.ritual-loader__label { position: absolute; left: 6%; top: 6%; margin-top: 1.4em; }
+
+/* eyepiece: the stage opens out of a rounded eyepiece window (C1). Reduced motion: no animation. */
+@keyframes ritual-eyepiece { from { clip-path: inset(30% 34% round 48px); filter: blur(6px); } to { clip-path: inset(0 0 round 18px); filter: blur(0); } }
+.ritual-eyepiece { animation: ritual-eyepiece 1.1s var(--ease-out-expo) both; }
+.ritual-card { position: absolute; inset: 0; display: grid; place-items: center; padding: 8%; }
+.ritual-card__body { position: relative; text-align: center; display: flex; flex-direction: column; align-items: center; }
+.ritual-dots { display: flex; gap: 8px; }
+.ritual-dots i { width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--color-paper); }
+.ritual-dots i.is-used { background: var(--color-ruby-bright); border-color: var(--color-ruby-bright); }
+
+.ritual-finder-layout { display: grid; grid-template-columns: 1fr; gap: 20px; padding: 20px; align-items: center; min-height: inherit; }
+@media (min-width: 900px) { .ritual-finder-layout { grid-template-columns: minmax(0, 1fr) 300px; padding: 28px 32px; } }
+.ritual-finder {
+  position: relative; width: min(100%, 64svh, 680px); aspect-ratio: 1; margin-inline: auto; border-radius: 50%; touch-action: none; cursor: crosshair;
+  animation: ritual-raise 0.9s var(--ease-out-expo) both;
+}
+@keyframes ritual-raise { from { transform: scale(0.82); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.ritual-finder:focus-visible { outline-offset: 6px; border-radius: 50%; }
+.ritual-finder { overflow: hidden; }
+/* canvas overscans the circle (OVERSCAN 1.12 in optics.ts) so the CSS defocus never samples past the image edge */
+.ritual-finder__plate { position: absolute; inset: -6%; width: 112%; height: 112%; clip-path: circle(44.64%); background: #050505; }
+.ritual-finder__ring {
+  position: absolute; inset: -3%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, transparent 94.5%, rgb(0 0 0 / 0.75) 95.5%, #3a2516 96.6%, #b8894f 97.6%, #5c3a1f 98.8%, transparent 100%);
+  box-shadow: inset 0 0 60px 18px rgb(0 0 0 / 0.65);
+}
+.ritual-finder__bracket { position: absolute; left: 50%; top: 50%; width: 15%; aspect-ratio: 1.4; transform: translate(-50%, -50%); pointer-events: none;
+  --c: rgb(239 237 232 / 0.75);
+  background:
+    linear-gradient(var(--c), var(--c)) top left / 14% 1.5px no-repeat, linear-gradient(var(--c), var(--c)) top left / 1.5px 20% no-repeat,
+    linear-gradient(var(--c), var(--c)) top right / 14% 1.5px no-repeat, linear-gradient(var(--c), var(--c)) top right / 1.5px 20% no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom left / 14% 1.5px no-repeat, linear-gradient(var(--c), var(--c)) bottom left / 1.5px 20% no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / 14% 1.5px no-repeat, linear-gradient(var(--c), var(--c)) bottom right / 1.5px 20% no-repeat;
+  transition: transform 0.3s var(--ease-out-expo);
+}
+.ritual-finder.is-focus .ritual-finder__bracket { --c: var(--color-amber); transform: translate(-50%, -50%) scale(0.92); }
+@keyframes ritual-shutter { 0% { opacity: 0; } 12% { opacity: 1; } 40% { opacity: 1; background: #000; } 100% { opacity: 0; } }
+.ritual-finder__shutter { position: absolute; inset: 0; border-radius: 50%; background: rgb(255 244 228 / 0.85); animation: ritual-shutter 0.42s ease-out both; pointer-events: none; }
+.ritual-panel { border: 1px solid var(--color-line); border-radius: 14px; padding: 18px; background: rgb(7 7 8 / 0.55); }
+.ritual-icon { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--color-line); font-size: 20px; line-height: 1; }
+.ritual-icon:hover { border-color: var(--color-paper); }
+.ritual-icon[aria-disabled='true'] { opacity: 0.35; pointer-events: none; }
+.ritual-slider { display: block; }
+.ritual-slider input { width: 100%; height: 44px; accent-color: var(--color-ruby-bright); }
+
+/* darkroom (C6): safelight, paper revealing at the pace of the chemistry */
+.ritual-darkroom { position: absolute; inset: 0; display: grid; grid-template-rows: auto 1fr; gap: 24px; padding: 28px;
+  background: radial-gradient(45% 40% at 12% 8%, rgb(182 31 44 / 0.35), transparent 70%), #070505; }
+.ritual-papers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-content: center; justify-items: center; }
+@media (min-width: 900px) { .ritual-papers { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.ritual-paper { width: min(100%, 260px); aspect-ratio: 1; padding: 7%; background: #ece6da; box-shadow: 0 18px 40px rgb(0 0 0 / 0.55); }
+.ritual-paper:nth-child(odd) { transform: rotate(-1.2deg); }
+.ritual-paper:nth-child(even) { transform: rotate(1deg); }
+.ritual-paper img { width: 100%; height: 100%; object-fit: cover; background: #ece6da; }
+
+/* archive (C7): frames on an arc in depth; flat grid when motion is reduced */
+.ritual-archive { padding: 28px; }
+.ritual-arc { position: relative; height: clamp(240px, 38svh, 360px); perspective: 1100px; transform-style: preserve-3d; margin-top: 20px; pointer-events: none; }
+/* cards sit behind the stage plane (z ≤ 0): the stage must not catch their clicks */
+.ritual-arc__card { position: absolute; left: 50%; top: 50%; width: clamp(150px, 22vw, 260px); aspect-ratio: 1; padding: clamp(8px, 1.1vw, 14px); pointer-events: auto; background: #ece6da; box-shadow: 0 20px 44px rgb(0 0 0 / 0.6); will-change: transform; }
+.ritual-arc__card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ritual-arc__card.is-active { outline: 1px solid var(--color-amber); outline-offset: 4px; }
+.ritual-arc.is-flat { height: auto; perspective: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px; }
+.ritual-arc.is-flat .ritual-arc__card { position: relative; left: auto; top: auto; width: 100%; transform: none !important; opacity: 1 !important; }
+.ritual-detail { margin: auto; max-width: min(92vw, 720px); padding: 20px; border-radius: 16px; border: 1px solid var(--color-line); background: #0b0a0a; color: var(--color-paper); }
+.ritual-detail::backdrop { background: rgb(0 0 0 / 0.78); }
+.ritual-detail img { width: 100%; aspect-ratio: 1; object-fit: cover; border: 10px solid #ece6da; }
+#ritual { scroll-margin-top: 72px; }
+#ritual [tabindex='-1'], .ritual-finder { scroll-margin-top: 96px; scroll-margin-bottom: 24px; }
+.ritual-close { margin-top: 40px; padding-top: 28px; border-top: 1px solid var(--color-line); }

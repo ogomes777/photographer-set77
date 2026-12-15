@@ -1,0 +1,20 @@
+asset,origem,tipo,licenca_ou_direito,evidencia,decisao,observacao
+kinoria.studio HTML/JS (chunks intro/heroui/hero_baked/motion/rail/rows/seam/sound/statement/face/flow_test/lite/mobile_intro/touch_axis/bitmaptex/details_copy/va),kinoria.studio,codigo,proprietario (sem licenca publicada),nomes de arquivo na sessao CDP 15/12/2026,nao baixar nem copiar; estudar mecanismo observavel,reimplementacao propria em src/features/ritual
+/SHOT/shader.js /SHOT/warm.js /SHOT/warm_worker.js,kinoria.studio,codigo/shader,proprietario,nomes de arquivo,nao baixar nem copiar,aquecimento de programas e reimplementado como pre-pintura das cenas
+three.core / three.module (three.js),kinoria.studio (bundle),biblioteca,MIT (three.js),console THREE.WebGLRenderer,ja usamos three r187 do npm; nada copiado do bundle deles,—
+basis_transcoder.js/.wasm (Basis Universal),kinoria.studio,biblioteca,Apache-2.0 (Basis Universal; licenca do upstream),nome do arquivo,nao usado no slice,KTX2 so se houver modelo proprio
+loop_camera_premwhite_eye_ktx2_2048.glb (5.95 MB),kinoria.studio,modelo 3D,proprietario,rede,nao baixar nem usar,camera do ritual e o visor em DOM/SVG proprio
+loop_hand_scan_ktx2.glb (1.42 MB) + loop_hand_scan_thickness.json,kinoria.studio,modelo 3D (scan),proprietario,rede,nao baixar nem usar,—
+9 texturas KTX2 (blob; 4.87 MB),kinoria.studio,textura,proprietario,rede,nao baixar nem usar,—
+assets/hero/bake (147 WebP) gesture (73) finder (7) plate (3) flow_field.webp,kinoria.studio,imagem/sequencia,proprietario,rede,nao baixar nem usar,—
+sound/v2 (11 wav + 30 mp3),kinoria.studio,audio,proprietario,rede (nomes de arquivo),nao baixar nem usar,o slice nao tem som; nomes so como vocabulario de estudo
+Archivo Variable woff2,kinoria.studio (auto-hospedada),fonte,SIL OFL 1.1 (Archivo da Omnibus-Type) — licenca do upstream nao verificada no site,document.fonts,nao usada,mantemos Inter Variable e Instrument Serif (OFL) ja aprovadas
+wordmark KINORIA (svg/png) e fita FWA,kinoria.studio,marca,proprietario,rede,proibido,nenhuma marca de terceiro no produto
+copy (ONLY A CAMERA; ZERO EXPOSURES…; THIS ROLL IS FOUR SHOTS…),kinoria.studio,texto,proprietario,texto visivel,proibido reutilizar,copy propria em src/content/ritual-copy.ts
+addons/kinoria/evidence/reference.mp4 (832x464),gravacao do operador (REF-008),video de estudo,uso interno de estudo,MANIFEST sha256,nao publicar (gitignored),nao e master 4K
+addons/kinoria/captures/* (pranchas e quadros),derivado local de reference.mp4,estudo,uso interno,scripts/frames.py,nao publicar (gitignored),—
+addons/kinoria/engine/ritual.mjs,pacote KINORIA ADD-ON fornecido pelo operador,codigo,uso no projeto (pacote do proprio operador),MANIFEST sha256,portado para TS em src/features/ritual/ritual.ts,—
+SimFly quality.ts/director.ts/qa-cpu.mjs,ogomes777/777-labs-aviation@340bb7d,padrao de codigo,mesma organizacao (sem LICENSE),leitura somente,padrao reescrito (nao copiado),—
+GOJET CityPortal/CityCollection,ogomes777/gojet-set77@b33d7a9,padrao de codigo,mesma organizacao (sem LICENSE),leitura somente,padrao reescrito (nao copiado),DepthGallery/BoxCarousel continuam proibidos (Originkit nao verificado)
+Cenas de laboratorio do ritual (4),gerado em runtime por src/features/ritual/scenes.ts,imagem procedural,original do projeto,codigo,usar com rotulo "cena de laboratorio — nao e fotografia do portfolio",substituivel por fotos proprias de Pedro (pendente)
+Quadros capturados pelo visitante,recorte em memoria da cena procedural,imagem efemera,nao armazenada nem enviada,codigo + E2E sem rede,ok,descartados ao sair ou em Novo rolo
