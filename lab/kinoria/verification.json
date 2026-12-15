@@ -1,16 +1,11 @@
 {
-  "captured_resources": 5059,
-  "captured_bytes": 238203259,
+  "captured_resources": 5066,
+  "captured_bytes": 258957114,
   "hash_errors": [],
   "frame_tables": [
     {
       "table": "finderseq/frames.json",
       "expected": 193,
-      "missing": []
-    },
-    {
-      "table": "bench/assets/bench/seq_glide/frames.json",
-      "expected": 180,
       "missing": []
     },
     {
@@ -21,6 +16,11 @@
     {
       "table": "assets/hero/bake/frames.json",
       "expected": 146,
+      "missing": []
+    },
+    {
+      "table": "bench/assets/bench/seq_glide/frames.json",
+      "expected": 180,
       "missing": []
     },
     {
