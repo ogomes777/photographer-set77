@@ -222,3 +222,13 @@ body { font-family: var(--font-sans); font-size: clamp(16px, 1.05vw + 10px, 19px
 .camera-rows li span:first-child { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--color-ash); padding-top: 3px; }
 .camera-glow { position: absolute; inset: 0; background: radial-gradient(45% 55% at 50% 55%, rgb(255 180 107 / 0.09), transparent 70%); }
 .camera-loading { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 12px; letter-spacing: 0.24em; color: var(--color-ash); }
+
+/* Guided film (features/film): the page moves at the film's tempo; the only message is the ritual's hold */
+html.film-guided { overscroll-behavior-y: none; }
+.film-hint {
+  position: fixed; left: 50%; bottom: 28px; z-index: 45; transform: translate(-50%, 12px); opacity: 0; pointer-events: none;
+  max-width: min(92vw, 520px); padding: 10px 18px; border: 1px solid rgb(182 31 44 / 0.55); border-radius: 999px;
+  background: rgb(10 9 9 / 0.86); backdrop-filter: blur(8px); color: var(--color-paper); font-size: 13px; letter-spacing: 0.02em; text-align: center;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+.film-hint[data-on] { opacity: 1; transform: translate(-50%, 0); }

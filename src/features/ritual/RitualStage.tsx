@@ -278,6 +278,7 @@ export default function RitualStage() {
         <div className="ritual-finder-layout">
           <div
             ref={finderRef}
+            data-film-free=""
             className={`ritual-finder${inFocus ? ' is-focus' : ''}`}
             tabIndex={0}
             role="group"

@@ -8,6 +8,7 @@ import { StatementChapter } from '../features/statement/StatementChapter.tsx';
 import { WallChapter } from '../features/wall/WallChapter.tsx';
 import { ClosingChapter } from '../features/closing/ClosingChapter.tsx';
 import { CameraChapter } from '../features/camera/CameraChapter.tsx';
+import { FilmGuide } from '../features/film/FilmGuide.tsx';
 import { useCopy } from '../shared/i18n/i18n.tsx';
 import { useDocumentMeta } from '../shared/ui/useDocumentMeta.ts';
 
@@ -16,6 +17,8 @@ import { useDocumentMeta } from '../shared/ui/useDocumentMeta.ts';
  * rebuilt with own code, own copy and own procedural assets:
  *   C1 abertura pelo visor + lente (OpticalFilm) · C2 manifesto · C3 câmera 3D (CC0) · C4–C6 ritual (rolo, visor, revelação)
  *   · C7 parede · arquivo/história/fotógrafo/registro/orçamento (commercial) · C8 créditos.
+ * From the top to the end of the wall the page is a guided film (features/film): wheel, touch and keys play it at
+ * its own tempo, no chapter is skipped, the ritual holds until developed. Commercial chapters scroll natively.
  */
 export default function Landing() {
   const t = useCopy();
@@ -24,6 +27,7 @@ export default function Landing() {
     <>
       <IntroEyepiece />
       <ChapterRail />
+      <FilmGuide />
       <OpticalFilm />
       <StatementChapter />
       <CameraChapter />

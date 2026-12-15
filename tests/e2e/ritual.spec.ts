@@ -33,10 +33,10 @@ test.describe('ritual', () => {
     await expect(page.getByText('Cópias prontas.')).toBeAttached();
   });
 
-  test('skip link and lab label are present; EN copy is localized', async ({ page }) => {
+  test('no skip link inside the film (user request); lab label present; EN copy is localized', async ({ page }) => {
     await page.goto('/');
     const ritual = page.locator('#ritual');
-    await expect(ritual.getByRole('link', { name: 'Pular o ritual' })).toHaveAttribute('href', '#arquivo');
+    await expect(ritual.getByRole('link', { name: 'Pular o ritual' })).toHaveCount(0);
     await expect(ritual.getByText(/Cenas de laboratório geradas por código/)).toBeVisible();
     await page.goto('/en');
     await expect(page.locator('#ritual').getByRole('heading', { level: 2 })).toHaveText('Four frames. None come back.');
@@ -91,6 +91,11 @@ test.describe('ritual', () => {
 
     const cards = page.getByTestId('ritual-card');
     await expect(cards).toHaveCount(4);
+    // developed: the guided film is released past the ritual
+    const atArchive = await page.evaluate(() => Math.round(window.scrollY));
+    await page.mouse.move(640, 400);
+    for (let i = 0; i < 4; i++) { await page.mouse.wheel(0, 250); await page.waitForTimeout(80); }
+    await expect.poll(() => page.evaluate(() => Math.round(window.scrollY)), { timeout: 8000 }).toBeGreaterThan(atArchive + 600);
     // first print matches what the finder showed before the first exposure
     const diff = await page.evaluate(async (seen) => {
       const sample = async (src: string) => {

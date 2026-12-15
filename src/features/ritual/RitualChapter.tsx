@@ -31,7 +31,6 @@ export function RitualChapter() {
           <p className="max-w-[46ch] text-ash">{t.lead}</p>
           <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px]">
             <span className="gap-label">{t.lab}</span>
-            <a className="underline decoration-ruby underline-offset-4 hover:text-white" href="#arquivo">{t.skip}</a>
           </p>
         </div>
       </div>

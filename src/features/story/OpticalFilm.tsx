@@ -264,7 +264,6 @@ export function OpticalFilm() {
           <p className="eyebrow">{t.ch02.n} — {t.ch02.label}</p>
           <h2 className="headline mt-4 max-w-[13ch] text-[clamp(2.1rem,4.2vw,4.6rem)]">{t.ch02.title}</h2>
           <p className="mt-5 max-w-[44ch] text-[0.95em] text-ash">{t.ch02.body}</p>
-          <a className="mt-6 inline-block text-sm underline decoration-ruby underline-offset-4 hover:text-white" href="#arquivo">{t.ch02.skip}</a>
         </div>
         <svg ref={calloutRef} className="pointer-events-none absolute inset-0 z-20 hidden h-full w-full opacity-0 md:block" aria-hidden="true">
           {([t.ch02.callouts.front, t.ch02.callouts.iris, t.ch02.callouts.rear] as const).map((label, i) => (

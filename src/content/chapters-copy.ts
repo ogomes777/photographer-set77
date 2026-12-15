@@ -5,6 +5,7 @@
 
 const pt = {
   intro: { label: 'Abrindo o visor', skip: 'Pular abertura' },
+  film: { hold: 'O filme espera: fotografe os quatro quadros e revele o rolo.' },
   rail: {
     nav: 'Capítulos',
     items: [
@@ -57,6 +58,7 @@ export type ChaptersCopy = typeof pt;
 
 const en: ChaptersCopy = {
   intro: { label: 'Opening the viewfinder', skip: 'Skip intro' },
+  film: { hold: 'The film waits: shoot the four frames and develop the roll.' },
   rail: {
     nav: 'Chapters',
     items: [

@@ -19,7 +19,6 @@ const pt = {
   ch02: {
     n: '02', label: 'A luz', title: 'Tudo começa com a luz.',
     body: 'Antes de existir uma imagem, existe o caminho que a luz percorre: vidro, diafragma, foco. É nesse caminho que o olhar se transforma em fotografia.',
-    skip: 'Pular para o portfólio',
     callouts: { front: 'Grupo frontal', iris: 'Diafragma · 9 lâminas', rear: 'Grupo traseiro' },
   },
   ch03: { n: '03', label: 'O instante', title: 'Um olhar. Infinitas histórias.' },
@@ -84,7 +83,6 @@ const en: Copy = {
   ch02: {
     n: '02', label: 'Light', title: 'It all begins with light.',
     body: 'Before an image exists there is the path light travels: glass, aperture, focus. That path is where seeing becomes a photograph.',
-    skip: 'Skip to portfolio',
     callouts: { front: 'Front group', iris: 'Aperture · 9 blades', rear: 'Rear group' },
   },
   ch03: { n: '03', label: 'The moment', title: 'One look. Endless stories.' },

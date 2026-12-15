@@ -18,6 +18,17 @@ function Header() {
     return () => window.removeEventListener('scroll', on);
   }, []);
   useEffect(() => setOpen(false), [pathname, hash]);
+  // the guided film (features/film) travels to in-page links itself, without a hash change: close the menu then
+  useEffect(() => {
+    const close = () => setOpen(false);
+    window.addEventListener('film:travel', close);
+    return () => window.removeEventListener('film:travel', close);
+  }, []);
+  useEffect(() => {
+    const html = document.documentElement;
+    if (open) html.dataset.menuOpen = ''; else delete html.dataset.menuOpen;
+    return () => { delete html.dataset.menuOpen; };
+  }, [open]);
   useEffect(() => {
     if (!open) return;
     const k = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
