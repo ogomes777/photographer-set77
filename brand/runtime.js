@@ -15,6 +15,7 @@ if(topLevel){
 }
 
 fetch('/set77/copy.json').then(r=>r.json()).then(dictionary=>{
+ Object.assign(dictionary,{ONE:'UM',STROKE:'GESTO',FRAME:'QUADRO'});
  const translateNode=node=>{
   if(node.nodeType!==Node.TEXT_NODE||!node.parentElement||node.parentElement.closest('script,style,textarea,input'))return;
   const raw=node.nodeValue,trim=raw.trim();if(!trim)return;
