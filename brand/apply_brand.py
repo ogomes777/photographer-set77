@@ -29,7 +29,7 @@ for p in ROOT.rglob('*'):
    s=s.replace('>ABOUT<i','>SOBRE<i').replace('>KINORIA<i','>SET77 LABS<i')
    s=re.sub(r'i\("#footer \.f-rmid",`[^`]*`\)', 'i("#footer .f-rmid",`Luz real. Pessoas reais. Tempo real.`)',s)
    s=re.sub(r'i\("#footer \.fq-l",`[^`]*`\)', 'i("#footer .fq-l",`Cada imagem começa com um olhar. Fotografia autoral da SET77 LABS.`)',s)
-   s=s.replace('bench_props_small_1k_webp.glb','bench_props_small_webp.glb')
+   s=s.replace('bench_props_small_1k_webp','bench_props_small_webp')
    s=s.replace('Built to make every frame matter.','Luz real. Pessoas reais. Tempo real.').replace('ABOUT SET77 LABS','SOBRE SET77 LABS').replace('SELECT A PRINT','ESCOLHA UM QUADRO').replace('EST. 2026 / SEOUL / MECHANICAL CAMERA','SET77 LABS / PEDRO MASSON / FOTOGRAFIA AUTORAL')
   if p.name.startswith('heroui-'):s=s.replace('x.setAttribute("fill","#FFFFFF")','x.setAttribute("fill","#FF0033")')
  elif p.suffix=='.html':

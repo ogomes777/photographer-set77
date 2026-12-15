@@ -6,7 +6,7 @@ if(window.top===window){
   const sync=()=>{const a=window.__ksnd;sound.setAttribute('aria-pressed',String(!!a?.enabled));sound.setAttribute('aria-label',a?.enabled?'Desligar som':'Ativar som');};
   sound.addEventListener('click',()=>{const a=window.__ksnd;if(!a)return;if(a.ctx?.state!=='running'){a.setEnabled(true);a.unlock();}else a.toggle();sync();});
   document.body.append(button,menu,sound);button.addEventListener('click',()=>menu.showModal());menu.querySelector('button').addEventListener('click',()=>menu.close());
-  document.addEventListener('wheel',e=>{if(menu.open){e.stopImmediatePropagation();return;}window.__ksnd?.unlock();},{capture:true,passive:true});
+  document.addEventListener('wheel',e=>{if(menu.open){e.stopImmediatePropagation();return;}const audio=window.__ksnd;audio?.unlock();const hero=document.querySelector('.hx');if(hero&&getComputedStyle(hero).opacity>.5&&Math.abs(e.deltaY)>3)audio?.play('dry_tick');},{capture:true,passive:true});
   document.documentElement.lang='pt-BR';sync();
  };
  document.readyState==='loading'?document.addEventListener('DOMContentLoaded',mount,{once:true}):mount();
