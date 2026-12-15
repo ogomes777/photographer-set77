@@ -1,0 +1,29 @@
+name: Materialize captured Kinoria client
+on:
+  push:
+    branches: [codex/kinoria-public-snapshot]
+    paths: [tools/materialize_kinoria.py, lab/kinoria/capture-manifest.json, .github/workflows/kinoria-capture.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  materialize:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: codex/kinoria-public-snapshot
+      - name: Restore captured public bytes and verify
+        run: |
+          python3 tools/materialize_kinoria.py
+          python3 tools/verify_kinoria.py
+          node tools/build_kinoria.mjs
+      - name: Commit verified resources to the development branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add lab/kinoria
+          if ! git diff --cached --quiet; then
+            git commit -m 'Materialize verified Kinoria public resources'
+            git push origin HEAD:codex/kinoria-public-snapshot
+          fi

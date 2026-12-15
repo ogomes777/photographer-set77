@@ -1,0 +1,34 @@
+{
+  "captured_resources": 929,
+  "captured_bytes": 91246680,
+  "hash_errors": [],
+  "frame_tables": [
+    {
+      "table": "finderseq/frames.json",
+      "expected": 193,
+      "missing": []
+    },
+    {
+      "table": "assets/hero/bake/frames.json",
+      "expected": 146,
+      "missing": []
+    },
+    {
+      "table": "assets/hero/gesture/frames.json",
+      "expected": 72,
+      "missing": []
+    },
+    {
+      "table": "bench/assets/bench/seq_glide/frames.json",
+      "expected": 180,
+      "missing": []
+    },
+    {
+      "table": "findermatte/matte.json",
+      "expected": 98,
+      "missing": []
+    }
+  ],
+  "unresolved_candidates": 286,
+  "visual_parity": "Not verified locally. Browser inspection was of the live original."
+}

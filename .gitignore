@@ -22,3 +22,5 @@ var/
 addons/kinoria/evidence/
 addons/kinoria/captures/
 captures/
+
+__pycache__/
