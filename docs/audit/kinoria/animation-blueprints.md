@@ -112,3 +112,13 @@ Legenda: **Início** é o primeiro quadro em que a mudança aparece; **Pico** é
 7. Nenhuma requisição de rede e nenhum `getUserMedia` durante o ritual.
 8. `prefers-reduced-motion`: o fluxo completo funciona sem animação.
 9. Mobile 390×844: sem scroll horizontal, controles ≥ 44 px.
+
+## Reconstrução da landing na estrutura da referência (2026-12-15)
+Pedido do usuário: "Rebuild with own assets". Código, textos e imagens próprios; a referência só deu a estrutura e o ritmo.
+
+| Cap. | Implementação | Linha do tempo (pura e testada) | Aceite |
+|---|---|---|---|
+| C1 abertura | `IntroEyepiece`: % = fração de 3 sinais reais; mínimo 0,9 s, teto 2,6 s; recuo 1,1 s (ease in-out cúbico) com o furo escalando ×8,5 | tempo, não scroll (uma vez por sessão) | some sozinha; `aria-hidden`; não intercepta cliques; ausente em reduced motion e em `#hash` |
+| C2 manifesto | `StatementChapter`, seção de 300svh com palco fixo | `phraseAt(frases, p)`: segura cada frase, embaralha entre vizinhas; cópia: `range(p, .02, .2)` vira impressão | mesmo `p` = mesmo texto (ida e volta) |
+| C7 parede | `WallChapter` + `WallScene` (420svh) | `wallState(p)`: monta 0–0,24 · cenas 0,24–0,84 (cada uma segura 60% do trecho) · desintegra 0,86–1 | 4 cenas na ordem, monotônico, cada cena legível |
+| C8 créditos | `ClosingChapter`: `spawn/step/nudge` com passo fixo de 1/120 s | física determinística por semente | assenta dentro do palco; logotipo cabe na largura; axe limpo |

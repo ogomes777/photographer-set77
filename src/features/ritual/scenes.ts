@@ -252,7 +252,11 @@ const table: LabScene = {
 export const LAB_SCENES: readonly LabScene[] = [windowLight, street, studio, table];
 
 /** Paint every plate, yielding between scenes so the loader reports real progress. */
+let painted: HTMLCanvasElement[] | null = null;
+
 export async function preparePlates(onProgress: (done: number, total: number) => void, signal?: AbortSignal): Promise<HTMLCanvasElement[]> {
+  // plates are read-only once painted: the ritual and the wall share one set per page
+  if (painted) { onProgress(painted.length, painted.length); return painted; }
   const out: HTMLCanvasElement[] = [];
   for (const scene of LAB_SCENES) {
     if (signal?.aborted) throw new DOMException('aborted', 'AbortError');
@@ -265,5 +269,6 @@ export async function preparePlates(onProgress: (done: number, total: number) =>
     onProgress(out.length, LAB_SCENES.length);
     await new Promise((r) => setTimeout(r, 0));
   }
+  painted = out;
   return out;
 }

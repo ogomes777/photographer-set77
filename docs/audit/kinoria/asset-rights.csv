@@ -18,3 +18,8 @@ SimFly quality.ts/director.ts/qa-cpu.mjs,ogomes777/777-labs-aviation@340bb7d,pad
 GOJET CityPortal/CityCollection,ogomes777/gojet-set77@b33d7a9,padrao de codigo,mesma organizacao (sem LICENSE),leitura somente,padrao reescrito (nao copiado),DepthGallery/BoxCarousel continuam proibidos (Originkit nao verificado)
 Cenas de laboratorio do ritual (4),gerado em runtime por src/features/ritual/scenes.ts,imagem procedural,original do projeto,codigo,usar com rotulo "cena de laboratorio — nao e fotografia do portfolio",substituivel por fotos proprias de Pedro (pendente)
 Quadros capturados pelo visitante,recorte em memoria da cena procedural,imagem efemera,nao armazenada nem enviada,codigo + E2E sem rede,ok,descartados ao sair ou em Novo rolo
+Abertura pelo visor (ocular + HUD de régua),src/features/intro/IntroEyepiece.tsx,SVG + canvas procedural,original do projeto,codigo,ok,mecanismo estudado na referencia; desenho e codigo proprios
+Copia do manifesto (placa de bokeh),src/features/story/optics/bokehPlate.ts,imagem procedural,original do projeto,codigo,usar com rotulo "estudo procedural de bokeh",substituivel por foto propria de Pedro
+Parede de ladrilhos,src/features/wall (atlas das cenas de laboratorio),imagem procedural,original do projeto,codigo,usar com rotulo "cenas de laboratorio",nenhuma foto de terceiros e nenhuma contagem de acervo
+Latas de filme,src/features/closing/ClosingChapter.tsx (desenho vetorial em canvas),ilustracao procedural,original do projeto,codigo,ok,sem modelo nem textura da referencia; rotulo PS·36 proprio
+Textos do manifesto/parede/creditos,src/content/chapters-copy.ts,texto,original do projeto (manifesto ja existente em copy.ts),codigo,pendente aprovacao de Pedro,nenhum texto da referencia

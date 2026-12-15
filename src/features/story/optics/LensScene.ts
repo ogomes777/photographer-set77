@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { ELEMENTS, IRIS_EXPLODED_Z, IRIS_Z, barrelGeometry, engravingTexture, explodedZ, irisGeometry, knurledRing, lensGeometry } from './lensModel.ts';
 import type { OpticalState } from './timeline.ts';
 import { lerp } from '../../../shared/motion/motion.ts';
+import { noteRenderer } from '../../../shared/ui/gpuTier.ts';
 
 const BEAM_VERT = /* glsl */ `
 varying vec2 vUv; varying vec3 vN; varying vec3 vV;
@@ -62,6 +63,7 @@ export class LensScene {
 
   constructor(canvas: HTMLCanvasElement, { maxDpr = 1.75 } = {}) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: false });
+    noteRenderer(this.renderer.getContext());
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.05;
