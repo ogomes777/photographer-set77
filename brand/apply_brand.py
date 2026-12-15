@@ -26,6 +26,9 @@ for p in ROOT.rglob('*'):
   if 'sound' in p.name:
    s=s.replace('["pointerdown","keydown","touchend"]','["pointerdown","keydown","touchend","wheel"]')
   if p.parent.name=='assets' and p.parent.parent.name=='about':
+   s=s.replace('>ABOUT<i','>SOBRE<i').replace('>KINORIA<i','>SET77 LABS<i')
+   s=re.sub(r'i\("#footer \.f-rmid",`[^`]*`\)', 'i("#footer .f-rmid",`Luz real. Pessoas reais. Tempo real.`)',s)
+   s=re.sub(r'i\("#footer \.fq-l",`[^`]*`\)', 'i("#footer .fq-l",`Cada imagem começa com um olhar. Fotografia autoral da SET77 LABS.`)',s)
    s=s.replace('bench_props_small_1k_webp.glb','bench_props_small_webp.glb')
    s=s.replace('Built to make every frame matter.','Luz real. Pessoas reais. Tempo real.').replace('ABOUT SET77 LABS','SOBRE SET77 LABS').replace('SELECT A PRINT','ESCOLHA UM QUADRO').replace('EST. 2026 / SEOUL / MECHANICAL CAMERA','SET77 LABS / PEDRO MASSON / FOTOGRAFIA AUTORAL')
   if p.name.startswith('heroui-'):s=s.replace('x.setAttribute("fill","#FFFFFF")','x.setAttribute("fill","#FF0033")')
@@ -35,6 +38,8 @@ for p in ROOT.rglob('*'):
   s=re.sub(r'(<meta[^>]+(?:property|name)=["\x27](?:og:title|twitter:title)["\x27][^>]+content=)["\x27][^"\x27]*["\x27]',r'\1"PHOTOGRAPHER 7 — SET77 LABS"',s,flags=re.I)
   s=re.sub(r'(>\s*)KINORIA(\s*<)',r'\1PHOTOGRAPHER 7\2',s)
   s=s.replace('</head>','<link rel="stylesheet" href="/set77/theme.css"><script type="module" src="/set77/runtime.js"></script></head>')
+  if '/set77/theme.css' not in s:
+   s=re.sub(r'(<html[^>]*>)',r'\1<link rel="stylesheet" href="/set77/theme.css"><script type="module" src="/set77/runtime.js"></script>',s,count=1)
   # The embedded loader's canvas readout also contains a textual brand.
   s=s.replace('>KINORIA</text>','>PHOTOGRAPHER 7</text>')
  elif p.suffix=='.css':

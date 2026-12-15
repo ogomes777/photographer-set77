@@ -11,3 +11,13 @@ if(window.top===window){
  };
  document.readyState==='loading'?document.addEventListener('DOMContentLoaded',mount,{once:true}):mount();
 }
+
+// Bounded passes avoid observing every animation frame across the document.
+const translateVisible=()=>fetch('/set77/copy.json').then(r=>r.json()).then(d=>{
+ const walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+ while(walk.nextNode()){
+  const n=walk.currentNode;if(n.parentElement?.closest('script,style'))continue;
+  const t=n.nodeValue.trim();const v=d[t];if(v)n.nodeValue=n.nodeValue.replace(t,v);
+ }
+}).catch(()=>{});
+for(const delay of [800,3000,10000])setTimeout(translateVisible,delay);
