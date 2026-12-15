@@ -1,0 +1,1390 @@
+<!doctype html>
+<meta charset="utf-8">
+<!--  ── THE PAGE DRAWS AT MOST ~120 TIMES A SECOND (2026-09-24, the owner's 240 Hz panel) ─────────────────────────
+      requestAnimationFrame is paced here, before any other script: a callback runs on a refresh only when the time
+      since the last drawn refresh plus half of this refresh reaches 8 ms -- every 2nd refresh at 240 Hz, every 3rd at
+      360, every one at 165 and below.  Decided from THIS refresh's length, not a measured rate (2026-09-24 night: the
+      owner's panel is 120 Hz idle and 240 Hz the moment the wheel moves -- Windows dynamic refresh -- and a median
+      of the last 32 gaps followed each flip 16-32 frames late, mis-pacing every scroll's start and end).  Every callback
+      runs on every 2nd refresh (360 Hz: every 3rd) and never on the ones between, so this document's loops -- three's,
+      the site's own, and the style/layout/paint they cause -- keep one 120 Hz clock with twice the frame's budget.
+      Traced on the owner's panel: DETAILS' main thread at 4.4 ms a frame against 4.2, the About dropping a quarter of
+      its frames in its fall.  A callback is never lost, only moved to the next drawn refresh, so dt-driven motion is
+      unchanged; below 200 Hz nothing happens at all.  ?dzpace=0 = every refresh, as before; =N every Nth (the bench
+      and the archive read it off their host's address too; the About gets it in its own).  The same script stands in
+      intro.html, film_bench.html, camera.html, archive/index.html and about/bench.html -- keep the five alike.       -->
+<script>(function(){if(window.__paceRaf)return;var force=null;try{var re=/[?&]dzpace=([^&]*)/,m=re.exec(location.search);if(!m){try{if(window.parent!==window)m=re.exec(window.parent.location.search);}catch(e){}}if(m)force=decodeURIComponent(m[1]);}catch(e){}
+if(force==='0'){window.__paceRaf={k:1,vsync:0,drawn:0,off:true};return;}
+var nat=window.requestAnimationFrame,T=8,N=force!==null?Math.max(1,Math.round(+force)||1):0,seen=-1,gap=0,lastDrawn=-1,skipped=0,id=0,queue=new Map(),armed=false,drawn=0,k=1,vsync=0;
+function arm(){if(!armed){armed=true;nat.call(window,pump);}}
+function pump(t){armed=false;if(seen>=0){var d=t-seen;if(d>0.5&&d<40){gap=d;vsync=vsync?vsync*0.9+d*0.1:d;}}seen=t;
+var draw;if(N){draw=skipped>=N-1;}else{draw=lastDrawn<0||gap<=0||(t-lastDrawn)+gap*0.5>=T;}
+if(!draw){skipped++;arm();return;}
+k=lastDrawn>=0&&gap>0?Math.max(1,Math.round((t-lastDrawn)/gap)):1;skipped=0;lastDrawn=t;
+drawn++;var list=Array.from(queue.values());queue.clear();for(var i=0;i<list.length;i++){try{list[i](t);}catch(e){(function(err){setTimeout(function(){throw err;},0);})(e);}}if(queue.size)arm();}
+window.requestAnimationFrame=function(cb){var i=++id;queue.set(i,cb);arm();return i;};window.cancelAnimationFrame=function(i){queue.delete(i);};
+window.__paceRaf={get k(){return k;},get vsync(){return vsync;},get drawn(){return drawn;}};})();</script>
+<!--  ── THE FRAME GAUGE (2026-09-24 night): ?dzfps=1 on the address (the rooms read their host's) puts a small box in
+      this document's corner with what the reader's own machine is doing -- the refresh it measured, the pacer's step,
+      frames drawn a second, the late ones (over 1.5x the median gap) and the worst gap in the last two seconds, and the
+      whole visit's late count and worst gap.  One screenshot from the owner's screen says what no harness can.  Off
+      without the switch; nothing else reads it.  The same script stands in the five documents -- keep them alike.   -->
+<script>(function(){var on=false;try{var re=/[?&]dzfps=1(&|$)/;on=re.test(location.search);if(!on){try{if(window.parent!==window)on=re.test(window.parent.location.search);}catch(e){}}}catch(e){}
+if(!on)return;var P=window.__paceRaf,box=null,g=[],all={n:0,o12:0,o25:0,max:0},last=-1,tNext=0;
+function mk(){box=document.createElement('div');box.id='dzfps';var top=window.parent===window?8:(window.frameElement&&window.frameElement.id==='archiveroom'?44:80);box.style.cssText='position:fixed;top:'+top+'px;right:8px;z-index:2147483647;pointer-events:none;font:11px/1.35 ui-monospace,Consolas,monospace;color:#9f9;background:rgba(0,0,0,.72);padding:4px 7px;border-radius:4px;white-space:pre;text-align:right;letter-spacing:0';document.documentElement.appendChild(box);}
+function tick(t){requestAnimationFrame(tick);if(last>=0){var d=t-last;if(d>0.2&&d<2000){g.push([t,d]);all.n++;if(d>12.5)all.o12++;if(d>25)all.o25++;if(d>all.max)all.max=d;}}last=t;if(t<tNext)return;tNext=t+500;if(!box){if(!document.documentElement)return;mk();}
+var cut=t-2000;while(g.length&&g[0][0]<cut)g.shift();if(g.length<4)return;var s=g.map(function(x){return x[1];}).sort(function(a,b){return a-b;}),m=s[s.length>>1],late=0,mx=0;for(var i=0;i<s.length;i++){if(s[i]>m*1.5)late++;if(s[i]>mx)mx=s[i];}
+var nm=location.pathname.split('/').pop().split('.')[0]||'page';box.textContent=nm+'  vsync '+(P&&P.vsync?(+P.vsync).toFixed(1):'?')+' ms  step '+(P?P.k:'?')+(P&&P.off?' off':'')+'\n2s: '+(1000/m).toFixed(0)+' fps  late '+late+'/'+s.length+'  max '+mx.toFixed(0)+' ms\nvisit: '+all.n+'  >12ms '+all.o12+'  >25ms '+all.o25+'  worst '+all.max.toFixed(0)+' ms';}
+requestAnimationFrame(tick);})();</script>
+<script type="importmap">{"imports":{"three":"/FILM/vendor/three.module.js"}}</script>
+<script>
+/*  ── A RELOAD IN SHOT GOES BACK INTO THE ONE DOCUMENT (2026-09-17) ───────────────────
+ *
+ *  The reader never loads this file on the way in: the bench grafts SHOT into its own
+ *  document and only pushState's this address (FILM/src/bench/main.js:452, :2177).  So a
+ *  reader's browser asks for /shot/SHOT/camera.html only on a reload, a bookmark or a
+ *  shared link -- and standing alone this page is a smaller SHOT: no archive door
+ *  (camera-module.js ARCHIVE_URL is ''), no ring door, the prints are a dead end.
+ *
+ *  So it goes back where the reader was: the bench at the END of its walk (?back=1, the
+ *  arrival SHOT's own back-out uses), carrying the film and every switch.  That frame is
+ *  the same camera back as station 0 here; two notches on, it is SHOT again with every door.
+ *  Measured 2026-09-17 on live: 2 gestures, 1.8 s to SHOT, 0 4xx.
+ *
+ *  Harnesses keep the standalone page (35 tools open camera.html?bore=1): puppeteer sets
+ *  navigator.webdriver, and 5199 serves it at /SHOT/..., not /shot/....  ?hop=1 forces the
+ *  hop, ?hop=0 stops it.  Not grafted: tools/_graft_shot.mjs drops every <script>.      */
+(function () {
+  try {
+    var q = new URLSearchParams(location.search);
+    if (q.get('bore') !== '1' || window.top !== window) return;
+    var h = q.get('hop');
+    if (h === '0') return;
+    if (h !== '1' && (navigator.webdriver || location.pathname.indexOf('/shot/') !== 0)) return;
+    var out = new URLSearchParams();
+    out.set('back', '1');
+    q.forEach(function (v, k) { if (k !== 'bore' && k !== 'back' && k !== 'hop') out.append(k, v); });
+    document.documentElement.dataset.hop = '1';
+    location.replace('/bench/film_bench.html?' + out.toString());
+  } catch (e) { /* standing alone is the fallback */ }
+})();
+</script>
+<!--  Without this, mobile Chrome lays the page out at its 980px default and
+      scales the whole thing down to fit.  Measured on a Pixel 8 profile,
+      390x844 at dpr 3: the page reported 980x2121, so "How to use" rendered
+      70 x 10 CSS px and Skip 27 x 10.  Every other page on the walk already
+      had it; this one never did, and nobody had opened it on a phone.
+      viewport-fit=cover so the black of the eyepiece runs under the notch
+      rather than stopping at a white bar.                              -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>(function () {
+  /*  ── A PHONE HELD UPRIGHT: THE BENCH'S FRONT ROOM HANDS OVER AT STATION 26 (2026-09-25) ──────────────────────────
+      The bench on such a phone is the owner's portrait room (FILM/src/bench/front.js) and its walk ends on this
+      walk's station 26; in one document camera-module.js reads html[data-front] off the bench's own head.  Standing
+      alone (a reload in here, the fallback navigation) the same test, so the walk starts where the bench left it and
+      the way back out lands on the bench's own last frame.  ?dzfront=0 = station 0, as before.                    */
+  var w = innerWidth, h = innerHeight, off = /(^|[?&])dzfront=0(&|$)/.test(location.search);
+  if (!off && w > 0 && Math.min(w, h) <= 500 && h / w > 1.2) document.documentElement.dataset.front = '1';
+})();</script>
+<title>KINORIA</title><!-- (2026-09-30) was SHOT — the camera -->
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" /><link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" /><!-- 09-27: the site mark (the owner's pick: the lens ring, green centre, no tile) -- was an inline dark tile -->
+<style>
+  :root{--fg:#e9e6e1;--dim:#8b8b90;--hot:#d4b06a}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#000;overflow:hidden;
+    font:12px/1.5 ui-monospace,Menlo,monospace;color:var(--fg);
+    -webkit-user-select:none;user-select:none}
+  /*  touch-action:none, and it is the difference between the finder having
+      a touch grammar and not having one.  Without it the browser claims
+      every drag as a scroll or a zoom: measured on a 390x844 phone, a
+      ten-step thumb drag delivered ZERO pointermove events and the frame
+      never moved.  Worse, the browser announces the theft with
+      pointercancel, which was wired straight to endExposure -- so a slipped
+      thumb spent one of four frames mid-climb.
+
+      The blanket touch-action:none on this page is #stage's, which covers
+      the window; #ring, #rel and the #ruler canvas set it for themselves.
+      #ruler canvas was the only one that had it when this was written,
+      which is exactly why the time scale was the one finder control a
+      thumb could work.                                                   */
+  /*  THE DOCUMENT NEVER SCROLLS (the walk's #walkscroll and the tuning
+      panels scroll inside fixed boxes).  It is a viewfinder: it is exactly
+      the window and never more.  Without this, anything that overflows to the
+      right — a scene name on the scale, a reading that grew — makes a
+      mobile browser widen its layout viewport to the content, and then
+      every inset:0 element follows the new width and overflows further.
+      Measured at 390x844: innerWidth went 390 -> 677 -> 623 over the first
+      two seconds while documentElement.clientWidth stayed 390, and the
+      whole back was laid out against a window that did not exist.     */
+  html,body{overflow:hidden;overscroll-behavior:none}
+  /*  Only ever on a coarse pointer -- portrait or landscape, see BACK_ON();
+      a mouse presses the picture.                                        */
+  #ring{position:fixed;z-index:11;touch-action:none;display:none;
+    -webkit-tap-highlight-color:transparent;
+    opacity:.30;transition:opacity .25s ease}
+  #ring[data-on="1"]{display:block}
+  #ring[data-live="1"]{opacity:1}
+  #ring canvas{position:static;inset:auto;display:block}
+  #rel{position:fixed;z-index:12;width:72px;height:72px;touch-action:none;
+    -webkit-tap-highlight-color:transparent;display:none}
+  #rel[data-on="1"]{display:block}
+  #rel svg{position:static;inset:auto;width:72px;height:72px;display:block;
+    transform:rotate(-90deg)}
+  #rel circle{fill:none;stroke-width:3}
+  #rel .rim{stroke:rgba(216,181,119,.34)}
+  /*  the rung, drawn as an arc of the rim: 2*pi*32 = 201.06  */
+  #rel .fill{stroke:#F7E6C2;stroke-linecap:round;
+    stroke-dasharray:201.06;stroke-dashoffset:201.06;
+    filter:drop-shadow(0 0 3px rgba(240,150,55,.9))}
+  #rel b{position:absolute;inset:0;display:flex;align-items:center;
+    justify-content:center;font-family:"Archivo",system-ui,sans-serif;
+    font-weight:600;font-variant-numeric:tabular-nums;color:#F7E6C2;
+    font-size:13px;letter-spacing:.04em;pointer-events:none;
+    text-shadow:0 0 .10em rgba(240,150,55,.85),0 0 .34em rgba(230,120,20,.8)}
+  #rel[data-down="1"]{transform:scale(.96)}
+  /*  black of its own.  position:fixed makes this a stacking context, so a
+      blend inside it sees only what is painted inside it: with no ground
+      of its own, the grain below blended against nothing and painted grey
+      noise over the page's black.                                       */
+  #stage{position:fixed;inset:0;cursor:none;touch-action:none;background:#000}
+  /*  ON A PHONE THE STAGE IS A WINDOW, NOT THE SCREEN (2026-09-24 night, the owner's S23 recording: grey strips over
+      and under the picture on the way out).  #exitgrain is 124 % of the stage (inset -12 %, so its stepped shake never
+      shows an edge) and blends by overlay -- over the stage's black that is black, but past the stage's edge it has
+      nothing to blend with and is drawn as grey noise.  On a desktop the stage is the window and the overhang is off
+      screen; on a touch screen the stage is a 16:9 window (or scaled, camera-module PHONE GLASS FULL), so it keeps
+      its layers inside it.  clip, not hidden: no scroll container.                                              */
+  @media (pointer:coarse){#stage{overflow:clip}}
+  /*  Small, and it does not compete with the frame lines: a ring of the
+      same ink at a third of their weight, plus a one-pixel core so the
+      exact point is unambiguous at any size.  z above the picture and
+      below the readout, because it is the hand and not a control.     */
+  #dot{position:fixed;z-index:9;width:15px;height:15px;margin:-7.5px 0 0 -7.5px;
+    border-radius:50%;pointer-events:none;
+    border:1px solid rgba(255,214,138,.55);
+    box-shadow:0 0 0 1px rgba(0,0,0,.35), inset 0 0 0 5px rgba(255,214,138,.10)}
+  #dot::after{content:'';position:absolute;left:50%;top:50%;width:1px;height:1px;
+    margin:-.5px 0 0 -.5px;background:rgba(255,214,138,.95)}
+  /*  Off the moment the hand is not the thing aiming: a finger has no
+      hover, and the band below the picture gives the real cursor back.  */
+  #dot[hidden]{display:none}
+  /*  ── 접안부 구멍 오른쪽, 세로로, 1.5 배, 밝게 (오너 2026-09-17) ───────────
+   *
+   *  오너: "SHOT에서 4.23X 같은 배율 UI글씨 삭제할것. +- 를 접안부 구멍
+   *  오른쪽에 지금 크기보다 50프로 크게 밝게 세로로 놓을것."
+   *
+   *  + over −, a column whose middle is the hole's middle, standing a gap
+   *  off the hole's right edge.  layoutZoomUI() (camera-module.js) writes
+   *  left = hole right + gap and top = hole centre; translateY(-50%) puts
+   *  the column's middle on that top, so nothing is measured.
+   *
+   *  Every size is 1.5x the row it replaces: 19 -> 28.5 px discs, 7 ->
+   *  10.5 px apart, 13.33 -> 20 px glyphs.  (The old `font:400 12px/1
+   *  inherit` was an invalid shorthand and was dropped, so the glyphs were
+   *  the UA's button font at 13.33 px; the family is still left to the UA.)
+   *  Brighter: glyph rgba(255,214,138,.85) -> #F7E6C2 (the lit cream of the
+   *  release's reading and the landing mark), ring .34 -> .72, and the pair
+   *  is no longer pressed by --eye (see the fade rule below).            */
+  #zoomui{position:fixed;z-index:13;display:flex;
+    flex-direction:column;align-items:center;gap:10.5px;
+    transform:translateY(-50%);
+    font:500 11px/1 ui-monospace,Consolas,monospace;letter-spacing:.08em;
+    color:#F7E6C2;user-select:none}
+  #zoomui[hidden]{display:none}
+  #zoomui button{width:28.5px;height:28.5px;border-radius:50%;cursor:pointer;
+    background:transparent;color:inherit;font-size:20px;font-weight:400;line-height:1;
+    display:flex;align-items:center;justify-content:center;padding:0;
+    border:1px solid rgba(255,214,138,.72);
+    -webkit-tap-highlight-color:transparent}
+  #zoomui button:hover{background:rgba(255,214,138,.16)}
+  #zoomui button:active{background:rgba(255,214,138,.28)}
+
+  body[data-band="1"] #dot{opacity:0}
+  /*  the band is chrome and chrome has a cursor.  See setZone(): the finder
+      is the picture, and below its foot the pointer is a pointer again. */
+  body[data-band="1"] #stage{cursor:default}
+  .land{position:fixed;z-index:11;pointer-events:none;width:19px;height:19px;
+    margin:-9px 0 0 -9px;animation:land .34s ease-out forwards}
+  .land::before,.land::after{content:'';position:absolute;background:#F7E6C2;
+    box-shadow:0 0 6px rgba(240,150,55,.9)}
+  .land::before{left:0;right:0;top:9px;height:1px}
+  .land::after{top:0;bottom:0;left:9px;width:1px}
+  @keyframes land{0%{opacity:0;transform:scale(1.6)}
+    18%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
+  canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  /*  the eyepiece the finder walked up to, baked.  Under the picture, and
+      only there at all when ?bore=1 says this page is inside one.      */
+  #bar{display:none;z-index:0}
+  body[data-bore="1"] #bar{display:block}
+  /*  the prints, and the camera drawn over them again.  The paper leaves the
+      FRONT of the body and the viewer is at the back, so what hides it is the
+      body itself: #barover is a second copy of the frame cut to the body's
+      silhouette, drawn back over the prints, and only in the bore.  #paper
+      is a sizing stub now -- never displayed, never drawn into; TRAY.resize
+      and the print-width maths read its width/height.                  */
+  #paper,#barover{display:none;z-index:0}
+  body[data-bore="1"] #barover{display:block}
+  /*  the way down.  --exit is the eye leaving the glass: the same press that
+      held the eyepiece stays with the eye, as a soft dark at the edges, so the
+      black is a place and not an absence.  --ground comes up under the prints
+      once the last one is down -- a surface, so the shadows have somewhere to
+      land and the page somewhere to end.                                */
+  #exitground,#exitvig,#traycv,#traybake{position:absolute;inset:0;pointer-events:none;display:none}
+  body[data-bore="1"] #exitground,body[data-bore="1"] #exitvig,body[data-bore="1"] #traycv,body[data-bore="1"] #traybake{display:block}
+  /*  the tray, rendered once in Cycles with its shadow, as a picture.  It is
+      cover-fitted exactly the way the three.js camera is offset, so the live
+      water and prints sit on it to the pixel.                          */
+  #traybake{opacity:var(--ground,0);background:url(/findertray/tray_bake.png) center/cover no-repeat}
+  /*  the bench the tray sits on: the photograph the user supplied, lit from
+      the bottom of the frame.  Its top rows are all but black already; the
+      mask presses the top edge the rest of the way so it meets the black of
+      the descent without a line.                                       */
+  #exitground{opacity:var(--ground,0);background:#000 url(/findertray/bg.webp) center/cover no-repeat;
+    -webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,0) 0,#000 16%);
+    mask-image:linear-gradient(to bottom,rgba(0,0,0,0) 0,#000 16%)}
+  #traycv{opacity:var(--tray,0);width:100%;height:100%}
+  /*  THE SAFELIGHT (2026-09-27 evening, camera-module SAFELIGHT): a lamp over the tray while the four develop -- a
+      multiply layer, so black stays black, white paper takes the lamp's colour and the rest of the spectrum goes
+      dark, which is what a room lit by one coloured lamp does.  Brightest over the middle of the water, falling off
+      to the corners.  Only in the layout while it is on (html[data-safe]).                                    */
+  #safelight{position:absolute;inset:0;pointer-events:none;display:none;mix-blend-mode:multiply;opacity:var(--safe,0);
+    background:radial-gradient(ellipse 72% 78% at 50% 44%,#ff6a50 0%,#e2432f 34%,#8e1d12 72%,#300705 100%)}
+  html[data-safe="color"] #safelight{background:radial-gradient(ellipse 72% 78% at 50% 44%,#ffb45c 0%,#e38a36 34%,#8c4a14 72%,#2e1605 100%)}
+  html[data-safe] #safelight{display:block}
+  /*  the tilt down: the bench and the tray sit a frame below and rise.  The
+      canvas does not move -- its camera's view window does, by the same
+      pixels, so the water stays on the picture.  NOT LIVE: --pan is written
+      as a literal 0 (prVar, at the end of printDraw), and the tray module
+      actually loaded is pool.js, whose setPan is a no-op -- the panned
+      version lived in tray/bench.js, which this page no longer imports. */
+  #exitground,#traybake{transform:translateY(calc(var(--pan,0) * 1px));will-change:transform}
+  /*  with the picture in the scene the DOM copy steps aside, and the bench
+      photograph takes the eye's shift for a plane at its depth           */
+  html[data-glpic="1"] #traybake{display:none}
+  html[data-glpic="1"] #exitground{transform:translate(calc(var(--parx,0) * 1px),calc((var(--pan,0) + var(--pary,0)) * 1px))}
+  /*  AND BOTH ARE OFF THE PAGE (2026-09-22).  --ground is written as a literal
+      0 (printDraw: "the bench photograph and the baked tray belong to the KEEP
+      build"), so neither has ever been seen -- but display:block with a
+      background made the browser fetch both pictures (tray_bake.png 1.97 MB +
+      bg.webp 0.07 MB) at the crossing, and will-change gave each a stage-sized
+      compositing layer for the whole way out.  Out of layout: nothing fetched,
+      no layer, the same pixels.  ?dzgroundbg=1 (camera-module sets
+      html[data-groundbg]) is the old page.                               */
+  html:not([data-groundbg="1"]) #exitground,html:not([data-groundbg="1"]) #traybake{display:none !important}
+  /*  FILM GRAIN over the whole way out.  Three unlike things sit in one
+      frame here -- two photographs, a WebGL water, DOM type -- over long
+      dark gradients that band in 8 bits.  A little moving grain makes them
+      one photographed thing and breaks the banding.  Overlay, so pure black
+      stays black; six offsets stepped, so it lives without costing a
+      render.  Off when motion is reduced.                              */
+  #exitgrain{position:absolute;inset:-12%;pointer-events:none;display:none;
+    background:url(data:image/png;base64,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) 0 0/128px 128px repeat;
+    mix-blend-mode:overlay;opacity:calc(var(--tray,0) * .10);animation:grain .7s steps(6) infinite}
+  body[data-bore="1"] #exitgrain{display:block}
+  /*  ONLY WHILE IT CAN BE SEEN (2026-09-22).  Its opacity is --tray x .10 and
+      --tray is 0 for the whole walk in, the glass and most of the way out --
+      but the layer (124 % of the stage, overlay blend) and its endless
+      stepped animation were alive behind all of it.  printDraw sets
+      html[data-shotgrain="1"] while --tray is above 0; ?dzgrain=1 sets it for
+      good, which is the old page.                                        */
+  html:not([data-shotgrain="1"]) #exitgrain{display:none !important}
+  @keyframes grain{0%{transform:translate(0,0)}17%{transform:translate(-6%,-3%)}34%{transform:translate(4%,-8%)}
+    51%{transform:translate(-3%,6%)}68%{transform:translate(7%,2%)}85%{transform:translate(-5%,-6%)}100%{transform:translate(0,0)}}
+  @media (prefers-reduced-motion:reduce){#exitgrain{animation:none}}
+  /*  the line in the dark, between the slot and the tray                */
+  #exitline{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;pointer-events:none;opacity:var(--line,0);
+    transform:translateY(calc((1 - var(--line,0)) * 10px));
+    font-family:"Archivo",system-ui,sans-serif;color:#e8e2d6}
+  body[data-bore="1"] #exitline{display:flex}
+  #exitline b{font-weight:500;font-size:clamp(20px,2.4vw,38px);letter-spacing:.24em;text-indent:.24em;text-wrap:balance}
+  /*  the one line of instruction, once the prints float                  */
+  #exithint{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);pointer-events:none;display:none;
+    opacity:calc(var(--hint,0) * .9);font-family:"Archivo",system-ui,sans-serif;font-size:11px;letter-spacing:.22em;
+    text-indent:.22em;color:#c9b183;white-space:nowrap;transition:opacity .4s;text-shadow:0 1px 8px rgba(0,0,0,.8)}
+  body[data-bore="1"] #exithint{display:block}
+  #exitline i{font-style:normal;margin-top:16px;font-size:11px;letter-spacing:.22em;text-indent:.22em;color:#a08c66}
+  /*  a phone's tray shows the stage magnified (camera-module PHONE GLASS FULL, 'tray'), wider than the screen: the
+      lines are held to what the screen shows of the stage (--phvis, set there) and wrap inside it instead of running
+      off both edges ("and the picture decides what it was" was cut to "nd the picture decides what it wa")      */
+  #exitline b{max-width:var(--phvisb,none)}
+  #exitline i{max-width:var(--phvis,none)}
+  #exitvig{opacity:var(--exit,0);
+    background:radial-gradient(ellipse 72% 62% at 50% 50%,transparent 52%,rgba(0,0,0,.62) 100%)}
+  /*  once the eye has left the glass the fascia is gone, and gone means it
+      does not come back under the mouse either                          */
+  html[data-walkoff="1"] #how,html[data-walkoff="1"] #ruler,html[data-walkoff="1"] #zoomui,
+  html[data-walkoff="1"] #left,html[data-walkoff="1"] .fascia{pointer-events:none}
+  html[data-walkoff="1"] #how:hover{opacity:calc(.78 * var(--walk,1))}
+  /*  ── AND THE READOUT BAND IS NOT UP WHILE THE EYE IS STILL WALKING ──
+   *
+   *  .ro is gated on --walk above -- `.ro,#ro{opacity:calc(.32 * var(--walk,1))}`
+   *  -- and that rule LOSES.  readout.js:51 says `.ro[data-on="1"]{opacity:1}`,
+   *  which is one specificity point higher, so the gate has never once
+   *  applied: measured, the readout mounts 144 ms into the page at opacity 1,
+   *  163x25 at the bottom centre, while every other piece of chrome around it
+   *  is at 0.  The owner saw it appear and then go, and it is the only thing
+   *  on the screen that does.  #foot was worse -- layoutFrameUI used to size
+   *  it to a black gradient over the bottom 437 px at opacity 1 inline, with
+   *  nothing gating it at all; it is gated on --walk below now, and
+   *  layoutFrameUI writes only its box.
+   *
+   *  Both come down with the rest of the band, and !important because the one
+   *  that lost was a fair fight and the other was an inline style.       */
+  html[data-walkoff="1"] .ro, html[data-walkoff="1"] #ro,
+  html[data-walkboot="1"] .ro, html[data-walkboot="1"] #ro,
+  html[data-walkboot="1"] #foot{opacity:0 !important}
+  /*  and #foot RISES WITH THE WALK rather than being switched on when
+      data-walkoff flips.  Gated on the attribute alone it went 0 to 1 in one
+      frame -- measured, at 1233 ms -- which is a black band appearing out of
+      nowhere over the bottom third.  var(--walk) is the same curve the
+      readout above it is on.  !important is a leftover from when
+      layoutFrameUI wrote opacity:1 inline; it no longer does, and the rule
+      could stand without it.                                            */
+  #foot{opacity:var(--walk,1) !important}
+  /*  the walk's own scroller, over everything until the glass is reached.
+      A tall empty div is the only scroll a page can have that does not
+      move anything on it -- the stations are read off its position.   */
+  #walkscroll{position:fixed;inset:0;z-index:8;overflow-y:scroll;
+    -webkit-overflow-scrolling:touch}
+  #walkscroll>div{height:1121.07vh}
+  #walkscroll::-webkit-scrollbar{width:0}
+  /*  ── WHAT IS ON THE SCREEN BEFORE THIS PAGE HAS DRAWN ANYTHING ──────
+   *
+   *  Recorded at 60 fps off the owner's screen, the join used to read:
+   *  0.28 s of black, then the finder circle with a clip in it (the END of
+   *  this scene), then one frame of the barrel filling the screen, and only
+   *  then the camera body, which is where the walk actually starts.  Three
+   *  wrong pictures before the right one, and the owner saw all three.
+   *
+   *  Two of them are here.  #c has no opacity of its own in the stylesheet
+   *  and frame() paints it as soon as the VIDEO has a frame -- which is long
+   *  before the walk has been able to say "you are not at the glass yet, so
+   *  there is nothing to look through".  That state is written by the walk's
+   *  tick, and the tick returns early until the barrel's manifest is in.  So
+   *  the start state is asserted HERE instead, from the markup, and the tick
+   *  takes it off the moment it has a real station to draw.  !important
+   *  because the tick writes opacity inline and must win the instant it does
+   *  -- which it does, because it removes the attribute in the same task.
+   *
+   *  The 0.28 s of black is the third, and it is not this page's to fix by
+   *  drawing faster: #bootpic covers it with this page's own station 0
+   *  (/finderseq/f0000.webp), cover-fitted over the viewport, and it is
+   *  dropped outright in the same task the tick lifts walkboot -- the
+   *  bench hands nothing over in the URL any more.  See the two notes
+   *  below.                                                              */
+  html[data-walkboot="1"] #c{opacity:0 !important;visibility:hidden !important}
+  /*  NO DISSOLVE.  It was 620 ms, and 620 ms is exactly long enough to WATCH
+      the light change: the held frame is the bench's own f_0071 and what
+      comes up under it is this page's station 0, and those are two different
+      Blender rigs -- 13.40 of 255 over the body, the bench's specular on the
+      eyepiece ring reading 253 where this one reads 168.  A cross-fade makes
+      the eye follow that; a cut at matched geometry is one frame.  The
+      geometry IS matched: best shift over +-24 px is (0,0).            */
+  /*  ── AND IT IS THIS PAGE'S OWN FIRST FRAME, NOT THE BENCH'S LAST ─────
+   *
+   *  It used to be the frame the bench hands over in ?bf=, placed at ?br=.
+   *  That kept the crossing itself invisible -- same file, same rectangle --
+   *  and moved the LIGHT CHANGE half a second later, to the moment the held
+   *  copy was swapped for this page's own station 0.  The two are different
+   *  Blender rigs (11.0 of 255 over the body after the tail was re-rendered,
+   *  13.3 before), and a relight in the middle of nothing is the most visible
+   *  place to put one: the owner read it off two frames 17 ms apart, on the
+   *  same URL, and asked what had been matched.
+   *
+   *  So the held picture is station 0 itself.  The light now changes on the
+   *  document swap, where a cut belongs, and nothing changes after it.
+   *  barrelPaint draws this file COVER into the viewport, so cover is the
+   *  placement -- no crop, no rectangle to carry.                        */
+  #bootpic{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;
+    z-index:12;display:none;pointer-events:none;opacity:1}
+  html[data-bootpic] #bootpic{display:block}
+  html[data-bootgone] #bootpic{display:none}
+  /*  ── NOTHING IS DRAWN FOR BACKING OUT, AND THAT IS THE FIX ──────────
+   *
+   *  There was a --back here that eased and darkened #stage as the way out
+   *  was asked for.  It was invented movement, and it made the crossing
+   *  worse in two measured ways.  The bench opens on the same frame this
+   *  page ends on -- that is the whole contract of the seam -- and darkening
+   *  and shrinking one side of it broke the match: mean absolute difference
+   *  across the cut was 37.5 of 255, structurally, in every run.  And the
+   *  spring that brought it home drained a notch's worth in 733 ms, so a
+   *  considered turn at one notch every 700 ms never accumulated at all --
+   *  --back read the same 0.242 on every notch and the door never opened.
+   *
+   *  So the crossing IS the feedback.  It is two or three notches away now,
+   *  and it lands on the identical picture.                            */
+  /* 전환 캔버스는 화면에 나오지 않는다. 카메라 셰이더가 영상 대신 이것을 받아
+     같은 접안부와 같은 그레이딩을 통과시킨다. 캔버스를 번갈아 보여주면 전환이
+     시작되고 끝나는 두 순간에 접안부가 통째로 사라졌다 나타나 툭 끊긴다. */
+  #tc{display:none}
+  #hud{position:fixed;left:0;right:0;top:0;padding:12px 16px;display:flex;gap:20px;
+    align-items:center;pointer-events:none;z-index:9;
+    background:linear-gradient(#000a,#0000);letter-spacing:.06em}
+  #scene{font-size:15px;font-weight:700;letter-spacing:.16em;color:var(--hot)}
+  .k{color:var(--dim)}
+  #dials{position:fixed;left:16px;bottom:16px;z-index:9;display:grid;
+    grid-template-columns:auto 132px auto;gap:5px 10px;align-items:center;
+    background:#000a;padding:12px 14px;border:1px solid #26262a;border-radius:6px}
+  #dials label{color:var(--dim);letter-spacing:.08em;white-space:nowrap}
+  #dials input{width:132px;accent-color:var(--hot)}
+  #dials b{font-weight:400;font-variant-numeric:tabular-nums;min-width:44px;text-align:right}
+  #tabs{position:fixed;right:16px;bottom:16px;z-index:9;display:flex;gap:6px}
+  #tabs button{background:#141416;color:var(--fg);border:1px solid #2a2a2e;
+    padding:7px 12px;border-radius:5px;cursor:pointer;font:inherit;letter-spacing:.1em}
+  #tabs button.on{background:var(--hot);color:#111;border-color:var(--hot);font-weight:700}
+  #roll{position:fixed;right:16px;top:52px;z-index:9;display:flex;flex-direction:column;gap:8px}
+  #roll img{width:172px;border:1px solid #33333a;display:block;background:#000}
+  #roll .cap{color:var(--dim);font-size:10px;letter-spacing:.06em}
+  /*  #shothint, not #hint: the bench has a #hint of its own, and under
+      ?one=1 the two share one document (tools/_graft_shot.mjs).        */
+  #shothint{position:fixed;left:0;right:0;bottom:74px;text-align:center;color:var(--dim);
+    z-index:9;pointer-events:none;letter-spacing:.1em}
+  #roll img{cursor:pointer}
+  #roll img:hover{border-color:var(--hot)}
+  #view{position:fixed;inset:0;z-index:40;background:#07070a;display:none;
+    flex-direction:column;align-items:center;justify-content:center;gap:14px;cursor:zoom-out}
+  #view.on{display:flex}
+  #view img{max-width:82vw;max-height:70vh;border:1px solid #33333a;background:#000;
+    box-shadow:0 30px 90px #000c}
+  #view .meta{color:var(--dim);letter-spacing:.08em;text-align:center;line-height:1.9}
+  #view .meta b{color:var(--fg);font-weight:400}
+  #view .nav{position:fixed;bottom:26px;color:var(--dim);letter-spacing:.1em}
+  #grid{position:fixed;inset:0;z-index:39;background:#07070a;display:none;
+    padding:56px 40px 40px;overflow:auto}
+  #grid.on{display:block}
+  #grid .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
+  #grid figure{margin:0;cursor:zoom-in}
+  #grid img{width:100%;display:block;border:1px solid #2a2a30;background:#000}
+  #grid figcaption{color:var(--dim);font-size:10px;letter-spacing:.06em;margin-top:5px}
+  #grid h2{margin:0 0 18px;font-size:13px;letter-spacing:.18em;color:var(--hot);font-weight:700}
+  /* 폭을 고정한다. auto 로 두면 설명 글자 길이와 값 자릿수(0.016 vs 0.90)에 따라
+     패널이 매번 다시 짜이고, 오른쪽에 붙어 있으니 그때마다 화면이 밀린다. */
+  #aim{position:fixed;right:14px;top:48px;z-index:9;width:298px;
+    max-height:calc(100vh - 108px);overflow-y:auto;overscroll-behavior:contain;
+    background:#0b0b0dee;padding:10px 12px;border:1px solid #26262a;border-radius:6px}
+  #aim::-webkit-scrollbar{width:8px}
+  #aim::-webkit-scrollbar-thumb{background:#2c2c32;border-radius:4px}
+  #aim .grp{display:grid;grid-template-columns:88px 1fr 44px 13px;
+    gap:4px 8px;align-items:center}
+  #aim .grp.fold{display:none}
+  #aim label{color:var(--dim);letter-spacing:.04em;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;font-size:11px}
+  #aim input{width:100%;accent-color:var(--hot)}
+  #aim b{font-weight:400;font-variant-numeric:tabular-nums;text-align:right;font-size:11px}
+  #aim .rst{width:11px;height:11px;border-radius:50%;border:1px solid #3a3a42;
+    background:transparent;cursor:pointer;padding:0}
+  #aim .rst:hover{border-color:var(--hot);background:var(--hot)}
+  #aim .rst.dirty{border-color:#6a6a74;background:#3a3a42}
+  #aim .hd{color:#6e6e77;letter-spacing:.14em;font-size:10px;cursor:pointer;
+    margin:9px 0 3px;border-top:1px solid #1e1e22;padding-top:8px;
+    display:flex;justify-content:space-between;user-select:none}
+  #aim .hd:first-child{border-top:0;margin-top:0;padding-top:0}
+  #aim .hd:hover{color:var(--hot)}
+  #aim .hd i{font-style:normal;opacity:.6}
+  /* 설명칸도 높이를 고정한다. 글자 수에 따라 늘었다 줄면 아래가 통째로 흔들린다. */
+  #desc{height:44px;overflow:hidden;color:var(--hot);line-height:1.4;
+    font-size:10.5px;letter-spacing:.02em;margin-top:9px;
+    border-top:1px solid #1e1e22;padding-top:8px}
+  #slots{display:flex;gap:5px;align-items:center;margin-top:9px}
+  #slots button{background:#141416;color:var(--fg);border:1px solid #2a2a2e;
+    padding:4px 8px;border-radius:4px;cursor:pointer;font:inherit;font-size:11px}
+  #slots button:hover{border-color:var(--hot)}
+  #slots button.full{border-color:#57575f;color:var(--hot)}
+  #slots button.arm{background:var(--hot);color:#111;border-color:var(--hot)}
+  #slots span{color:#5a5a62;font-size:10px;letter-spacing:.04em;margin-left:auto}
+  #dials{width:262px}
+  #dials label{font-size:11px}
+  #roll{top:auto;bottom:88px;right:14px}
+  #roll img{width:132px}
+  /* ── THE WORKBENCH IS NOT THE PIECE ───────────────────────────────────
+     Everything in here — the readouts across the top, the viewfinder-line
+     panel, the six dials, the scene jumps, the line of Korean along the
+     bottom — is instrumentation.  It exists so the look can be tuned, and
+     it is written in Korean for exactly one reader.  None of it is what a
+     visitor is meant to meet.
+
+     It is NOT deleted.  Deleting it takes the instrument away from the
+     person tuning with it.  It is behind ?tune=1, and the plain URL is the
+     piece.  H still toggles it, so a tuning session is one keypress from
+     seeing the thing clean.                                            */
+  body.clean #aim,body.clean #dials,body.clean #shothint,body.clean #roll,
+  body.clean #hud,body.clean #tabs{display:none}
+  #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:130px;z-index:12;
+    color:var(--hot);letter-spacing:.1em;font-size:12px;opacity:0;
+    transition:opacity .25s;pointer-events:none;text-shadow:0 2px 12px #000}
+  #toast.on{opacity:1}
+  #err{position:fixed;left:16px;top:48px;z-index:20;color:#ff6b6b;white-space:pre-wrap;max-width:60ch}
+
+  /* ── HOW TO USE, in the finder as well ────────────────────────────────
+     The moment anyone wants a manual is the moment they are stuck, and that
+     is HERE, not on the bench before they have tried anything.  Same pill as
+     the bench's, same words.  The nav rail owns the left 40px of every
+     scene, so 52.  It survives H (hide the panels) — the demo readouts are
+     furniture and this is not.
+
+     IT PAUSES.  Opening the manual calls freeze() -- clips paused, S.frozen
+     set, the clocks shifted forward on thaw() -- so nothing is spent while
+     reading; see the note on freeze()/thaw() at the end of the module.  It
+     used not to: the loop never stopped, on the argument that a world that
+     holds still for you is a different piece, so reading mid-run cost you
+     the seconds it cost. */
+  @font-face{font-family:"Archivo";src:url("/FILM/assets/Archivo-Variable.woff2") format("woff2");
+    font-weight:100 900;font-display:swap}
+  /* ── THE FASCIA READS AS ONE THING ────────────────────────────────────
+     The band under the eyepiece carries three: the manual on the left, what
+     the camera is in the middle, what you are being shown on the right.
+     They were three different objects — a cream pill, a lit strip, a cream
+     line — so they read as three things that happened to be near the
+     bottom.  All of it is the same lit type on black now: the readout's own
+     colour, measured off the reference at rgb(216,181,119), and its glow.
+     Hierarchy is opacity, the way it is everywhere else on this project. */
+  .fascia{color:#D8B577;font-weight:600;letter-spacing:.16em;
+    font-family:"Archivo",system-ui,sans-serif;
+    text-shadow:0 0 .10em rgba(240,150,55,.85),
+                0 0 .34em rgba(230,120,20,.80),
+                0 0 1.1em rgba(220,90,8,.42)}
+  /*  the same line as How to use.  The mockup offsets (the way in at x 187,
+      this at 404, against a frame starting at 173) are history: the band is
+      laid out as a row around the centred scale now; see layoutBandRow.  */
+  #left{position:fixed;z-index:12;pointer-events:none;white-space:nowrap}
+  #how{position:fixed;left:52px;bottom:20px;z-index:12;
+    background:none;border:0;padding:0;cursor:pointer;line-height:1;
+    text-indent:.16em;opacity:calc(.78 * var(--walk,1));transition:opacity .3s ease}
+  #how:hover,#how:focus-visible{opacity:1;outline:none}
+
+  /* ── THE TWO NOBODY GUESSES ───────────────────────────────────────────
+     Moving the mouse teaches itself in three seconds and so does clicking.
+     Turning the WHEEL and HOLDING the button do not: nobody arrives at a
+     photograph expecting a mouse button to hold a shutter open.  So the
+     seven locked seconds spend both their hints on those two, one at a
+     time, and each one dies the first time the gesture is made.
+
+     Under the picture, at its edge, in the same 1px cream stroke as the
+     manual — the same drawing, out of the same file.  Data at the edges;
+     nothing is printed over the picture. */
+  /*  IT NEEDS A GROUND.  A cream hairline over a sunlit forest floor is
+      not there — measured by putting it up and looking: correct position,
+      correct opacity, invisible.  The readout beside it reads because it
+      carries its own unlit panel; this had a text-shadow and nothing else.
+
+      So it gets the same lozenge the buttons on this project wear.  It is
+      an instruction and it is temporary, and it dies the first time the
+      gesture is made — it is not finder data and must not look like it.  */
+  /*  ── BEHIND ?teach=1: THE FIRST SEVEN SECONDS ARE THE MANUAL ─────────
+      In the finder.  The design below is kept exactly as it was, but it is
+      not the default arrival (THE LESSON IS NOT AUTOMATIC, in the module).
+      It was a small card floating on the picture, and a small card is a
+      caption.  The manual next door gives a gesture a whole side of the
+      screen — glyph, name, sentence — and that is why it reads as being
+      taught rather than labelled.  This is the same block, in the same
+      column the manual's own button stands in, so the thing that teaches
+      you and the place you go back to are one line apart.
+
+      THE FRAME IS THE ONLY LIT THING.  A left-to-right fade darkened a
+      SIDE, which is an arbitrary line across a photograph; what wants
+      picking out is the rectangle the camera is actually going to keep.
+      So the dark is everything except the frame lines, the way the manual's
+      own preview clip holds one bright rectangle in a dim carriage — and
+      the spotlight moves as the aim moves and shrinks as the wheel turns,
+      so the two gestures are legible in the shape of the light itself.
+
+      Nothing here takes the pointer.  The wheel and the button have to
+      work through it — the whole point is that you try it while it is up.
+  */
+  #scrim{position:fixed;inset:0;z-index:10;pointer-events:none;opacity:0;
+    transition:opacity .5s ease;overflow:hidden}
+  #scrim[data-on="1"]{opacity:1}
+  /*  one hole, and the dark is that element's own shadow spread over the
+      rest of the window.  46px of blur so the edge is a falloff and not a
+      cut — a cut would read as a second frame line competing with the
+      real ones.                                                        */
+  #scrim i{position:absolute;display:block;
+    box-shadow:0 0 46px 9999px rgba(0,0,0,.80)}
+  /*  the answer to a touch that is still too early: the frame the lesson is
+      pointing at beats once, so the touch landed on something.        */
+  #scrim[data-beat="1"] i{animation:beat .46s ease}
+  @keyframes beat{
+    0%{outline:0 solid rgba(255,255,255,0)}
+    28%{outline:2px solid rgba(255,255,255,.85)}
+    100%{outline:2px solid rgba(255,255,255,0)}}
+
+  #teach{position:fixed;left:52px;z-index:11;pointer-events:none;
+    transition:top .34s ease}
+  #teach .tk{display:grid;justify-items:start;
+    transform:translate(0,12px) scale(.97);opacity:0;
+    transition:opacity .34s ease, transform .34s cubic-bezier(.16,1.02,.3,1)}
+  #teach[data-on="1"] .tk{transform:none;opacity:1}
+  #teach[data-fly="1"] .tk{transition:opacity .64s cubic-bezier(.85,0,.95,.5),
+    transform .64s cubic-bezier(.42,0,.35,1)}
+  /*  THE FOUR, WHERE THE LESSON CAN SEE THEM.  They used to live on the
+      band, and the band is 700 px from the thing that is teaching you — a
+      print landing there during the rehearsal was a flicker at the edge of
+      sight.  The band's row is gone now, and these are the four.
+      Here they are the first thing in the block, bigger than the band's,
+      and each rehearsal frame lands in one.  "It is recorded, and there are
+      four of them" is then learnt by watching it happen rather than read. */
+  /*  directly above the words: the frames and the sentence about them are
+      one thing, and the hand that took them is the thing above both     */
+  /*  IT IS A PIECE OF FILM, so it looks like one.  The block used to open
+      with a DRAWING of a film strip above four photographs, which is the
+      same sentence twice — and the drawing was the louder of the two, which
+      is the wrong way round: the four are the real thing.  The sprocket
+      holes moved onto the strip itself and the drawing went.
+
+      Holes every 11 px, 5 wide, in a 4 px band top and bottom — the same
+      proportions the glyph in hand.js uses, so the manual next door and
+      this are one object seen twice rather than two objects.          */
+  #teach .cr{display:flex;gap:5px;margin:.15em 0 .85em;
+    padding:10px 8px;border-radius:2px;
+    background-color:rgba(8,5,2,.62);
+    /*  RINGS, not dots.  A filled circle on a dark strip is a stud; the
+        glyph next door draws its sprockets as outlines and so does this,
+        which is also the only way to say "hole" on a ground that is
+        already as dark as a hole would be.                            */
+    background-image:
+      radial-gradient(closest-side,transparent 52%,rgba(216,181,119,.60) 58%,
+        rgba(216,181,119,.60) 86%,transparent 92%),
+      radial-gradient(closest-side,transparent 52%,rgba(216,181,119,.60) 58%,
+        rgba(216,181,119,.60) 86%,transparent 92%);
+    background-size:11px 5px,11px 5px;
+    background-position:8px 2px,8px calc(100% - 2px);
+    background-repeat:repeat-x,repeat-x}
+  #teach .cr i{display:block;flex:none;overflow:hidden;position:relative;
+    background:rgba(0,0,0,.55)}
+  #teach .cr i img{width:100%;height:100%;object-fit:cover;display:block}
+  #teach .cr i.snap{animation:tsnap .5s ease-out}
+  @keyframes tsnap{
+    0%{transform:scale(1.18);filter:brightness(3.4) saturate(.2)}
+    22%{filter:brightness(1.5)}
+    100%{transform:scale(1);filter:none}
+  }
+  #teach .g{width:30px;height:50px}
+  /*  No drawing of a film strip above a film strip — but its SPACE stays.
+      display:none pulled the strip and every line under it up by 140 px,
+      so the last card arrived by moving the whole block, which is the one
+      thing a block that is being read must not do.                    */
+  #teach[data-card="roll"] .g{visibility:hidden}
+  /*  THE TYPE CHANGES, NOT THE PLACE.  A wipe from the same side both ways,
+      so it reads as one head passing over the words rather than two
+      unrelated fades.  .18s out, the text swapped at the turn, .18s in. */
+  #teach .w,#teach .p{clip-path:inset(0 0 0 0);
+    transition:clip-path .18s ease}
+  #teach[data-swap="1"] .w,#teach[data-swap="1"] .p{clip-path:inset(0 100% 0 0)}
+  #teach .w{white-space:nowrap;opacity:1;line-height:1;
+    color:#F7E6C2;font-weight:700;letter-spacing:.02em;
+    text-shadow:0 0 .12em rgba(240,150,55,.8),0 0 .40em rgba(230,120,20,.7),
+      0 2px 10px rgba(0,0,0,.95)}
+  /*  the dotted hairline the manual puts between a name and its sentence */
+  /*  the page's own face.  Without this it fell to the body default, which
+      on this page is mono, and the sentence read as a log line          */
+  /*  Three lines of room whether the sentence needs three or two.  The
+      longest of them does, and a block that changes height between cards
+      re-centres itself and drags the strip and the name with it.      */
+  #teach .p{border-top:1px dotted rgba(216,181,119,.34);
+    font-family:"Archivo","Archivo Expanded",system-ui,sans-serif;
+    font-weight:400;letter-spacing:.005em;
+    color:#E7CE9C;opacity:.86;line-height:1.52;
+    text-shadow:0 1px 6px rgba(0,0,0,.95),0 0 14px rgba(0,0,0,.8)}
+  /*  the manual answers when the lesson lands on it — one beat at full
+      strength and then back to its own quiet.  It is the whole point of
+      the flight: the thing that was teaching you is now THAT WORD.      */
+  #how[data-arrive="1"]{animation:arrive 1.5s ease-out}
+  @keyframes arrive{
+    0%{opacity:.72;transform:scale(1)}
+    9%{opacity:1;transform:scale(1.13)}
+    30%{opacity:1;transform:scale(1)}
+    100%{opacity:.72;transform:scale(1)}
+  }
+
+  /*  ── THE ROLL ON THE BAND IS GONE ───────────────────────────────────
+   *
+   *  Four small frames sat on the fascia as a receipt for what you had
+   *  taken.  The tray on the right held the four real ones then, under
+   *  water, rising as they were made -- so the band was saying the same
+   *  thing a second time and more loudly, in a row of dark rectangles
+   *  behind the words.  That in-finder tray is ?water=1 only now; on the
+   *  plain URL the four real ones come out on the exit, via PRINT.    */
+
+  /* ── WHERE YOU ARE IN THE FIVE, AND HOW LONG YOU HAVE ─────────────────
+     An engraved scale is not poetic licence on a camera, it is the
+     vocabulary: the depth-of-field ruler on a lens barrel, the exposure
+     compensation scale, the detents on a shutter dial.  The reference is
+     the Polaroid app's own — a row of fine ticks with the value under it.
+
+     But a camera's scales measure a value you CHOOSE, and where you are in
+     the loop is not chosen.  What makes this one earn its place is the one
+     thing five dots cannot say: a scene is 7.0s you can shoot and then
+     3.879s you cannot, and what you read off it is HOW LONG YOU HAVE LEFT.
+     54.395s of cycle; the scale shows one scene at a time, quarter-second
+     ticks in one ink with length as the hierarchy, and the turn is left
+     blank -- see paintRuler.
+
+     Pressing anywhere on it winds to that time; Skip is gone (SKIP IS OUT,
+     below).                                                             */
+/*  ── THE FOUR, AS THEY ARE TAKEN ────────────────────────────────────────
+ *
+ *  Measured off the mockup at 1920x1080: each frame is 183 px tall in a
+ *  column 295 px wide sitting at x 1560, with 16 px between them, and the
+ *  fourth would finish at y 973.  As fractions: 15.4% wide, 16.9% tall, a
+ *  1.5% gap, the stack's foot at 90%.
+ *
+ *  Anchored at the FOOT and growing upward, because a frame arrives from
+ *  under the stack and lifts the ones already there.  That is the film
+ *  advancing, and it is also the shape the next page needs: these four are
+ *  where they will be when they develop.
+ */
+/*  ── THE FOOT OF THE FRAME GOES DARK ────────────────────────────────────
+ *
+ *  The readout used to sit on whatever the picture happened to be doing at
+ *  the bottom of the screen, which is a different brightness every second.
+ *  So the frame's own foot is darkened -- deepest at the bottom, released
+ *  upward -- and the readout stands on THAT.  It is not a black box behind
+ *  the words: it is the picture itself falling away, so nothing is covered,
+ *  and the words can be brighter because they have a floor to be brighter
+ *  against.
+ *
+ *  Sized and placed from the card, not the window -- see layoutFrameUI.  */
+  /*  Two jobs, one layer.  At the window's foot it reaches .88 -- never 1,
+      so the picture still comes through -- and the words are on ground
+      rather than on whatever the next card is doing.  INSIDE the picture it
+      fades out by the 50% stop, which is where the picture's bottom edge
+      lands -- at .94 over a third of the frame it crushed the subject's
+      legs to nothing.  See PRESSED, NOT CUT for the gradient, and
+      layoutFrameUI, which sizes this from f.y1 - f.h * 0.16 so that stays
+      true.                                                             */
+/*  ── THE SCENES, DOWN THE LEFT ──────────────────────────────────────────
+ *
+ *  One thumbnail a scene, stacked, dark except the one you are in.  It is
+ *  hung off the RAIL's grid rather than off the window: measured live, the
+ *  rail's open slot starts at y 710 and the mockup's lit thumbnail starts
+ *  at 710 as well, so the column is CENTRED on that slot on the rail's own
+ *  56 px pitch and never moves; only which one is lit changes -- pinning
+ *  the lit one there made the whole column slide every lap.
+ *
+ *  The lit one is wider than the column on both sides, with the aim frame's
+ *  own corners around it -- the same bracket the picture wears, so the
+ *  strip and the finder are speaking the same language about "this one".
+ */
+  #vnav{position:fixed;left:66px;z-index:12;pointer-events:none;width:89px}
+  /*  no overflow:hidden here -- the corners sit 6px outside the thumbnail
+      and this clipped them off.  The canvas is already the right size, so
+      there is nothing to clip.                                        */
+  /*  a <button> since 2026-09-20 (item 4c) so it can be reached with a
+      keyboard and announced as a control; everything the browser puts on a
+      button is taken back off here, and pointer-events stays none until the
+      module says the roll is live (the mockup block).                   */
+  #vnav .th{position:absolute;left:0;width:89px;height:50px;box-sizing:border-box;
+    margin:0;padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:inherit;
+    -webkit-appearance:none;appearance:none;pointer-events:none;
+    opacity:.34;filter:saturate(.55) brightness(.62);
+    transition:opacity .3s ease, filter .3s ease, transform .3s cubic-bezier(.2,.8,.3,1)}
+  #vnav .th canvas{width:100%;height:100%;display:block;position:static;inset:auto}
+  #vnav .th.on{opacity:1;filter:none;transform:scaleX(1.13) scaleY(1.14)}
+  /*  FOUR corners.  ::before and ::after are two, and a frame has four --
+      the other two come off a child, which is what the <b> is for.    */
+  #vnav .th>b{position:absolute;inset:0;display:none}
+  #vnav .th.on>b{display:block}
+  #vnav .th.on::before,#vnav .th.on::after,
+  #vnav .th.on>b::before,#vnav .th.on>b::after{content:"";position:absolute;
+    width:11px;height:11px;border:1.5px solid rgba(232,200,140,.92)}
+  #vnav .th.on::before{left:-6px;top:-6px;border-right:0;border-bottom:0}
+  #vnav .th.on::after{right:-6px;top:-6px;border-left:0;border-bottom:0}
+  #vnav .th.on>b::before{left:-6px;bottom:-6px;border-right:0;border-top:0}
+  #vnav .th.on>b::after{right:-6px;bottom:-6px;border-left:0;border-top:0}
+  /*  ── PRESSED, NOT CUT ────────────────────────────────────────────────
+   *
+   *  This layer exists so the readout can be read.  It was doing that by
+   *  going to rgba(0,0,0,1) for its bottom half, which is not pressing the
+   *  picture down -- it is deleting it.  Measured: from 120px above the
+   *  window's foot, 0% of the picture survived, while the picture under it
+   *  was reading 61-67.
+   *
+   *  Nothing here reaches 1.  The floor is .88, so about an eighth of
+   *  whatever is down there still comes through and the readout stands ON
+   *  the picture rather than on a black rectangle laid over it.        */
+  #foot{position:fixed;z-index:11;pointer-events:none;
+    background:linear-gradient(to top,
+      rgba(0,0,0,.88) 0%, rgba(0,0,0,.86) 32%, rgba(0,0,0,.74) 50%,
+      rgba(0,0,0,.52) 66%, rgba(0,0,0,.27) 83%, rgba(0,0,0,0) 100%)}
+  /*  ── PAST THE EYEPIECE (owner's mockup, 2026-09-17; SHOT/surround.js) ──────
+   *
+   *  The owner's Photoshop pass lays the clip itself, blurred, over the camera
+   *  body in hard light -- erased round the eyepiece and toward the sides --
+   *  and draws a ring of hairlines, ticks and type on the body.  Both are
+   *  canvases, drawn by surround.js, and every number is measured there.
+   *
+   *  After #foot and at its z, under the fascia (z 12+): under #foot the lower
+   *  third of the layer measured 1.1-1.4 of 255 against the mockup's 5.1-6.5 --
+   *  the owner's layer was on top of a grab that had #foot in it.  Up with the
+   *  walk like #zoomui (not pressed by --eye: at the start zoom --eye is .275,
+   *  and the mockup is at full); gone under the lesson's scrim; only in the
+   *  bore; never on a coarse pointer, where the phone's back is the layout.  */
+  #surround,#eyering{position:fixed;inset:0;width:100%;height:100%;z-index:11;pointer-events:none;display:none}
+  body[data-bore="1"] #surround,body[data-bore="1"] #eyering{display:block}
+  #surround{mix-blend-mode:hard-light;opacity:calc(var(--surr-op,.224) * var(--walk,1));transition:opacity .18s linear}
+  #eyering{opacity:var(--walk,1);transition:opacity .18s linear}
+  #scrim[data-on="1"] ~ #surround,#scrim[data-on="1"] ~ #eyering{opacity:0}
+  @media (pointer:coarse){#surround,#eyering{display:none !important}}
+  /*  ── THE TANK ────────────────────────────────────────────────────────
+   *
+   *  ?water=1 only -- the tank is hidden on the plain URL (see the WATER_ON
+   *  gate in the module).  What follows is how the water was made to read
+   *  as water.
+   *
+   *  The strip is not a shelf that prints are placed on.  It is the bath
+   *  they develop in, so the water is there before anything is, and a
+   *  print arrives by rising through it.
+   *
+   *  Height in vw, not vh: the prints are sized off the strip's WIDTH
+   *  (aspect 295/183), so four of them plus the gaps is 4 x 9.553vw +
+   *  0.69vw = 38.9vw, and the surface needs headroom above the topmost.
+   *  Tied to vh it would swim away from the prints on a short window.  */
+  /*  ── NO EDGE TO THE WATER ────────────────────────────────────────────
+   *
+   *  Boxed to the width of the prints, it read as a panel of water cut out
+   *  and laid on the page.  Water in a room has no rectangle -- it has a
+   *  place where it is and a place where it has gone.  So the pool takes
+   *  the whole right side, floor to ceiling, and every side of it is gone
+   *  before the box is.  The prints then float in the middle of something
+   *  larger instead of filling it to its corners.                      */
+  #tank{position:fixed;right:0;bottom:0;width:23%;height:74vw;
+    z-index:11;pointer-events:none}
+  /*  ── THE PAGE IS THE GROUND.  THE TRAY ONLY ADDS LIGHT. ──────────────
+   *
+   *  Composited normally the tray painted its own dark green across the
+   *  strip -- a slab of water colour with an edge on it, which is what
+   *  read as cut out with scissors.  A tray of developer in a dark room
+   *  paints nothing: it is dark, and what you see of it is the light it
+   *  throws back.
+   *
+   *  screen, so anything black in the render contributes exactly nothing
+   *  and the page's own ground stays the ground.  Only the glints, the
+   *  caustic and the paper add to it, and there is no rectangle left to
+   *  see because everything that could draw one is black.
+   *
+   *  The mask is still here because a glint that stops dead at the box is
+   *  an edge too.  It went missing once, taken out with the dead print
+   *  CSS, and that is exactly what a cut looks like.                   */
+  #tank canvas{
+    mix-blend-mode:screen;
+    -webkit-mask-image:linear-gradient(to right, transparent 0, rgba(0,0,0,.26) 22%,
+        rgba(0,0,0,.84) 48%, #000 70%, rgba(0,0,0,.68) 89%, transparent 100%),
+      linear-gradient(to bottom, transparent 0, rgba(0,0,0,.46) 19%, #000 39%,
+        #000 67%, rgba(0,0,0,.40) 87%, transparent 100%);
+    -webkit-mask-composite:source-in;
+    mask-image:linear-gradient(to right, transparent 0, rgba(0,0,0,.26) 22%,
+        rgba(0,0,0,.84) 48%, #000 70%, rgba(0,0,0,.68) 89%, transparent 100%),
+      linear-gradient(to bottom, transparent 0, rgba(0,0,0,.46) 19%, #000 39%,
+        #000 67%, rgba(0,0,0,.40) 87%, transparent 100%);
+    mask-composite:intersect}
+  /*  ── THE DEPTH THE SHEETS ARE UNDER ─────────────────────────────────
+   *
+   *  A print lying in a tray has water OVER it, so the same light that is
+   *  playing on the bottom of the tray is playing across the print.  With
+   *  the water only behind them the sheets read as floating on top of it
+   *  -- they occluded every filament they covered.
+   *
+   *  Same buffer, drawn a second time in front, screened so it only ever
+   *  adds light.  That single layer is what says submerged.           */
+
+  /*  ── NOT AN OUTLINED RECTANGLE ─────────────────────────────────────
+   *
+   *  A hairline border asks a question -- is that paper, is it film, is it
+   *  a slot waiting for something -- and answers none of them.  What is
+   *  actually there is light that has landed and not yet been developed,
+   *  so it should read as light POOLING rather than as a container.
+   *
+   *  No border.  A very faint warm pool, brightest a little above centre
+   *  where the exposure gathers, falling to nothing before it reaches any
+   *  edge -- so there is no edge to read.  Barely a hint: the top of the
+   *  pool sits at about rgb(30,24,16), which is enough to say something is
+   *  held there and not enough to look like a picture.               */
+  #ruler{position:fixed;z-index:12;display:flex;align-items:center;gap:14px}
+  /*  ── THE EYE COMES TO THE GLASS AND THE ROOM GOES ────────────────────
+   *
+   *  The field outside the hole is already black -- measured, mean 0.0016
+   *  of 1 -- so there was nothing there to press.  What is actually lit
+   *  around the eyepiece is the FASCIA: the readout, the ruler, the zoom,
+   *  and the strip of frames down the left.  Those are the room.
+   *
+   *  --eye runs 1 at the wide end to (1 - eyePress) at the long end, and
+   *  every piece of chrome multiplies by it.  Nothing moves and nothing is
+   *  removed -- a reader who is looking for the frame count can still find
+   *  it -- it recedes, which is what happens when you stop looking at it. */
+  /*  --walk is the approach: 0 while the reader is still crossing the room
+      to the camera, 1 once they are at the glass.  Nothing in the finder's
+      chrome belongs on a camera being looked AT rather than through, so it
+      comes up with the picture rather than sitting over the walk.      */
+  /*  .ro is the readings' own root -- the angle, the film, the exposure.
+      It sits outside --eye by design (it is the one thing that is always
+      legible) and so it had to be named here, or 4.38x floated over a
+      camera nobody was looking through yet.                           */
+  #vnav,#skip,.fascia{
+    opacity:calc(var(--eye,1) * var(--walk,1));transition:opacity .18s linear}
+  /*  the zoom pair comes up with the walk but is not pressed with the room:
+      --eye held it at .275 at the start zoom and .171 at 5.41x, and the
+      owner asked for it brighter (2026-09-17).                          */
+  #zoomui{opacity:var(--walk,1);transition:opacity .18s linear}
+  /*  the readings sit outside --eye by design, being the one thing that is
+      always legible; on this band they are the quietest of the four.   */
+  .ro,#ro{opacity:calc(.32 * var(--walk,1));transition:opacity .18s linear}
+  /*  ── WHAT THE BAND IS FOR, IN ITS OWN BRIGHTNESS ─────────────────────
+   *
+   *  The reading on the right sat outside --eye at a flat 1 when this was
+   *  measured (it is at .32 now, and the scale is the brightest thing on the
+   *  band).  Measured against it the rest of the row was nowhere near: How
+   *  to use 0.72, the scale 0.275, Skip 0.151.  So the two the reader
+   *  actually uses -- the way in, and the scale under their hand -- are
+   *  taken out of the press and put level with the reading, and the two
+   *  that only report are put under it.
+   *
+   *  The scale is the brightest thing on the band because it is the only
+   *  one that is a CONTROL: it is dragged, and a control you cannot see is
+   *  not one.                                                          */
+  /*  ── AND THE BAND IS RANKED ──────────────────────────────────────────
+   *
+   *  The scale is the brightest thing on it because it is the only one
+   *  that is a CONTROL: it is dragged, and a control you cannot see is not
+   *  one.  How to use and the frame count come next -- they are read.  The
+   *  magnification is last: it reports, and it reports something the
+   *  reader can already see.                                          */
+  #ruler{opacity:var(--walk,1);transition:opacity .18s linear}
+  #left{opacity:calc(.78 * var(--walk,1))}
+  #ruler .r{position:relative}
+  /*  position:static, because this page has a blanket canvas rule for the
+      two stage canvases and it made this one absolute — so .r measured
+      0 x 0, the label row inside it was 0 wide, and the scene names never
+      appeared.  Measured: canvas 400x26, its parent 0x0.               */
+  #ruler canvas{position:static;inset:auto;display:block;cursor:grab;touch-action:none}
+  #ruler[data-grab="1"] canvas{cursor:grabbing}
+  /*  while the lesson is up on a phone — see paintRoll()  */
+  #ruler[data-hide="1"]{opacity:0;pointer-events:none;transition:opacity .4s ease}
+  /*  clipped to the scale's own width, or a name whose scene is a whole
+      step outside the window slides out across the readout             */
+  #ruler .lab{position:absolute;left:0;right:0;top:100%;margin-top:3px;height:1.1em;
+    overflow:hidden}
+  /*  engraved, not typeset: smaller than the rest of the fascia and widely
+      letter-spaced, the way a name stamped into metal is                */
+  #ruler .lab span{position:absolute;transform:translateX(-50%);
+    white-space:nowrap;opacity:.30;transition:opacity .3s ease;
+    font-size:1.02em;letter-spacing:.20em;text-indent:.20em;
+    color:rgb(246,224,180)}
+  /*  ── A THIN FACE STILL HAS TO BE READ ───────────────────────────────
+      They were at .30 of the fascia's own cream, under a rule that is now
+      cut deeper and lit brighter, and at that weight they were a texture
+      rather than numbers.  .62 standing, full on the one the index has
+      passed, and in the scale's own ink rather than the readout's.    */
+  #ruler .lab span{opacity:.62}
+  #ruler .lab span[data-now="1"]{opacity:1}
+  #ruler .lab span[data-gone="1"]{opacity:0}
+  /*  ── SKIP IS OUT ─────────────────────────────────────────────────────
+      Four things on the band and one of them was a way of not using it.
+      The roll is four frames and the scale is how you move through them;
+      a button that skips the thing the page is about was the odd one.  */
+  #ruler .skip{display:none}
+  #ruler .skip:hover,#ruler .skip:focus-visible{opacity:1;outline:none}
+  #teach .w{line-height:1;text-transform:uppercase;opacity:.88}
+  /*  the six dials stand in this corner when the workbench is up, and the
+      button was landing on top of them  */
+  body:not(.clean) #how{bottom:auto;top:44px;left:52px}
+  #how[data-on="0"],#how[data-load="1"]{opacity:.28;pointer-events:none}
+
+  /* ── THE MOCKUP (owner, 2026-09-17, "shot 디자인 목업.png") ─────────────────
+   *
+   *  The mockup is this page at 1920x1080, scaled 0.8708, with the UI drawn
+   *  over it (its rail matches ours to 1 px, its eyepiece is ours to 1 px).
+   *  So every length here is a 1920 pixel times --u, the eyepiece's radius
+   *  over 399.45, which layoutZoomUI() writes on the room; and every place is
+   *  an offset from the eyepiece, written by the same function.
+   *
+   *  NOT ON A PHONE.  The camera back (BACK_ON, a coarse pointer) lays its own
+   *  band out and keeps it: the ? ring, the dots and the slate are hidden
+   *  there and nothing below applies.  The media test is BACK_ON()'s own,
+   *  inverted, so the module and the stylesheet can never disagree.       */
+  #how .q,#left .dots,#shotinfo{display:none}
+  @media not all and (pointer:coarse){
+    /*  How to use, with the ringed ? before it.  One writer places it (top
+        only): two writers, top and bottom, stretched it to 83 and 442 px
+        tall after a resize.                                            */
+    #how{display:flex;align-items:center;gap:calc(30.4px*var(--u,1));bottom:auto;
+      text-indent:0;line-height:1;font-size:calc(24px*var(--u,1));font-weight:550;letter-spacing:.21em;
+      color:rgb(252,204,138);opacity:calc(.94*var(--walk,1));
+      text-shadow:0 0 .10em rgba(240,150,55,.30),0 0 .45em rgba(230,120,20,.12)}
+    /*  lighter than the count beside it (2026-09-17): at 600 with a .55/.28
+        glow it carried 1.51x the mockup's ink and a core of 176 against 208;
+        the mockup's letters are thinner and brighter at the core (500 read
+        thinner than the mockup side by side; 550, core 199)               */
+    html[data-walkoff="1"] #how:hover{opacity:calc(.94*var(--walk,1))}
+    /*  lit under the hand, but never past the walk: after the manual closes on
+        Escape the button keeps :focus-visible, and at a flat 1 it stood over
+        the camera body all the way down the walk out                    */
+    #how:hover,#how:focus-visible{opacity:var(--walk,1)}
+    /*  the ? disc at rest: hollow, an amber edge and an amber glyph.  On the
+        first arrival at the glass the onboarding lift fills it with the band's
+        own amber (235,177,106 -- a taken dot below) and turns the ? white for
+        about two seconds, then empties it back to exactly this.  That is all
+        inline, written and removed by onboard.js; nothing here changes.    */
+    #how .q{display:flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;
+      width:calc(50.5px*var(--u,1));height:calc(50.5px*var(--u,1));
+      border:max(1px,calc(1.15px*var(--u,1))) solid rgb(240,182,132);border-radius:50%;
+      font-style:normal;font-weight:700;font-size:calc(34.5px*var(--u,1));letter-spacing:0;line-height:1;
+      color:rgb(235,177,106);text-shadow:none}
+    /*  the count: a numeral and a word, then four dots -- filled is a frame
+        TAKEN, from the left (owner, 2026-09-20; ?shotfit=0: filled = still on
+        the roll, see paintRO).  The dots are pinned, so LOCKED and ROLL DONE
+        (the word with no numeral) do not walk them along the row.      */
+    #left{display:flex;align-items:center;height:calc(32px*var(--u,1));line-height:1;
+      font-size:calc(25.8px*var(--u,1));font-weight:500;letter-spacing:.29em;
+      color:rgb(242,188,118);opacity:var(--walk,1);
+      text-shadow:0 0 .10em rgba(240,150,55,.5),0 0 .45em rgba(230,120,20,.25)}
+    #left .n{font-weight:600;font-size:1.24em;letter-spacing:0;margin-right:calc(12px*var(--u,1));color:rgb(235,177,106)}
+    #left .n:empty{display:none}
+    /*  LOCKED and ROLL DONE have no numeral, and at the count's tracking they
+        ran into the pinned dots (LOCKED 1289..1440 over dots from 1435): the
+        word ends a gap short of the first dot instead, reaching left toward
+        the scale, a little tighter.                                     */
+    #left .n:empty ~ .w{position:absolute;left:calc(130px*var(--u,1));top:50%;
+      transform:translate(-100%,-50%);letter-spacing:.22em}
+    #left .dots{display:flex;position:absolute;left:calc(146px*var(--u,1));top:50%;gap:calc(11.9px*var(--u,1));
+      transform:translateY(calc(-50% - 2.5px*var(--u,1)))}
+    #left .dots u{display:block;box-sizing:border-box;width:calc(19.5px*var(--u,1));height:calc(19.5px*var(--u,1));
+      border-radius:50%;border:max(1px,calc(1.15px*var(--u,1))) solid rgb(240,182,132);text-decoration:none;
+      transition:background-color .3s ease,border-color .3s ease}
+    #left .dots u[data-on="1"]{background:rgb(235,177,106);border-color:rgb(235,177,106)}
+    /*  the scale's numbers, 1..7, one under each deep mark; see paintRulerMock  */
+    #ruler{gap:0}
+    #ruler .lab{top:100%;margin-top:calc(4px*var(--u,1));height:0;overflow:visible;opacity:1;
+      font-size:calc(27.5px*var(--u,1));letter-spacing:0;text-shadow:none}
+    #ruler .lab span{top:0;line-height:1;font-size:1em;letter-spacing:0;text-indent:0;font-weight:500;
+      color:rgb(240,173,97);opacity:.37}
+    #ruler .lab span[data-now="1"]{opacity:1;font-weight:600;color:rgb(255,178,120);
+      text-shadow:0 0 .12em rgba(240,150,55,.5),0 0 .5em rgba(230,120,20,.25)}
+    #ruler .lab span[data-gone="1"]{opacity:0}
+    /*  + and − in one pill, inside the foot of the hole.  Over the picture, so
+        it carries its own dark; no blur behind it.                      */
+    #zoomui{flex-direction:row;align-items:center;gap:calc(12.5px*var(--u,1));
+      transform:translate(-50%,-50%);padding:0 calc(13.8px*var(--u,1));height:calc(44.8px*var(--u,1));
+      border-radius:999px;background:rgba(14,11,8,.50);color:rgb(255,190,135)}
+    #zoomui button{width:calc(29.9px*var(--u,1));height:calc(29.9px*var(--u,1));border:0;background:transparent;padding:0}
+    #zoomui button svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2}
+    #zoomui button:hover{background:rgba(255,190,135,.16)}
+    #zoomui button:active{background:rgba(255,190,135,.30)}
+    /*  the column: out of the --eye press (the mockup's lit one is at full),
+        each thumb placed by layoutVNav; the lit one is wider, stands a
+        bracket's width off its neighbours, and wears [ ] brackets.      */
+    #vnav{left:0;top:0;width:0;opacity:var(--walk,1)}
+    #vnav[data-fit="0"],#shotinfo[data-fit="0"]{display:none}
+    #vnav .th{width:calc(116px*var(--u,1));height:calc(70px*var(--u,1));transform:translate(-50%,-50%);
+      filter:brightness(.62);
+      transition:opacity .3s ease,filter .3s ease,width .3s cubic-bezier(.2,.8,.3,1),top .3s cubic-bezier(.2,.8,.3,1),
+        outline-color .12s ease,outline-offset .12s ease}
+    /*  ── THE COLUMN IS A CONTROL (owner, 2026-09-20 아침, item 4c) ──────────
+     *  "왼쪽에 영상 썸네일 있는데, 그거 클릭으로 넘어가지게 해. 지금은 그냥
+     *  현재 위치 보여주는 정도인데."  The strip already says which clip you
+     *  are on; pressing one now takes you there (vnavGo in the module).
+     *
+     *  Only while the roll is the thing the wheel drives -- data-live is
+     *  written by layoutVNav.  #vnav's opacity is --eye * --walk, so during
+     *  the walk in and out it is INVISIBLE BUT STILL LAID OUT, and a button
+     *  there would be a click on nothing.
+     *
+     *  The ring is 120 ms, not the .3s the rest of this element uses: a hover
+     *  answer over about 100 ms reads as instant (Card/Nielsen), and the .3s
+     *  ramp belongs to the card CHANGING, which is a different event.      */
+    /*  the ring is an OUTLINE, not an inset shadow: the thumbnail's canvas
+        fills the button and an inset shadow paints under it -- invisible.
+        An outline sits outside the padding box, so nothing covers it.   */
+    #vnav[data-live="1"] .th{pointer-events:auto;cursor:pointer;
+      outline:max(1.5px,calc(2px*var(--u,1))) solid transparent;outline-offset:0}
+    #vnav[data-live="1"] .th.on{cursor:default}
+    #vnav[data-live="1"] .th:hover:not(.on){filter:brightness(.95);outline-color:rgba(240,182,118,.72)}
+    #vnav[data-live="1"] .th:focus-visible{outline-color:rgba(245,196,140,.98);
+      outline-offset:calc(3px*var(--u,1))}
+    html[data-slatefix="0"] #vnav .th{pointer-events:none;cursor:auto;outline:0}
+    #vnav .th canvas{object-fit:cover}
+    #vnav .th.on{width:calc(125.2px*var(--u,1));transform:translate(-50%,-50%)}
+    #vnav .th.on::before,#vnav .th.on::after{top:calc(-8.6px*var(--u,1));bottom:calc(-8.6px*var(--u,1));
+      height:auto;width:calc(13.2px*var(--u,1));border:2px solid rgba(240,182,118,.6)}
+    #vnav .th.on::before{left:calc(-8.6px*var(--u,1));right:auto;border-right:0}
+    #vnav .th.on::after{right:calc(-8.6px*var(--u,1));left:auto;border-left:0}
+    #vnav .th.on>b{display:none}
+    /*  THE SLATE.  Placed by layoutVNav, mirrored off the column.  Faint
+        plates sat behind each of these words in the mockup; they are left
+        out -- a hard box is the "cut out with scissors" look.            */
+    #shotinfo{display:block;position:fixed;z-index:12;pointer-events:none;width:calc(233.1px*var(--u,1));height:0;
+      font-family:"Archivo",system-ui,sans-serif;opacity:var(--walk,1);transition:opacity .18s linear}
+    #shotinfo>*{position:absolute;left:0;margin:0;padding:0;line-height:1;transform:translateY(-50%);white-space:nowrap}
+    #shotinfo .hd{top:0;width:100%;display:flex;align-items:center;left:calc(-3.5px*var(--u,1));
+      font-size:inherit;font-weight:inherit}
+    /*  TYPE FITTED TO THE MOCKUP'S GLYPHS (2026-09-17).  Same heights, same
+        ink widths, and the horizontal ink profile of each line correlated
+        against the mockup's at every Archivo width (wdth 62.5..100), the
+        render taken through the mockup's own 1920 -> 1672 -> 1920 path.
+        The slate's words are NARROW letters tracked out: tagline wdth 72.5
+        (r .91 against .71 at 100), labels 81.25 (.93 / .81), SHOT 81.25 (.98
+        / .91); the values are full width (100 best).  The same fit gives How
+        to use and LEFT at 94-100, which is what they already were.  The
+        first pass (bigger type at full width, tighter tracking) matched the
+        heights but carried the letters wide and the word gaps narrow.     */
+    /*  ── NORMAL WIDTH, NOT CONDENSED (owner, 2026-09-20 아침, item 4b) ──────
+     *  "글씨가 왜케 컨덴스드 그러니까 찌부돼서 위로 긴 느낌이? 정상폰트로 해."
+     *  The fit above carried the mockup's GLYPH SHAPES by squeezing Archivo's
+     *  wdth axis (labels 81.25, tagline 72.5) and tracking it back out -- the
+     *  ink profile matched and the letters read squeezed, which is what the
+     *  owner saw.  Every other word on this page is 94-100 (How to use, LEFT,
+     *  the count), so these go to 100 and match them.
+     *
+     *  Measured at 1920x911 (u 1.0334), the widths that decided the tracking:
+     *    LOCATION  81.25/.209em  80.0 px -> 100/.209em  90.7 px   (column 125.1)
+     *    REAL EMOTIONS  72.5/.316em  232.1 px -> 100/.16em  231.0 px (panel 240.9)
+     *  so the labels keep their tracking (the longest still clears its column
+     *  by 34 px) and only the tagline's comes in, to hold the same measure.
+     *  ?slatefix=0 restores the condensed fit exactly.                     */
+    #shotinfo .hd .k{font-size:max(11px,calc(17.5px*var(--u,1)));font-weight:600;letter-spacing:.224em;color:rgb(222,196,160);
+      font-variation-settings:"wdth" 100}
+    html[data-slatefix="0"] #shotinfo .hd .k{font-variation-settings:"wdth" 81.25}
+    html[data-slatefix="0"] #shotinfo .row .k{font-variation-settings:"wdth" 81.25}
+    /*  ?dztagline=0: the old words (REAL SCENES / REAL EMOTIONS / ALWAYS HERE) at their old .16em  */
+    html[data-tagline="0"] #shotinfo .tag{letter-spacing:.16em}
+    html[data-slatefix="0"] #shotinfo .tag{letter-spacing:.316em;font-variation-settings:"wdth" 72.5}
+    #shotinfo .hd .n{margin-left:calc(8.8px*var(--u,1));font-size:calc(21.8px*var(--u,1));font-weight:600;
+      letter-spacing:.06em;color:rgb(255,236,176);text-shadow:0 0 .12em rgba(240,150,55,.6),0 0 .45em rgba(230,120,20,.3)}
+    #shotinfo .hd i{position:absolute;left:calc(121.7px*var(--u,1));right:calc(-3.5px*var(--u,1));
+      top:50%;height:3px;margin-top:-1.5px;background:rgb(180,152,115)}
+    #shotinfo .row{display:grid;grid-template-columns:calc(121.1px*var(--u,1)) auto;align-items:center;width:100%}
+    #shotinfo .r1{top:calc(65.4px*var(--u,1))} #shotinfo .r2{top:calc(101.3px*var(--u,1))}
+    #shotinfo .r3{top:calc(137.2px*var(--u,1))} #shotinfo .r4{top:calc(173.1px*var(--u,1))}
+    #shotinfo .r5{top:calc(209px*var(--u,1))}
+    #shotinfo .row .k{font-size:max(9.5px,calc(13px*var(--u,1)));font-weight:600;letter-spacing:.209em;color:rgb(225,205,182);
+      font-variation-settings:"wdth" 100}
+    /*  pre: LENS and FORMAT keep the mockup's wide word gaps (en spaces)  */
+    #shotinfo .row .v{font-size:max(12px,calc(15.5px*var(--u,1)));font-weight:500;letter-spacing:.077em;color:rgb(250,238,220);white-space:pre}
+    /*  ── THE RULE ENDS WHERE IT ENDS (owner, 2026-09-20 아침, item 4a) ──────
+     *  It was a gradient that went to zero over its last 14% -- 33.5 px of
+     *  fade at 1920, which the owner circled in blue: "오른쪽 끝부분 흐려져
+     *  있는데 위에처럼 깔끔한 선으로 해줘".  The line beside SHOT NN (.hd i)
+     *  is a flat rgb(180,152,115) and that is the one they pointed at, so
+     *  this one is flat too -- same width, same height, same colour it
+     *  already had, only the fade gone.  ?slatefix=0 puts the fade back.  */
+    #shotinfo .div{top:calc(282.5px*var(--u,1));left:calc(-1.2px*var(--u,1));width:calc(231.9px*var(--u,1));height:3px;
+      background:rgb(204,171,131)}
+    html[data-slatefix="0"] #shotinfo .div{
+      background:linear-gradient(90deg,rgb(204,171,131) 0 86%,rgba(204,171,131,0) 100%)}
+    /*  THE TAGLINE (owner, 2026-09-30): EVERYONE GETS / THIS SCENE. / NOT THIS FRAME.  Its longest line ran 244 px at
+        .16em (u 1.0334), 5 px past the rule's 240; at .14em it is 238 and ends with the rule.  */
+    #shotinfo .tag{font-size:max(12px,calc(21.3px*var(--u,1)));font-weight:700;letter-spacing:.14em;color:rgb(196,167,129);
+      font-variation-settings:"wdth" 100}
+    #shotinfo .t1{top:calc(339.9px*var(--u,1))} #shotinfo .t2{top:calc(375.2px*var(--u,1))} #shotinfo .t3{top:calc(410.5px*var(--u,1))}
+    #shotinfo [data-f]{transition:opacity .18s ease}
+    #shotinfo[data-swap="1"] [data-f]{opacity:0}
+  }
+</style>
+
+<div id="stage"><canvas id="bar"></canvas><div id="exitground"></div><div id="traybake"></div><canvas id="traycv"></canvas><div id="safelight"></div><canvas id="paper"></canvas><canvas id="barover"></canvas><div id="exitgrain"></div><div id="exitvig"></div><div id="exitline"><b>FOUR MINUTES IN THE DARK.</b><i>and the picture decides what it was</i></div><div id="exithint">LIFT ONE OUT TO KEEP IT</div><canvas id="c"></canvas><canvas id="tc"></canvas></div>
+<img id="bootpic" alt="" decoding="sync">
+<script>(function () {
+  /*  BEFORE THE MODULE, BEFORE THREE.JS, BEFORE ANYTHING DECODES.
+   *
+   *  Two jobs, both about the first painted frame rather than the first
+   *  correct one.
+   *
+   *  (a) the walk's start state.  Only in the bore -- opened without it this
+   *      page IS the viewfinder and has no walk to be at the start of.
+   *  (b) this page's own first frame, station 0 of the barrel.  Under
+   *      ?bore=1 it always holds /finderseq/f0000.webp?v=FV, cover-fitted
+   *      into the viewport -- no crop and no rectangle to carry, so nothing
+   *      has to be handed over in the URL, and the light changes on the
+   *      document swap and nothing after it (see the two notes above
+   *      #bootpic in the stylesheet).                                     */
+  var q = location.search;
+  var d = document.documentElement;
+  if (/(^|[?&])bore=1(&|$)/.test(q)) {
+    d.dataset.walkboot = '1';
+    d.dataset.walkoff = '1';
+    d.style.setProperty('--walk', '0');
+    d.style.setProperty('--exit', '0');
+  }
+  /*  THE NAVIGATION, STARTED HERE RATHER THAN AT LINE 5800-ODD.
+   *
+   *  It is a dynamic import at the very bottom of a 7,800 line module, so it
+   *  cannot begin until three.js and everything else has run: measured, this
+   *  page had no rail at all for 48 ms warm and for seconds on a cold load,
+   *  and the owner saw it go.  rail.js is a singleton, so the module's own
+   *  makeRail() below gets this same one and its at()/onJump still apply. */
+  import('/nav/rail.js').then(function (m) { m.makeRail({ fade: 1 }).at(1, 0); })
+    .catch(function () {});
+  /*  Only in the bore: opened as the viewfinder this page has no walk to
+      hold the first frame of.                                          */
+  if (!/(^|[?&])bore=1(&|$)/.test(q)) return;
+  /*  THE VERSION IS A COPY of /finderseq/frames.json's "v", so that this and
+      barrelOne ask for the same bytes and the second one is free.  The module
+      compares them and says so if a re-bake has moved it on.            */
+  var FV = '8hew6-5d';
+  var img = document.getElementById('bootpic');
+  if (!img) return;
+  img.addEventListener('error', function () { delete d.dataset.bootpic; });
+  d.dataset.bootpic = '1';
+  //  (a phone's front room starts the walk at station 26 -- f0218 -- not 0: the head script above, 2026-09-25)
+  var ST0 = d.dataset.front === '1' ? 'f0218' : 'f0000';
+  img.src = '/finderseq/' + ST0 + '.webp?v=' + FV;
+  window.__bootpicV = FV;
+  /*  ── AND THE BARREL'S THREE SMALL FILES, FROM HERE ───────────────────
+   *
+   *  The boot gate holds the picture and read() pins the scroller, so every
+   *  millisecond to BAR.ready is a millisecond the reader's wheel is thrown
+   *  away in.  Profiled, that wait was not the network and not the decode:
+   *  both manifests are 3 KB and 11 KB and come back in 4 ms each, and the
+   *  station 0 matte is 31 x 56.  They were simply ASKED FOR LATE -- at
+   *  147 ms, behind the parse of a 446 KB module and a 130 ms task that
+   *  links the shader programs -- and 104 ms of the wait was the main
+   *  thread sitting idle.
+   *
+   *  So they are asked for here, in the head, beside the boot picture and
+   *  before the module exists.  barrelLoad takes these if they are here and
+   *  fetches for itself if they are not, so the module still stands alone.
+   *
+   *  The matte's name is predictable (station 0 is f0000 in both manifests)
+   *  which is the only reason the third one can start this early.       */
+  try {
+    window.__barPre = {
+      frames: fetch('/finderseq/frames.json').then(function (r) { return r.json(); }),
+      matte:  fetch('/findermatte/matte.json').then(function (r) { return r.json(); }),
+      m0:     fetch('/findermatte/' + ST0 + '.webp').then(function (r) { return r.ok ? r.blob() : null; })
+                .catch(function () { return null; })
+    };
+    //  an unhandled rejection here would be a console error on every visit
+    window.__barPre.frames.catch(function () {});
+    window.__barPre.matte.catch(function () {});
+  } catch (e) { window.__barPre = null; }
+  /*  and a floor under it.  If the barrel's manifest never arrives, the
+      tick never runs and both of these would hold a blank page forever.
+      Eight seconds is past every measured boot; what comes back then is
+      the old wrong picture, which beats nothing at all.                */
+  setTimeout(function () {
+    if (!d.dataset.walkboot) return;
+    delete d.dataset.walkboot;
+    d.dataset.bootgone = '1';
+  }, 8000);
+})();</script>
+
+<div id="hud">
+  <span id="scene">POSE</span>
+  <span class="k">SHUTTER</span><span id="shut">1/30</span>
+  <span class="k">PRINT WIDTH</span><span id="outw">—</span>
+  <span class="k">TAKEN</span><span id="cnt">0</span>
+  <span class="k" id="modev"></span>
+  <span id="leftv"></span>
+</div>
+<div id="toast"></div>
+<!--  the ? ring is the mockup's (owner, 2026-09-17); hidden on a phone, where the button is a word  -->
+<button id="how" class="fascia" data-on="1" data-load="0"><i class="q" aria-hidden="true">?</i><span class="t">How to use</span></button>
+<div id="scrim"><i></i></div>
+<div id="teach"><div class="tk"><div class="g"></div><div class="cr"></div>
+  <div class="w fascia"></div><div class="p"></div></div></div>
+<!--  THE RELEASE.  A phone cannot press the picture — a finger has to touch
+      the picture to move the frame at all, so if that took a photograph
+      then framing would cost one of four.  The shutter comes out onto the
+      back, where a real camera keeps it: bottom right, under the thumb of
+      the hand already holding the phone.  It is 72px because it is the one
+      thing on this page somebody presses on purpose, and the reading
+      prints in its middle because that is where the eye already is.   -->
+<!--  THE RING.  The wheel is the one thing on this camera a finger cannot
+      do at all — measured, a two-finger pinch moved the zoom by exactly
+      0.00, because the only route to it was the wheel handler.  So the ring
+      the copy already names becomes a real ring: an arc around the release,
+      swept with the thumb that is already there.  A tap on either half
+      steps one notch, which is the single-pointer route and is a truer port
+      of a wheel than a slide is, because a wheel was always notched.   -->
+<!--  THE POINTER, DRAWN.  #stage hides the system cursor because the frame
+      IS the cursor here -- and the frame CLAMPS at the edge of the picture,
+      so pushing further toward the rail or the readout moved a pointer
+      nobody could see.  You could not tell whether the hand had stopped or
+      the frame had.  This is the hand.  It keeps going after the frame has
+      hit the wall, which is the whole point of it.                     -->
+<div id="dot" hidden></div>
+<!--  THE BARREL, FOR A MOUSE.  The wheel moves through the lap now, so the
+      zoom needed a place a hand can reach without a keyboard.  A phone
+      already has one -- the ring around the shutter -- so this is the
+      desktop's version of the same control and is switched on by the same
+      test, inverted.                                                   -->
+<!--  No readout at all: the magnification is off the screen (owner,
+      2026-09-17).  The mockup puts the pair in one pill inside the foot of
+      the hole, + then − in circles (layoutZoomUI).                      -->
+<div id="zoomui" hidden>
+  <button type="button" data-z="1" aria-label="zoom in"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12"/><path d="M5.5 13h15M13 5.5v15"/></svg></button>
+  <button type="button" data-z="-1" aria-label="zoom out"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12"/><path d="M5.5 13h15"/></svg></button>
+</div>
+<div id="ring" hidden><canvas></canvas></div>
+<div id="rel" hidden><svg viewBox="0 0 72 72" aria-hidden="true">
+  <circle class="rim" cx="36" cy="36" r="32"></circle>
+  <circle class="fill" cx="36" cy="36" r="32"></circle>
+</svg><b></b></div>
+<!--  the scenes down the left, hung off the eyepiece; see layoutVNav  -->
+<div id="vnav"></div>
+<!--  THE SLATE: what is in the glass, right of the eyepiece (the owner's mockup,
+      2026-09-17).  The words per scene are SLATE in the module; SHOT NN is the
+      lit thumbnail's place on the roll.  The tagline is the owner's own.  -->
+<aside id="shotinfo">
+  <h3 class="hd"><span class="k">SHOT</span><span class="n" data-f="no"></span><i></i></h3>
+  <p class="row r1"><span class="k">LOCATION</span><span class="v" data-f="location"></span></p>
+  <p class="row r2"><span class="k">DATE</span><span class="v" data-f="date"></span></p>
+  <p class="row r3"><span class="k">TIME</span><span class="v" data-f="time"></span></p>
+  <p class="row r4"><span class="k">LENS</span><span class="v" data-f="lens"></span></p>
+  <!--  the fifth row's LABEL is written by the module too (?slate5): while the
+        reader is shooting film, "4K · 29.97fps" is the source clip's spec and
+        not a fact about this camera (owner, 2026-09-20 아침, item 3).  -->
+  <p class="row r5"><span class="k" data-f5k>FORMAT</span><span class="v" data-f="format"></span></p>
+  <i class="div"></i>
+  <p class="tag t1">EVERYONE GETS</p><p class="tag t2">THIS SCENE.</p><p class="tag t3">NOT THIS FRAME.</p>
+</aside>
+<!--  how many frames are left, and as four dots; see paintRO.  The literal space
+      keeps it reading "4 LEFT" on a phone, where the dots are hidden.  -->
+<span id="left" class="fascia"><span class="n"></span> <span class="w"></span><i class="dots" aria-hidden="true"><u></u><u></u><u></u><u></u></i></span>
+<!--  the floor the readout stands on; see layoutFrameUI  -->
+<div id="foot"></div>
+<!--  the picture past the eyepiece, and the ring on the body: SHOT/surround.js.
+      After #foot on purpose -- see PAST THE EYEPIECE in the stylesheet.  -->
+<canvas id="surround" aria-hidden="true"></canvas><canvas id="eyering" aria-hidden="true"></canvas>
+<div id="tank" hidden><canvas></canvas></div>
+<div id="ruler"><div class="r"><canvas></canvas><div class="lab fascia"></div></div><button class="skip fascia" type="button">Skip</button></div>
+<script>
+  /*  Before anything paints.  Starting dressed and undressing a frame later
+      is a frame of the workbench that nobody asked to see.              */
+  if (!/(^|[?&])tune=1(&|$)/.test(location.search)) document.body.classList.add('clean');
+</script>
+
+<div id="shothint">Mouse = framing &nbsp;·&nbsp; Wheel = angle &nbsp;·&nbsp; Click = shoot &nbsp;·&nbsp; <b>Hold it down for a long exposure</b> &nbsp;·&nbsp; <b>F</b> = see every frame &nbsp;·&nbsp; <b>H</b> = hide the panel</div>
+
+<div id="dials">
+  <label>Exposure</label><input id="d_ev" type="range" min="-2" max="2" step="0.05" value="0"><b id="v_ev">0.00</b>
+  <label>Warmth</label><input id="d_wb" type="range" min="-1" max="1" step="0.02" value="0"><b id="v_wb">0.00</b>
+  <label>Contrast</label><input id="d_ct" type="range" min="-0.6" max="0.8" step="0.02" value="0"><b id="v_ct">0.00</b>
+  <label>ISO grain</label><input id="d_gr" type="range" min="0" max="1" step="0.02" value="0.12"><b id="v_gr">0.12</b>
+  <label>Vignette</label><input id="d_vg" type="range" min="0" max="1" step="0.02" value="0.2"><b id="v_vg">0.20</b>
+  <label>Saturation</label><input id="d_sa" type="range" min="0" max="1.4" step="0.02" value="1"><b id="v_sa">1.00</b>
+</div>
+
+<div id="aim"></div>
+
+<div id="tabs"></div>
+<div id="roll"></div>
+<div id="err"></div>
+
+<div id="grid"><h2>THE ROLL</h2><div class="g"></div></div>
+<div id="view">
+  <img id="viewimg" alt="">
+  <div class="meta" id="viewmeta"></div>
+  <div class="nav">&larr; &rarr; to move &nbsp;·&nbsp; click anywhere to close</div>
+</div>
+
+<script type="module" src="/SHOT/camera-module.js"></script>
+<!--  접안부 이탈 → 아카이브 (v2).  더한 것이지 고친 것이 아니다: 이 파일의
+      다른 줄은 하나도 바뀌지 않았고, ?sa=0 이면 페이지는 원래 끝을 그대로
+      돌려준다.  구간의 설계는 KINORIA_shot-to-archive_v2_prompt.md.      -->
+<!--  shot_to_archive.js 는 2026-09-13 오너 지시로 걷어냈다 (PLAN B 아카이브를
+      09-09 판으로 되돌리면서).  파일 자체가 이 나무에 없다.  include 만
+      남아 있어서 tools/_graft_shot.mjs 가 shot_modules.js 에 그 이름을 다시
+      적었고, one-document 의 import 가 404 로 던져 걸어 들어가는 길이
+      통째로 튕겼다 (main.js 의 "SHOT did not load in-document" -> 이동).
+      다시 쓸 일이 생기면 파일을 되살린 뒤 이 줄을 넣고 도구를 다시 돌릴 것. -->
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"32de69accd6949df8de58a8b91b13e3c","r":1,"spa":2}' crossorigin="anonymous"></script>

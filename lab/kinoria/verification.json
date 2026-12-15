@@ -9,13 +9,13 @@
       "missing": []
     },
     {
-      "table": "assets/hero/bake/frames.json",
-      "expected": 146,
+      "table": "assets/hero/gesture/frames.json",
+      "expected": 72,
       "missing": []
     },
     {
-      "table": "assets/hero/gesture/frames.json",
-      "expected": 72,
+      "table": "assets/hero/bake/frames.json",
+      "expected": 146,
       "missing": []
     },
     {

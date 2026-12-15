@@ -1,0 +1,1 @@
+function benchAsset(p){const s=String(p==null?"":p);if(!s||/^[a-z][a-z0-9+.-]*:/i.test(s)||s.startsWith("/"))return s;const rel=s.startsWith("assets/")?s.slice("assets/".length):s;try{return new URL("../../assets/"+rel,import.meta.url).href}catch(e){return s}}var stdin_default=benchAsset;export{benchAsset,stdin_default as default};

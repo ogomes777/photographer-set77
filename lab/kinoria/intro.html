@@ -1,0 +1,1430 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+<!-- ═══ kaddr src/addr.js (tools/_inline_heads.mjs copies it here -- edit the source, not this copy) ═══ -->
+<script data-doc="intro">
+/*  ── THE ADDRESS (owner, 2026-09-30) ──────────────────────────────────────────────────────────────────────────────────
+ *  "평소엔 kinoria.studio 하나로 유지, 메뉴 이동할 때만 /details /shot /archive /about 으로.  .html 과 ? 뒤 값은
+ *   주소창에 안 보이게.  그 주소로 바로 들어오거나 새로고침해도 해당 섹션이 정상으로 열리게."
+ *
+ *  The pages keep working on the addresses they always had -- /intro.html?resume=..., /bench/film_bench.html?from=
+ *  exposed&at=1&room=..., SHOT's /shot/SHOT/camera.html?bore=1&film=.. -- and this layer keeps that one, the INTERNAL
+ *  address (window.__kaddr.href), while the bar shows the reader's: a section path and none of the state.
+ *
+ *    - A pretty path (/details /shot /archive /about; vercel.json, deploy/middleware.js for /archive, 5189, 5178)
+ *      stands for the internal address it names.  '/' is the intro.
+ *    - history.pushState / replaceState are given internal addresses, as before.  The address is kept, the entry
+ *      remembers it (state.__kin -- unwrapped again from history.state and from popstate, so no page sees it), and the
+ *      bar gets '/', or the section a menu move asked for (__kaddr.menu) -- a correction keeps what the bar says.
+ *    - The state words (resume from at rspfit room film bore back) are read off __kaddr.search / .path / .href.
+ *      ?dz... switches stay in the bar (no reader has one), so every switch reader goes on reading location.
+ *    - A move to another document goes through __kaddr.go(internal): the intro by '/' or '/details' with the rest
+ *      handed over in sessionStorage (kinoria.addr.next), a menu section by its path.
+ *
+ *  It stands FIRST in the <head> of intro.html and film_bench.html (tools/_inline_heads.mjs copies it there from this
+ *  file; data-doc says which document it is in).  A framed document -- the bench inside the intro -- gets the same API
+ *  over its own live address and changes nothing: an iframe's address is not in the bar.  The bench is pinned to its
+ *  own folder (<base href="/bench/">) when it is served anywhere else, so its relative paths hold at /archive or '/'.
+ *  ?dzaddr=0 = the old addresses everywhere.                                                                            */
+(function () {
+  var W = window, D = document, L = W.location, H = W.history;
+  if (W.__kaddr) return;
+  var me = D.currentScript, DOC = (me && me.getAttribute("data-doc")) || "";
+  var TOP = false;
+  try { TOP = W.top === W; } catch (e) { TOP = false; }
+  function sw(k) {                       //  a switch: this address, then its navigation entry
+    try { var v = new URLSearchParams(L.search).get(k); if (v !== null) return v; } catch (e) { /* */ }
+    try { var n = W.performance.getEntriesByType("navigation")[0]; if (n) return new URL(n.name).searchParams.get(k); } catch (e) { /* */ }
+    return null;
+  }
+  var OFF = sw("dzaddr") === "0";
+  var PRETTY = {
+    "/details": ["/intro.html", "resume=details"],
+    "/shot": ["/bench/film_bench.html", "from=exposed&at=1&room=shot"],
+    "/archive": ["/bench/film_bench.html", "from=exposed&at=1&room=archive"],
+    "/about": ["/bench/film_bench.html", "from=exposed&at=1&room=about"]
+  };
+  var SECTION = { details: "/details", shot: "/shot", archive: "/archive", about: "/about" };
+  var STATE = /^(resume|from|at|rspfit|room|film|bore|back)$/;
+  var here = L.pathname;
+
+  //  the bench's relative paths belong to /bench/: pinned wherever the document is served from (a pretty path), and
+  //  whenever the bar is going to be cleaned (the address the page is served at will change under it)
+  if (DOC === "bench" && !/^\/bench\//.test(here) && !D.querySelector("base")) {
+    var b = D.createElement("base"); b.href = "/bench/";
+    (D.head || D.documentElement).insertBefore(b, (D.head || D.documentElement).firstChild);
+  }
+
+  if (!TOP || OFF) {
+    W.__kaddr = {
+      on: false,
+      get href() { return L.href; }, get search() { return L.search; }, get path() { return L.pathname; },
+      q: function (k) { try { return new URLSearchParams(L.search).get(k); } catch (e) { return null; } },
+      menu: function () {}, show: function () {}, menuWrote: function () { return 0; }, menuNow: function () { return null; }, hold: function () {}, trail: function () { return []; }, pretty: function (u) { return String(u); },
+      go: function (u, how) { if (how === "replace") L.replace(u); else L.href = u; },
+      bar: function () { return L.pathname + L.search + L.hash; }
+    };
+    return;
+  }
+  if (DOC === "bench" && !D.querySelector("base")) {
+    var b2 = D.createElement("base"); b2.href = "/bench/";
+    (D.head || D.documentElement).insertBefore(b2, (D.head || D.documentElement).firstChild);
+  }
+
+  var P = H.pushState, R = H.replaceState;
+  var SD = Object.getOwnPropertyDescriptor(W.History.prototype, "state");
+  function rawState() { try { return SD.get.call(H); } catch (e) { return null; } }
+  function unwrap(s) {
+    if (!s || typeof s !== "object" || typeof s.__kin !== "string") return s;
+    if (s.__kn) return null;
+    if ("__kv" in s) return s.__kv;
+    var o = {};
+    for (var k in s) if (Object.prototype.hasOwnProperty.call(s, k) && k !== "__kin" && k !== "__kbar") o[k] = s[k];
+    return o;
+  }
+  function wrap(s, inn, bar) {
+    var o;
+    if (s === null || s === undefined) o = { __kn: 1 };
+    else if (typeof s === "object") { o = {}; for (var k in s) if (Object.prototype.hasOwnProperty.call(s, k)) o[k] = s[k]; }
+    else o = { __kv: s };
+    o.__kin = inn; o.__kbar = bar;
+    return o;
+  }
+  function docOf(path) { return /^\/bench\//.test(path) || /^\/shot\//i.test(path) ? "bench" : "intro"; }
+
+  //  ── where this document stands ──
+  var internal, raw = rawState();
+  var pr = PRETTY[here], bar = pr ? here : "/";
+  var navType = "";
+  try { navType = W.performance.getEntriesByType("navigation")[0].type || ""; } catch (e) { /* */ }
+  if (pr) {
+    var u = new URL(pr[0], L.origin);
+    new URLSearchParams(pr[1]).forEach(function (v, k) { u.searchParams.set(k, v); });
+    new URLSearchParams(L.search).forEach(function (v, k) { u.searchParams.set(k, v); });
+    internal = u.href;
+  } else if (here === "/" || here === "/index.html") internal = L.origin + "/intro.html" + L.search + L.hash;
+  else internal = L.href;
+  //  a move from another document handed its address over (go()): taken once, if it is for this document
+  try {
+    var nx = JSON.parse(W.sessionStorage.getItem("kinoria.addr.next") || "null");
+    if (nx) {
+      W.sessionStorage.removeItem("kinoria.addr.next");
+      if (nx.to && Date.now() - nx.t < 20000 && nx.bar === bar && docOf(new URL(nx.to, L.origin).pathname) === docOf(new URL(internal).pathname)) {
+        var n2 = new URL(nx.to, L.origin);
+        new URLSearchParams(L.search).forEach(function (v, k) { n2.searchParams.set(k, v); });
+        internal = n2.href;
+      }
+    }
+  } catch (e) { /* private mode */ }
+  //  an entry that remembers its address (a reload, a Back that loads anew) -- if it is this document's
+  if (raw && typeof raw === "object" && typeof raw.__kin === "string") {
+    try { if (docOf(new URL(raw.__kin, L.origin).pathname) === docOf(new URL(internal).pathname) && (raw.__kbar || "/") === bar) internal = raw.__kin; } catch (e) { /* */ }
+  }
+  //  Back into an entry that handed over by navigating (seam.js marks it): at the light, not the hero (intro.html's
+  //  own script did this by reloading with ?resume=exposed)
+  if (DOC === "intro" && raw && raw.kinoriaHandedOver && sw("dzbackresume") !== "0") {
+    var i2 = new URL(internal);
+    if (!i2.searchParams.has("resume")) { i2.searchParams.set("resume", "exposed"); internal = i2.href; }
+  }
+  //  F5 (or a Back that loads anew) on an entry of the bench's walk: the bar said '/', so the intro comes -- at the light,
+  //  the step before the bench, not the hero ("앞 단계 결과가 필요한 곳은 자연스럽게 앞 단계부터")
+  if (DOC === "intro" && !pr && raw && typeof raw.__kin === "string" && (navType === "reload" || navType === "back_forward")) {
+    try {
+      if (docOf(new URL(raw.__kin, L.origin).pathname) === "bench") {
+        var i3 = new URL(internal);
+        if (!i3.searchParams.has("resume")) { i3.searchParams.set("resume", "exposed"); internal = i3.href; }
+      }
+    } catch (e) { /* */ }
+  }
+  //  opened at an internal address (an old link, a harness, a page of this site that navigated by it): the bar is the
+  //  section it stands for -- a room, DETAILS -- so a reload stays there; anything else is '/'
+  if (!pr) {
+    try {
+      var xi = new URL(internal), rm = xi.searchParams.get("room");
+      if (docOf(xi.pathname) === "bench" && /^(archive|about|shot)$/.test(rm || "") && !/^\/shot\//i.test(xi.pathname)) bar = SECTION[rm];
+      else if (docOf(xi.pathname) === "intro" && xi.searchParams.get("resume") === "details" && here !== "/") bar = "/details";
+    } catch (e) { /* */ }
+  }
+
+  function clean(inn, sec) {
+    var x = new URL(inn, L.origin), keep = new URLSearchParams();
+    x.searchParams.forEach(function (v, k) { if (!STATE.test(k)) keep.append(k, v); });   //  a reader's address has only state words
+    var s = keep.toString();
+    return (sec || "/") + (s ? "?" + s : "") + x.hash;
+  }
+  function roomOf(inn) { try { var x = new URL(inn, L.origin); return docOf(x.pathname) + "|" + (x.searchParams.get("room") || "") + "|" + (/\/shot\//i.test(x.pathname) ? "shot" : ""); } catch (e) { return ""; } }
+
+  var pending = null, pendingTimer = 0, wrote = 0, trail = [], held = 0, heldTimer = 0;
+  function note(k, u) { trail.push([Math.round(performance.now()), k, String(u).replace(L.origin, ""), bar, pending]); if (trail.length > 40) trail.shift(); }
+  function barFor(kind, before, after) {
+    if (pending) return pending;
+    if (kind === "push") return "/";
+    return roomOf(before) === roomOf(after) ? bar : "/";      //  a correction keeps the bar; a place reached by replace is '/'
+  }
+  R.call(H, wrap(unwrap(raw), internal, bar), "", clean(internal, bar));
+
+  H.pushState = function (s, t, url) {
+    if (url === undefined || url === null) return P.call(H, wrap(s, internal, bar), t);
+    var before = internal;
+    try { internal = new URL(String(url), internal).href; } catch (e) { return P.call(H, s, t, url); }
+    if (pending) wrote++;
+    bar = barFor("push", before, internal); note("push", internal);
+    return P.call(H, wrap(s, internal, bar), t, clean(internal, bar));
+  };
+  H.replaceState = function (s, t, url) {
+    if (url === undefined || url === null) return R.call(H, wrap(s, internal, bar), t);
+    var before = internal;
+    try { internal = new URL(String(url), internal).href; } catch (e) { return R.call(H, s, t, url); }
+    if (pending) wrote++;
+    bar = pending || !held ? barFor("replace", before, internal) : bar; note(held ? "replace(held)" : "replace", internal);
+    return R.call(H, wrap(s, internal, bar), t, clean(internal, bar));
+  };
+  try { Object.defineProperty(H, "state", { configurable: true, get: function () { return unwrap(rawState()); } }); } catch (e) { /* */ }
+  W.addEventListener("popstate", function (e) {
+    var r = e.state;
+    if (r && typeof r === "object" && typeof r.__kin === "string") { internal = r.__kin; bar = r.__kbar || "/"; }
+    note("pop", internal);
+    try { Object.defineProperty(e, "state", { configurable: true, value: unwrap(r) }); } catch (x) { /* */ }
+  }, true);
+
+  function section(k) { return SECTION[k] || (k && k.charAt(0) === "/" ? k : null); }
+  //  an internal address of this site -> the bar's (the intro: '/' or '/details'; the bench on a room: that section)
+  function prettyOf(u) {
+    var x;
+    try { x = new URL(String(u), internal); } catch (e) { return null; }
+    if (x.origin !== L.origin) return null;
+    var room = x.searchParams.get("room"), res = x.searchParams.get("resume"), to = null;
+    if (/^\/(intro|index)\.html$|^\/$/.test(x.pathname)) to = res === "details" ? "/details" : "/";
+    else if (/^\/bench\/film_bench\.html$/.test(x.pathname) && SECTION[room]) to = SECTION[room];
+    return to ? { url: clean(x.href, to), bar: to, to: x.pathname + x.search } : null;
+  }
+  W.__kaddr = {
+    on: true,
+    get href() { return internal; },
+    get search() { try { return new URL(internal).search; } catch (e) { return L.search; } },
+    get path() { try { return new URL(internal).pathname; } catch (e) { return L.pathname; } },
+    q: function (k) { try { return new URL(internal).searchParams.get(k); } catch (e) { return null; } },
+    //  the next history writes in THIS task belong to a menu move: their bar is the section
+    menu: function (k) {
+      var sec = section(k); if (!sec) return;
+      pending = sec; wrote = 0; clearTimeout(pendingTimer); pendingTimer = setTimeout(function () { pending = null; }, 0);
+    },
+    //  how many history writes the menu move has made in this task (0: it answered in place -- see show)
+    menuWrote: function () { return wrote; },
+    //  the section a menu move in this task asked for (a frame keeps it in its own entry, so a Back into it can ask again)
+    menuNow: function () { return pending; },
+    //  a page that writes an address for a moment and puts it back (main.js building SHOT behind the archive) holds the bar
+    //  meanwhile: its replaces do not move it.  A menu press still does.  Let go by the page, or by itself after 20 s.
+    hold: function (on) { clearTimeout(heldTimer); held = on ? 1 : 0; if (on) heldTimer = setTimeout(function () { held = 0; }, 20000); },
+    trail: function () { return trail.slice(); },
+    //  the bar of the entry we stand on becomes the section now (a move whose history write already happened)
+    show: function (k) {
+      var sec = section(k); if (!sec) return;
+      bar = sec; note("show", internal); R.call(H, wrap(unwrap(rawState()), internal, bar), "", clean(internal, bar));
+    },
+    //  what the bar would say for an internal address of this site (a link's href, the status bar on hover)
+    pretty: function (u) { var p = prettyOf(u); return p ? p.url : String(u); },
+    //  to another document: the intro by '/' or '/details', a menu section by its path, anything else as it was
+    go: function (u, how) {
+      var p = prettyOf(u);
+      if (p) {
+        try { W.sessionStorage.setItem("kinoria.addr.next", JSON.stringify({ to: p.to, bar: p.bar, t: Date.now() })); } catch (e) { /* */ }
+        u = p.url;
+      }
+      if (how === "replace") L.replace(u); else L.href = u;
+    },
+    bar: function () { return L.pathname + L.search + L.hash; }
+  };
+})();
+</script>
+<!-- ═══ /kaddr src/addr.js ═══ -->
+<!-- ═══ kcur-head (tools/_inline_heads.mjs copies it here -- edit the source, not this copy) ═══ -->
+<style id="kc-css-early">html.kc-on,html.kc-on *{cursor:none!important}html.kc-on #shotroom #dot{display:none!important}</style>
+<script>(function(){try{if(window.top!==window)return;var q=function(k){try{var v=new URLSearchParams(location.search).get(k);if(v!==null)return v;var n=performance.getEntriesByType('navigation')[0];return n?new URL(n.name).searchParams.get(k):null;}catch(e){return null;}};if(q('dzcursor')==='0'||q('dzcurinline')==='0'||!matchMedia('(hover: hover) and (pointer: fine)').matches)return;var r=document.documentElement;r.classList.add('kc-on');setTimeout(function(){if(!window.__kcur)r.classList.remove('kc-on');},3000);}catch(e){}})();</script>
+<!-- ═══ /kcur-head ═══ -->
+    <!--  ── THE PAGE DRAWS AT MOST ~120 TIMES A SECOND (2026-09-24, the owner's 240 Hz panel) ─────────────────────────
+          requestAnimationFrame is paced here, before any other script: a callback runs on a refresh only when the time
+      since the last drawn refresh plus half of this refresh reaches 8 ms -- every 2nd refresh at 240 Hz, every 3rd at
+      360, every one at 165 and below.  Decided from THIS refresh's length, not a measured rate (2026-09-24 night: the
+      owner's panel is 120 Hz idle and 240 Hz the moment the wheel moves -- Windows dynamic refresh -- and a median
+      of the last 32 gaps followed each flip 16-32 frames late, mis-pacing every scroll's start and end).  Every callback
+          runs on every 2nd refresh (360 Hz: every 3rd) and never on the ones between, so this document's loops -- three's,
+          the site's own, and the style/layout/paint they cause -- keep one 120 Hz clock with twice the frame's budget.
+          Traced on the owner's panel: DETAILS' main thread at 4.4 ms a frame against 4.2, the About dropping a quarter of
+          its frames in its fall.  A callback is never lost, only moved to the next drawn refresh, so dt-driven motion is
+          unchanged; below 200 Hz nothing happens at all.  ?dzpace=0 = every refresh, as before; =N every Nth (the bench
+          and the archive read it off their host's address too; the About gets it in its own).  The same script stands in
+          intro.html, film_bench.html, camera.html, archive/index.html and about/bench.html -- keep the five alike.       -->
+    <script>(function(){if(window.__paceRaf)return;var force=null;try{var re=/[?&]dzpace=([^&]*)/,m=re.exec(location.search);if(!m){try{if(window.parent!==window)m=re.exec(window.parent.location.search);}catch(e){}}if(m)force=decodeURIComponent(m[1]);}catch(e){}
+    if(force==='0'){window.__paceRaf={k:1,vsync:0,drawn:0,off:true};return;}
+    var nat=window.requestAnimationFrame,T=8,N=force!==null?Math.max(1,Math.round(+force)||1):0,seen=-1,gap=0,lastDrawn=-1,skipped=0,id=0,queue=new Map(),armed=false,drawn=0,k=1,vsync=0;
+    function arm(){if(!armed){armed=true;nat.call(window,pump);}}
+    function pump(t){armed=false;if(seen>=0){var d=t-seen;if(d>0.5&&d<40){gap=d;vsync=vsync?vsync*0.9+d*0.1:d;}}seen=t;
+    var draw;if(N){draw=skipped>=N-1;}else{draw=lastDrawn<0||gap<=0||(t-lastDrawn)+gap*0.5>=T;}
+    if(!draw){skipped++;arm();return;}
+    k=lastDrawn>=0&&gap>0?Math.max(1,Math.round((t-lastDrawn)/gap)):1;skipped=0;lastDrawn=t;
+    drawn++;var list=Array.from(queue.values());queue.clear();for(var i=0;i<list.length;i++){try{list[i](t);}catch(e){(function(err){setTimeout(function(){throw err;},0);})(e);}}if(queue.size)arm();}
+    window.requestAnimationFrame=function(cb){var i=++id;queue.set(i,cb);arm();return i;};window.cancelAnimationFrame=function(i){queue.delete(i);};
+    window.__paceRaf={get k(){return k;},get vsync(){return vsync;},get drawn(){return drawn;}};})();</script>
+    <!--  ── ?dzwarm=0: THE WARM WHITES BEFORE THE OWNER'S COLOUR PASS (2026-09-29) ─────────────────────────────────────
+          The owner: one warm white per role across the site -- TEXT only ("내가말하는건 텍스트만이야"): lines, borders,
+          fills and glows keep theirs.  Every unified text colour here and in the modules reads var(--kwo-<old hex>, <token>),
+          or rgb(var(--kwo-<hex>-c, <the token's channels>) / a) -- INK #F2EDE4 for type, DIM #CFC7BC for the quieter type
+          (rail.js RAIL.ink / RAIL.dim), LIT #FFF7EA for lit type.  This defines those variables, so every literal is its old
+          self again; canvases read window.__kwOld.  It looks where rooms.js's DZ looks (own address and navigation entry,
+          the parent's, top's).  The same script stands in intro.html, film_bench.html, archive/index.html and
+          about/bench.html -- keep the four alike.  SHOT's sheet is a generated graft: camera-module.js does its own.  -->
+    <script>(function(){var re=/[?&]dzwarm=0(&|$)/,has=function(w){try{if(re.test(w.location.search))return true;var n=w.performance.getEntriesByType('navigation')[0];return !!n&&re.test(new URL(n.name).search);}catch(e){return false;}},o=has(window);try{if(!o&&parent!==window)o=has(parent);if(!o&&top!==window)o=has(top);}catch(e){}window.__kwOld=o;if(!o)return;var H='efe6d8 e8e2d6 ebe5dc f3e6d3 efe9df d2c9bd fff0d6 f6e2c6 f0eae0 efe8dc efe6d4 e8e4dc e8e2d8 fff8e8 fff6e2 fff2da ffeed4 ffedd7 f1ebe1 f1e4d8 eceee6 ece6db ece5db d9d3c9 d4d0c7 d2cfcb d1cdc4 cfc4b3 cabfae'.split(' '),s='';for(var i=0;i<H.length;i++){var h=H[i];s+='--kwo-'+h+':#'+h+';--kwo-'+h+'-c:'+parseInt(h.slice(0,2),16)+' '+parseInt(h.slice(2,4),16)+' '+parseInt(h.slice(4,6),16)+';';}var st=document.createElement('style');st.textContent=':root{'+s+'}';document.head.appendChild(st);})();</script>
+    <!--  ── NO PAGE ZOOM BY A PINCH (2026-09-29, the Mac audit M19) ───────────────────────────────────────────────────
+          A trackpad pinch in Safari zoomed the whole page in the hero, the bench, the archive and the About (the rail off
+          the screen, a scroll bar; two of them would not pinch back) and did nothing in DETAILS or at SHOT's glass, where a
+          wheel handler already cancels it.  WebKit's gesture events are cancelled here, in each of the four documents: the
+          rooms are frames, and a pinch goes to the one under the fingers.  The wheel is left alone -- a non-passive wheel
+          listener would put the bench's and SHOT's native scrolling behind the main thread.  Touch pinches (SHOT's lens,
+          the archive's camera) are pointer events and still arrive.  ?dznozoom=0 = as before.                       -->
+    <script>(function(){var re=/[?&]dznozoom=0(&|$)/,has=function(w){try{return re.test(w.location.search);}catch(e){return false;}};if(has(window)||(parent!==window&&has(parent))||(top!==window&&has(top)))return;var no=function(e){e.preventDefault();};['gesturestart','gesturechange','gestureend'].forEach(function(t){addEventListener(t,no,{passive:false});});})();</script>
+    <!--  ── A TRACKPAD'S PINCH IS NOT A NOTCH (2026-09-29 밤, the parity audit) ───────────────────────────────────────
+          Chrome and Edge send a trackpad pinch as a wheel with ctrlKey, and every wheel reader here took it for a notch:
+          the intro stepped, DETAILS ran, the light went on, the bench walked in.  Before any of them, a pinch is stopped
+          here (the hero's own #stage included: SHOT is not in this document).  Passive, so scrolling
+          never waits for the main thread (the note above); the browser's own page zoom is left as it was.
+          ?dzpinchwheel=0 = as before.                                                                                -->
+    <script>(function(){var re=/[?&]dzpinchwheel=0(&|$)/,has=function(w){try{return re.test(w.location.search);}catch(e){return false;}};if(has(window)||(parent!==window&&has(parent))||(top!==window&&has(top)))return;addEventListener('wheel',function(e){if(!e.ctrlKey)return;var t=e.target;e.stopImmediatePropagation();},{capture:true,passive:true});})();</script>
+    <!--  ── BACK INTO AN ENTRY THAT HANDED OVER BY NAVIGATING (2026-09-29) ──  The light hands over to the bench by navigating
+          when the bench room is not ready (a first visit, a slow machine), and seam.js marks this entry on the way out.  A
+          browser Back that loads the page afresh (no back-forward cache) opened it at the hero, the whole intro again; it
+          opens at the light now, where the reader left -- ?resume=exposed (a Back out of the cache: seam's pageshow).
+          ?dzbackresume=0 = as before.  -->
+    <script>(function(){try{var S=window.__kaddr?__kaddr.search:location.search;if(/[?&]dzbackresume=0(&|$)/.test(S))return;var s=history.state;if(!s||!s.kinoriaHandedOver||/[?&]resume=/.test(S))return;var u=new URL(location.href);u.searchParams.set('resume','exposed');location.replace(u.href);}catch(e){}})();</script>
+    <!--  ── THE FRAME GAUGE (2026-09-24 night): ?dzfps=1 on the address (the rooms read their host's) puts a small box in
+          this document's corner with what the reader's own machine is doing -- the refresh it measured, the pacer's step,
+          frames drawn a second, the late ones (over 1.5x the median gap) and the worst gap in the last two seconds, and the
+          whole visit's late count and worst gap.  One screenshot from the owner's screen says what no harness can.  Off
+          without the switch; nothing else reads it.  The same script stands in the five documents -- keep them alike.   -->
+    <script>(function(){var on=false;try{var re=/[?&]dzfps=1(&|$)/;on=re.test(location.search);if(!on){try{if(window.parent!==window)on=re.test(window.parent.location.search);}catch(e){}}}catch(e){}
+    if(!on)return;var P=window.__paceRaf,box=null,g=[],all={n:0,o12:0,o25:0,max:0},last=-1,tNext=0;
+    function mk(){box=document.createElement('div');box.id='dzfps';var top=window.parent===window?8:(window.frameElement&&window.frameElement.id==='archiveroom'?44:80);box.style.cssText='position:fixed;top:'+top+'px;right:8px;z-index:2147483647;pointer-events:none;font:11px/1.35 ui-monospace,Consolas,monospace;color:#9f9;background:rgba(0,0,0,.72);padding:4px 7px;border-radius:4px;white-space:pre;text-align:right;letter-spacing:0';document.documentElement.appendChild(box);}
+    function tick(t){requestAnimationFrame(tick);if(last>=0){var d=t-last;if(d>0.2&&d<2000){g.push([t,d]);all.n++;if(d>12.5)all.o12++;if(d>25)all.o25++;if(d>all.max)all.max=d;}}last=t;if(t<tNext)return;tNext=t+500;if(!box){if(!document.documentElement)return;mk();}
+    var cut=t-2000;while(g.length&&g[0][0]<cut)g.shift();if(g.length<4)return;var s=g.map(function(x){return x[1];}).sort(function(a,b){return a-b;}),m=s[s.length>>1],late=0,mx=0;for(var i=0;i<s.length;i++){if(s[i]>m*1.5)late++;if(s[i]>mx)mx=s[i];}
+    var nm=location.pathname.split('/').pop().split('.')[0]||'page';box.textContent=nm+'  vsync '+(P&&P.vsync?(+P.vsync).toFixed(1):'?')+' ms  step '+(P?P.k:'?')+(P&&P.off?' off':'')+'\n2s: '+(1000/m).toFixed(0)+' fps  late '+late+'/'+s.length+'  max '+mx.toFixed(0)+' ms\nvisit: '+all.n+'  >12ms '+all.o12+'  >25ms '+all.o25+'  worst '+all.max.toFixed(0)+' ms';}
+    requestAnimationFrame(tick);})();</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>KINORIA</title>
+    <!--  ── 파비콘을 **박아 둔다** ────────────────────────────────────────
+          없으면 브라우저가 매 방문마다 /favicon.ico 를 묻고 404 를 받는다.
+          전수조사에서 이 페이지의 유일한 4xx 이자 유일한 콘솔 오류였다 --
+          기능에는 영향이 없지만, 진짜 오류를 찾을 때 그 하나가 늘 먼저
+          나와서 "오류 1" 을 읽는 눈을 무디게 한다.  데이터 URI 라
+          요청이 아예 안 나간다.  KINORIA 의 붉은 셔터 점.            -->
+    <!-- 글꼴을 먼저 (2026-09-17): heroui/statement/details 가 JS 로 @font-face 를 넣어 파일(88 KB)이 그제야 요청됐고, 라이브
+         첫 방문에서는 앞에 선 큰 파일들 뒤에 줄을 서 1.3~5.5 초에 도착했다 -- 그때 글자가 바뀌었다.  head 에서 미리 받는다. -->
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/Archivo/Archivo-Variable.woff2" crossorigin>
+    <!-- 큰 이름도 같은 이유로 먼저 (2026-09-21): 워드마크는 heroui.js 가 돌 때 비로소 요청된다 -- 13 MB 짜리 굽기 뒤다.
+         라이브 첫 방문에서는 앞에 선 큰 파일들 뒤에 줄을 서고, 입장은 인트로 제 시계(약 2.9 초)로 그냥 시작한다.
+         그 둘이 엇갈리면 이름이 제 입장 중에 없다가 카메라 **앞**에 쾅 나타났다 뒤로 튄다 -- 오너가 본 깜빡임이다.
+         head 에서 미리 받으면 굽기보다 먼저 온다.  as=fetch: heroui 는 fetch() 로 받아 인라인으로 넣는다. -->
+    <link rel="preload" as="fetch" crossorigin href="/assets/kinoria/wordmark.svg">
+    <!-- ?dzperf=1 (2026-09-23): the reader's own session, recorded into Downloads -- /perf/dzperf.js says why.  Nothing without it. -->
+    <script>/[?&]dzperf=1(&|$)/.test(location.search) && document.write('<script src="/perf/dzperf.js"><\/script>');</script>
+    <!-- the site cursor (2026-09-28, the owner's mockups): the top document draws it for every room -- src/cursor.js says how.  ?dzcursor=0 = the system cursor.
+         (2026-09-30) It starts from its INLINE copy at the top of <body> (tools/_inline_heads.mjs), the pointer hidden from <head>: this
+         module is the old path, a no-op once the copy has started (window.__kcur), and the one that starts it with ?dzcurinline=0. -->
+    <!--  THE DETAILS ENTRY STILL, INERT (2026-09-24, an audit).  It was an <img> in #stage, so every visit downloaded it
+          at fetchpriority high beside the hero's first picture -- for the one address that shows it (?resume=details on
+          a landscape desktop, below).  In a <template> it stays in the HTML, so the build still finds the file and gives
+          it its hashed name (vite rewrites a src inside a template too), and nothing is fetched until the script below
+          clones it into the page, the way #home-entry-proxy is made.  ?dzdetailsimg=0 = on every visit, as before. -->
+    <template id="details-entry-tpl"><img id="details-entry-proxy" src="/assets/details_entry_1920x911-DmzTlZIo.webp" alt="" aria-hidden="true" fetchpriority="high" decoding="sync"></template>
+    <script>
+      /*  who sees #err (the CSS below says why): read here, before any module runs, off this document's
+       *  own address -- the same as its navigation entry at this point, nothing has pushState'd yet.  */
+      (function () {
+        try {
+          var s = window.__kaddr ? __kaddr.search : location.search, h = location.hostname, still = /[?&]dzdetailsimg=0(&|$)/.test(s);   //  (the address layer: the state words)
+          /*  the responsive pass (2026-09-28, reports/resp0928): html.dzresp carries --kpx, the chrome scale, to the
+              stylesheets (below, and the modules' own).  ?dzresp=0 / ?dzrespintro=0 = no class, the page as before.  */
+          var resp = !/[?&]dzresp(intro)?=0(&|$)/.test(s);
+          if (resp) document.documentElement.classList.add("dzresp");
+          /*  intro-02 (2026-09-23): the 1920x911 still only where it can match -- a landscape desktop layout.  A
+              phone got "IRTY-S / CISIO" and then a jump to its own layout (27 % of pixels in one frame); it gets
+              a plain dark cover under the live rail instead.  ?dzdetailsdark=0 = the still everywhere.        */
+          if (/[?&]resume=details(&|$)/.test(s)) {
+            /*  (2026-09-28 night, the owner's 23-07-28: "the DETAILS scene shows at once, then the loading screen replaces it,
+                then DETAILS again") 01 lands at the section's START now (statement.js DETAILS_START: ZERO / EXPOSURES), so this
+                still -- a picture of THIRTY-SIX / DECISIONS -- is not what lands.  Every shape gets the dark cover below, and the
+                loader the pressed page put up goes on it from the first paint (the next script; intro.js raises the real one).
+                Measured before, 01 from the About: the still at +68 ms, the loader over it +1.63..2.17 s, the live page under it.
+                ?dzdetailsstart=0 = the still on a landscape desktop, as before.                                            */
+            var start = !/[?&]dzdetailsstart=0(&|$)/.test(s);
+            if (start) document.documentElement.classList.add("details-start");
+            var fits = !start && innerWidth >= 900 && innerWidth / Math.max(1, innerHeight) >= 1.25;
+            if (fits || (!start && /[?&]dzdetailsdark=0(&|$)/.test(s))) { document.documentElement.classList.add("details-resume"); still = true;
+              /*  (dzresp) an ultrawide window (W > 2.3 H) sets the still at the live type's scale, not cover -- the CSS  */
+              if (resp && innerWidth > 2.3 * innerHeight) document.documentElement.classList.add("dr-wide"); }
+            else {
+              document.documentElement.classList.add("details-dark");
+              var dk = document.createElement("div");
+              dk.id = "details-entry-dark"; dk.setAttribute("aria-hidden", "true");
+              dk.style.cssText = "position:fixed;inset:0;background:#000;z-index:3;pointer-events:none";
+              document.documentElement.appendChild(dk);
+            }
+          }
+          /*  the still, out of its template (the note above it), only where it is shown  */
+          var tp = still ? document.getElementById("details-entry-tpl") : null;
+          if (tp && tp.content && tp.content.firstElementChild)
+            document.documentElement.appendChild(document.importNode(tp.content.firstElementChild, true));
+          if (/^(localhost|127\.0\.0\.1)$/.test(h) || /[?&]log=1(&|$)/.test(s) || /[?&]dzerrui=1(&|$)/.test(s))
+            document.documentElement.classList.add("errui");
+        } catch (e) { document.documentElement.classList.add("errui"); }
+      })();
+      /*  ── KINORIA 의 새 문서는 첫 페인트부터 히어로의 첫 그림과 레일이다 (2026-09-23, audit0923 WD-06) ──────
+       *  예전: 이 문서의 #000 이 0.3~1.1 초 (intro.js 가 뜨고 나서야 프록시를 만들었다), 그 다음 레일 없는 프록시가
+       *  히어로의 입장이 레일을 페이드인할 때까지 1.2~5.4 초 (한 번은 12 초).  이제 여기서, 모듈보다 먼저:
+       *    - 히어로의 첫 프레임 합성본(intro.js 의 PROXY)을 z 3 에 깐다 -- intro.js 가 이 요소를 그대로 쓰고 같은
+       *      자리에서 걷는다.  이 주소일 때만 받는다 (평소 방문은 요청 하나 늘지 않는다).
+       *    - 누른 페이지의 레일이 남긴 제 그림(rail.js homeOver: 히어로에서의 모습 그대로)을 깐다.  intro.js 가 진짜
+       *      레일을 불투명 1 로 올리며 같은 태스크에 이것을 걷는다.
+       *    - 얼굴(Archivo)을 face.js 와 **똑같은 규칙, 같은 id** 로 먼저 둔다 -- 레일 글자가 처음부터 제 얼굴이고,
+       *      뒤에 오는 ensureFace() 가 두 번째 규칙을 붙이지 않는다 (one-font-face-per-document).
+       *  ?dzhomerail=0 이면 아무것도 안 한다 = 예전.
+       *  레일 01 의 착지(resume=details)도 레일의 그림과 얼굴은 같다 (intro-04: 스틸에 구워진 레일은 1920x911 에서만
+       *  맞았다).  ?dzdetailsrail=0 이면 그쪽은 예전.                                                          */
+      (function () {
+        try {
+          var s = window.__kaddr ? __kaddr.search : location.search, root = document.documentElement;
+          var home = /[?&]resume=hero(&|$)/.test(s) && !/[?&]dzhomerail=0(&|$)/.test(s);
+          var det = /[?&]resume=details(&|$)/.test(s) && !/[?&]dzdetailsrail=0(&|$)/.test(s);
+          if (!home && !det) return;
+          if (home) {
+            root.classList.add("home-resume");
+            var im = document.createElement("img");
+            im.id = "home-entry-proxy"; im.alt = ""; im.setAttribute("aria-hidden", "true");
+            im.setAttribute("fetchpriority", "high"); im.decoding = "sync";
+            im.style.cssText = "position:fixed;inset:0;width:100%;height:100%;object-fit:cover;background:#000;z-index:3;pointer-events:none";
+            im.src = "/assets/hero/plate/hero_frame1_proxy.webp";
+            root.appendChild(im);
+          }
+          if (!/[?&]oneface=0(&|$)/.test(s)) {
+            var fc = document.createElement("style");
+            fc.id = "kn-face";
+            fc.textContent = '@font-face{font-family:"Archivo";\n  src:url("/fonts/Archivo/Archivo-Variable.woff2") format("woff2");\n  font-weight:100 900;font-stretch:62% 125%;font-display:block}';
+            document.head.insertBefore(fc, document.head.firstChild);
+          }
+          var h = null;
+          try { h = JSON.parse(sessionStorage.getItem("kr-handover-home") || "null"); sessionStorage.removeItem("kr-handover-home"); } catch (e) { h = null; }
+          if (!h || !h.html || !h.css || Date.now() - h.t > 20000 || h.to !== (window.__kaddr ? __kaddr.path : location.pathname)) return;
+          var st = document.createElement("style");
+          st.id = "kr-handover-css";
+          st.textContent = h.css + "\n#kr-handover .kr-rail{opacity:1!important}";
+          document.head.appendChild(st);
+          var d = document.createElement("div");
+          d.id = "kr-handover";
+          d.innerHTML = h.html;
+          /*  (2026-09-28 night, dzdetailsstart) ...and the loader the pressed page put up for 01 (rail.js homeOver's `load`),
+              laid the way film_bench.html lays a jump's: its standing picture under the copy's blank canvas, the film on the
+              wall clock, the rest of its fade-in.  intro.js raises the real one at full strength in the task that takes this
+              copy away, so 01 is loader to loader like every other jump between documents.  ?dzdetailsstart=0 = none.  */
+          if (det && h.load && !/[?&]dzdetailsstart=0(&|$)/.test(s) && !/(^|[?&])loader=(0|1)(&|$)/.test(s)) {
+            var lw = document.createElement("div");
+            lw.innerHTML = h.load;
+            var ld = lw.firstElementChild;
+            if (ld) {
+              if (h.still) { var wc = ld.querySelector(".kl-wire"); if (wc) { wc.style.backgroundImage = "url(" + h.still + ")"; wc.style.backgroundSize = "100% 100%"; } }
+              var cyc = h.cycle || 1200, runs = ld.querySelectorAll(".kl-run");
+              for (var k = 0; k < runs.length; k++) runs[k].style.animationDelay = -(Date.now() % cyc) + "ms";
+              var lc = ld.querySelector(".kl-c");
+              if (lc) lc.textContent = String(((Math.floor(Date.now() / cyc) - (h.base || 0)) % 36 + 36) % 36 + 1);
+              var rem = h.fin ? h.fin - Date.now() : 0, fd = h.fade || 200;
+              if (rem > 0 && rem < fd) ld.style.animation = "kl-in " + fd + "ms ease " + (rem - fd) + "ms";
+              d.appendChild(ld);
+              window.__krHandover = { i: 0, base: h.base, t: h.t, fin: h.fin };
+            }
+          }
+          root.appendChild(d);
+          /*  a rail that never came must not leave its picture over the page  */
+          setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); if (st.parentNode) st.parentNode.removeChild(st); }, 15000);
+        } catch (e) { /* the page opens as it did */ }
+      })();
+    </script>
+    <!--  ── THE ICONS AND THE CARD (2026-09-25, the owner's list: favicon, touch icon, OG card) ─────────────────────────
+          The data-URI mark above is kept as it was drawn -- a lens ring round the shutter's red -- and now ships as files:
+          favicon.svg (any size), favicon.ico (16/32/48 inside), apple-touch-icon.png (180, full bleed: iOS rounds it),
+          icon-192/512 for the manifest (maskable: the mark inside the middle 80 %).  The card is the hero itself, taken
+          at 1200x630 x2 off the live page with the rail and the cues put away.  Absolute URLs: a scraper reads them bare.
+          The files live in deploy/ (copied by _deploy_all.mjs) and in E:/loop/public (the dev server).  robots.txt
+          lets the link-preview readers in; search engines stay out.  -->
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#050505" />
+    <meta name="description" content="KINORIA 135 is a concept for a fully mechanical 35mm film camera, made as an interactive website. Pick a film, look through the viewfinder and take four photos." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="KINORIA" />
+    <meta property="og:title" content="KINORIA 135: an interactive film camera concept" />
+    <meta property="og:description" content="A fully mechanical 35mm film camera concept. Pick a film, look through the viewfinder and take four photos." />
+    <meta property="og:url" content="https://kinoria.studio/" />
+    <meta property="og:image" content="https://kinoria.studio/kinoria-og.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="The KINORIA camera on a dark wooden table under its name" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="KINORIA 135: an interactive film camera concept" />
+    <meta name="twitter:description" content="A fully mechanical 35mm film camera concept. Pick a film, look through the viewfinder and take four photos." />
+    <meta name="twitter:image" content="https://kinoria.studio/kinoria-og.jpg" />
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { height: 100%; background: #000; overflow: hidden; }
+      /*  touch-action none, or the browser eats the gesture: a vertical swipe
+       *  becomes overscroll or pull-to-refresh before the page ever sees it,
+       *  and the print never moves.                                        */
+      #stage { position: fixed; inset: 0; touch-action: none; }
+      html, body { overscroll-behavior: none; }
+      /*  One box per module, because all three used to fight over #stage.
+       *  Sized, not bare: each reads clientWidth/clientHeight off its holder
+       *  to size its drawing buffer, and a bare div is 1280x0 -- it renders
+       *  perfectly into nothing and reports no error.  Bottom to top the
+       *  order is the story: the field and camera, the print over it, the
+       *  viewfinder over both (intro.js sets its own z-index: 3).           */
+      #flowstage, #herostage { position: absolute; inset: 0; }
+      #flowstage { z-index: 1; }
+      #herostage { z-index: 2; }
+      /*  ?resume=details 의 첫 HTML 페인트부터 목표 장면이다. 모듈이 뜬 뒤
+       *  이미지를 만들면 그 전 0.6초가 검게 비었다. HTML 자산으로 먼저
+       *  요청해 같은-origin navigation이 Archive를 이 그림까지 붙잡는다. */
+      #details-entry-proxy { display: none; position: absolute; inset: 0; width: 100%; height: 100%;
+        object-fit: cover; background: #000; z-index: 3; pointer-events: none; }
+      html.details-resume #details-entry-proxy { display: block; }
+      #stage canvas { display: block; width: 100%; height: 100%; }
+      #load { display: none; }
+      #hud {
+        position: fixed; left: 14px; top: 12px; z-index: 9;
+        font: 500 11px/1.55 ui-monospace, Consolas, monospace;
+        color: #7ee6ff; white-space: pre; text-shadow: 0 1px 3px #000;
+        pointer-events: none; opacity: 0;
+      }
+      #hud.on { opacity: .9; }
+      #err {
+        position: fixed; left: 14px; bottom: 12px; z-index: 9; max-width: 70vw;
+        font: 500 12px/1.5 ui-monospace, Consolas, monospace; color: #ff6b6b;
+        white-space: pre-wrap; text-shadow: 0 1px 3px #000;
+      }
+      /*  A reader does not get stacks (2026-09-22).  #err is written by five places (hero_baked's
+       *  error/unhandledrejection, the seam, the model and hand loaders, the import below) and on the
+       *  deployed site every one of them put a red stack trace over the picture -- a context restored
+       *  under a pending shader poll is enough.  It shows where it always showed for the people who
+       *  read it: localhost / 127.0.0.1, ?log=1, and ?dzerrui=1 (= as before, everywhere).  Only a page
+       *  that really died (the import below) says so to a reader, in one line.                     */
+      html:not(.errui) #err { display: none; }
+      /*  ── THE PAGE THAT DID NOT DRAW (2026-09-25, the owner's list: a designed error) ───────────────────────────
+       *  It was one line of 13 px type in the corner.  Now it is the room going dark round the mark with its red
+       *  gone grey -- a shutter that did not fire -- a headline in the rail's own spaced capitals, a sentence of what
+       *  may have happened, and a way on: Reload.  Same trigger as before (the import chain failed, html.introdead);
+       *  a developer's address still gets the red stack instead (html.errui).  ?dzboot=0 leaves the old line.     */
+      #deadnote { display: none; position: fixed; left: 56px; bottom: 16px; z-index: 9;
+        font: 500 13px/1.5 "Archivo", system-ui, sans-serif; color: var(--kwo-e8e2d8, #F2EDE4); }
+      html.introdead:not(.errui) #deadnote { display: block; }
+      html.bootd #deadnote { left: 0; top: 0; right: 0; bottom: 0; z-index: 11; background: rgba(5,5,5,.94);
+        flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; }
+      html.bootd.introdead:not(.errui) #deadnote { display: flex; }
+      #deadnote .dk, #deadnote .dm, #deadnote .dr, #deadnote .dg { display: none; }
+      html.bootd #deadnote .dk, html.bootd #deadnote .dm, html.bootd #deadnote .dr { display: block; }
+      html.bootd #deadnote .dg { display: none; }
+      html:not(.bootd) #deadnote .dk, html:not(.bootd) #deadnote .dm, html:not(.bootd) #deadnote .dr { display: none; }
+      html:not(.bootd) #deadnote .dg { display: inline; }
+      #deadnote .dm { width: 58px; height: 58px; margin: 0 auto 26px; }
+      #deadnote .dk { font-weight: 600; font-size: 12px; letter-spacing: .32em; color: var(--kwo-e8e2d6, #F2EDE4); padding-left: .32em; }
+      #deadnote .db { display: block; max-width: 340px; margin: 12px auto 26px; font-size: 14px; line-height: 1.55; color: #a39a8f; }
+      html:not(.bootd) #deadnote .db { display: inline; margin: 0; max-width: none; font-size: 13px; color: var(--kwo-e8e2d8, #F2EDE4); }
+      #deadnote .dr { margin: 0 auto; min-height: 44px; padding: 0 22px; border-radius: 999px; border: 1.5px solid rgba(232,226,214,.75);
+        background: transparent; color: var(--kwo-f1ebe1, #F2EDE4); font: 600 12px/1 "Archivo", system-ui, sans-serif; letter-spacing: .2em;
+        cursor: pointer; pointer-events: auto; }
+      #deadnote .dr:hover, #deadnote .dr:focus-visible { background: #e8e2d6; color: #0b0908; outline: none; }
+      /*  ── THE FIRST PAINT IS NOT BLACK (2026-09-25, the owner's list: a designed loading) ────────────────────────
+       *  A cold visit shows nothing for ~2 s (measured, ~3 MB/s, fresh profile) before the viewfinder's first frame --
+       *  and from there the viewfinder IS the loader (its counter reads the real fetch, hero_baked loop:progress).
+       *  So only that gap gets something: the site's mark, the focus scale turning slowly round it and the shutter's
+       *  red breathing, the name under it.  It comes up 250 ms in (a fast visit never sees it), and goes the moment
+       *  the finder draws (intro.js adds html.intro-drawn) or the page dies; then the element is removed.  Only
+       *  transforms and opacity, on their own layers -- the main thread is busy exactly now.  ?dzboot=0 = none.  */
+      #boot { position: fixed; inset: 0; z-index: 8; display: flex; flex-direction: column; align-items: center;
+        justify-content: center; pointer-events: none; opacity: 0; transition: opacity .5s ease; }
+      html.boot-on #boot { opacity: 1; }
+      html.intro-drawn #boot, html.introdead #boot { opacity: 0; transition: opacity .45s ease; }
+      /*  ── THE FWA OF THE DAY RIBBON (2026-10-04, the owner: "데스크탑: 100 x 100px 크기로 FOTD 리본 해줘 ... 디테일씬까지만") ──
+       *  Top right, 100 x 100, a link to the FWA case page.  Hidden until seam.js says so (fotdTick): the desktop layout
+       *  (mobile_intro.js shape() ""), from the hero through DETAILS -- the hand catching the camera included -- and gone
+       *  once EXPOSED's light starts or the bench room (SHOT, ARCHIVE, ABOUT) is up.  Only the band takes the click (the
+       *  picture's own diagonal: the corner and the lower left are transparent).  ?dzfotd=0 = no ribbon.             */
+      #fotd { position: fixed; top: 0; right: 0; width: 100px; height: 100px; z-index: 10; display: block;
+        opacity: 0; visibility: hidden; transition: opacity .35s ease, visibility 0s linear .35s;
+        clip-path: polygon(0 0, 41.9% 0, 100% 58.1%, 100% 100%); }
+      #fotd img { display: block; width: 100px; height: 100px; }
+      #fotd.on { opacity: 1; visibility: visible; transition: opacity .35s ease, visibility 0s; }
+      /*  ── THE AWWWARDS HONORABLE MENTION (2026-11-07, the owner: "awwwards hm 땃다 이거 붙여줘 ... 크기 너무 방해되지않게
+       *  적절히 넣어줘") ──  Awwwards' own badge, at three quarters of its size (40 x 129 for 53 x 171), on the right edge at
+       *  the middle, where Awwwards puts it.  It shows exactly when the FWA ribbon does -- the rule below follows #fotd.on
+       *  (the desktop layout, the hero through DETAILS; gone at EXPOSED and in the rooms), so seam.js is untouched and the
+       *  two awards come and go together.  ?dzawwwards=0 = no badge (?dzfotd=0 takes both).                            */
+      #awwwards { position: fixed; top: 50%; right: 0; z-index: 10; transform: translateY(-50%);
+        opacity: 0; visibility: hidden; transition: opacity .35s ease, visibility 0s linear .35s; }
+      #awwwards a { display: block; line-height: 0; }
+      #awwwards svg { display: block; width: 40px; height: 129px; }
+      #fotd.on ~ #awwwards { opacity: 1; visibility: visible; transition: opacity .35s ease, visibility 0s; }
+      html:not(.bootd) #boot { display: none; }
+      #boot .mk, #deadnote .dm { position: relative; width: 64px; height: 64px; }
+      #boot .mk > *, #deadnote .dm > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+      #boot .tk { animation: bootturn 9s linear infinite; will-change: transform; }
+      #boot .dot, #deadnote .dot { left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%;
+        background: #c8503c; }
+      #boot .dot { animation: bootbreathe 1.5s ease-in-out infinite; will-change: opacity; }
+      #deadnote .dot { background: #5a534c; }
+      #boot .nm { margin-top: 20px; font: 600 11px/1 "Archivo", system-ui, sans-serif; letter-spacing: .5em; padding-left: .5em;
+        color: rgb(var(--kwo-e8e2d6-c, 242 237 228) / .62); }
+      /*  ── THE FIRST PAINT IS THE VIEWFINDER ALREADY (2026-09-26, the owner: "why does that screen come first and not the
+       *  viewfinder's loading page -- the intro IS the loading page") ──
+       *  So the gap before the finder's first frame shows the finder's own readout at 0 %: the corner brackets, the
+       *  etched name, the focus brackets, the frame scale with its first tick breathing, f 2.0 / 0 % / 1/60 -- drawn
+       *  in the same ink, from the same numbers (finder.js drawMarks on its 1024 x 672 canvas), in the same rectangle
+       *  (the barrel's aperture, x 0.312-0.712 / y 0.302-0.768 of the 1672 x 941 photograph, cover-fitted to the window
+       *  as the finder's shader does, and 0.8 of it: uMarksFit).  When the finder draws, its readout comes up on top of
+       *  this one and this one goes.  ?dzboot=mark = the lens-ring mark of 09-25; ?dzboot=0 = nothing.            */
+      #boot .vf { position: absolute; left: 51.2vw; top: calc(50vh + 1.97vw); width: 32vw; height: 20.98vw;
+        transform: translate(-50%, -50%); overflow: visible; filter: blur(.35px); }
+      @media (max-aspect-ratio: 1672/941) {
+        #boot .vf { left: calc(50vw + 2.13vh); top: 53.5vh; width: 56.86vh; height: 37.28vh; }
+      }
+      /*  (a window narrower than the marks -- 56.86vh > 88vw, a phone held upright: inside 0.88 of the width and
+          centred, as the finder now draws them, finder.js MARKS_NARROW, 2026-09-26)                               */
+      @media (max-aspect-ratio: 2843/4400) {
+        html:not(.bootmarksold) #boot .vf { left: 50vw; width: 88vw; height: 57.69vw; }
+      }
+      #boot .vf .t0 { animation: bootbreathe 1.5s ease-in-out infinite; }
+      html.bootvf #boot .mk, html.bootvf #boot .nm { display: none; }
+      html:not(.bootvf) #boot .vf { display: none; }
+      @keyframes bootturn { to { transform: rotate(360deg); } }
+      @keyframes bootbreathe { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
+      @media (prefers-reduced-motion: reduce) { #boot .tk, #boot .dot, #boot .vf .t0 { animation: none; } }
+      /*  ── THE PAGE AT EVERY OTHER DESKTOP SIZE (2026-09-28, reports/resp0928/RESP_COMMON.md) ─────────────────────────
+       *  --kpx is the chrome scale as a length: 1px at 1920x911 and on every smaller window, 1.33px at 2560x1271, 2px at
+       *  3840x1991 (src/mobile_intro.js respK).  The first paint's mark and the designed error were fixed px -- at 4K a
+       *  64 px mark and 12 px type in the middle of the screen -- and scale with it here.  The modules' own sheets read
+       *  the same variable.  Only under html.dzresp (the head script above), so ?dzresp=0 / ?dzrespintro=0 leave every
+       *  rule above exactly as it was.                                                                                */
+      html.dzresp { --kpx: clamp(1px, min(100vw / 1920, 100vh / 911), 3px); }
+      html.dzresp #boot .mk, html.dzresp #deadnote .dm { width: calc(64 * var(--kpx)); height: calc(64 * var(--kpx)); }
+      html.dzresp #boot .dot, html.dzresp #deadnote .dot { width: calc(12 * var(--kpx)); height: calc(12 * var(--kpx));
+        margin: calc(-6 * var(--kpx)) 0 0 calc(-6 * var(--kpx)); }
+      html.dzresp #boot .nm { margin-top: calc(20 * var(--kpx)); font-size: calc(11 * var(--kpx)); }
+      html.dzresp #deadnote { font-size: calc(13 * var(--kpx)); }
+      html.dzresp:not(.bootd) #deadnote { left: calc(56 * var(--kpx)); bottom: calc(16 * var(--kpx)); }
+      html.dzresp.bootd #deadnote { padding: calc(24 * var(--kpx)); }
+      html.dzresp #deadnote .dm { margin: 0 auto calc(26 * var(--kpx)); }
+      html.dzresp #deadnote .dk { font-size: calc(12 * var(--kpx)); }
+      html.dzresp.bootd #deadnote .db { max-width: calc(340 * var(--kpx)); margin: calc(12 * var(--kpx)) auto calc(26 * var(--kpx));
+        font-size: calc(14 * var(--kpx)); }
+      html.dzresp:not(.bootd) #deadnote .db { font-size: calc(13 * var(--kpx)); }
+      html.dzresp #deadnote .dr { min-height: calc(44 * var(--kpx)); padding: 0 calc(22 * var(--kpx)); font-size: calc(12 * var(--kpx));
+        border-width: calc(1.5 * var(--kpx)); }
+      /*  ...and the DETAILS entry still on an ultrawide window (W > 2.3 H, html.dr-wide from the head script).  Cover scaled
+       *  its baked type by W/1920 while the live type scales by H/911 -- x1.79 against x1.40 at 3440x1271 -- so the live
+       *  layer lifted it with a jump.  Here it stands at the live type's scale (its height fills the window), centred; its
+       *  baked rail (the left 40 of its 1920 px) is masked off and both sides fade into the page's black.              */
+      html.dzresp.dr-wide #details-entry-proxy { left: 50%; right: auto; width: calc(100vh * 1920 / 911); transform: translateX(-50%);
+        object-fit: fill; -webkit-mask-image: linear-gradient(90deg, transparent 2.6%, #000 9%, #000 91%, transparent);
+        mask-image: linear-gradient(90deg, transparent 2.6%, #000 9%, #000 91%, transparent); }
+      /*  (2026-09-28 night, dzdetailsstart) 01's landing waits under the rail's loader from its first paint now -- so a page
+       *  whose modules did not load (html.introdead: the designed error, or the red stack on a developer's address) must not
+       *  keep it: the loader is z 58, the note under it z 9..11, and nothing would ever take the loader down.            */
+      html.details-start.introdead #kr-load { display: none !important; }
+    </style>
+    <script type="module" crossorigin src="/assets/intro-Btfes0-F.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/preload-helper-BlTxHScW.js">
+  </head>
+  <body>
+<!-- ═══ kcur-body src/cursor.js (tools/_inline_heads.mjs copies it here -- edit the source, not this copy) ═══ -->
+<script>(function(){
+try{var n=performance.getEntriesByType("navigation")[0];if(/[?&]dzcurinline=0(&|$)/.test(location.search+"&"+(n?new URL(n.name).search:"")))return;}catch(e){}
+/*  ══ THE SITE CURSOR (2026-09-28, the owner's mockups) ═══════════════════════════════════════════════════════
+ *
+ *  E:/loop/커서 디자인 ref -- 1..4.png are the owner's Photoshop mockups on our intro, and two motion references.
+ *  Read off the mockups at 1:1 (1920x1080, DPR 1):
+ *    the dot     11 px, #FFCDAC (the bright red/orange blend); #5AD060 over anything that can be pressed (4.png)
+ *    the frame   four corner brackets on a 32 x 25 box, legs 8 px, 1 px #F6F5F4, the dot in its middle
+ *    2.png, 3.png  the dot has run ahead out of the frame; the frame follows and settles with the dot centred
+ *  The motion, from the references (frame by frame):
+ *    초록색 원 커서_모션.mp4      the small solid dot at the mouse's centre -- exactly on the pointer, round, plain.
+ *                                (Its big lime follower strings out into beads; that is the FOLLOWER, not the dot,
+ *                                and the owner's mockups have the centre circle only -- no tail, no stretch.)
+ *    뒤따라오는 사각형 에임프레임커서_모션.mp4   a bracket frame chases the pointer to put the dot in its middle
+ *  So: the dot IS the pointer -- it never lags, it is what you aim with.  The frame is a spring on the dot, ~40 px
+ *  behind at 500 px/s.  Over something that can be pressed the dot turns green and the frame LOCKS ON: it stiffens
+ *  onto the dot and squeezes once, an autofocus confirming.  A press squeezes the frame in (the shutter going
+ *  down) and lets it spring back.
+ *
+ *  ONE CURSOR FOR THE WHOLE WALK.  The site is documents inside documents: the intro hosts the bench, the bench
+ *  hosts the archive and (another origin) the About.  A cursor drawn by each of them would restart at every
+ *  border -- the frame would jump each time the hand crossed from a room onto the rail.  So only the TOP document
+ *  draws.  Every framed document hides its own system cursor, works out what is under the pointer (hot / the
+ *  page's own pointer) and reports it upward: straight into the top's hands when it can reach it (same origin: no
+ *  extra frame of lag), by postMessage when it cannot (the About), and a framed parent passes its children's
+ *  reports on, shifted by where the child sits.  A framed page hides its cursor only once it knows someone above
+ *  draws; a page framed by anything else keeps the system cursor.  A frame that has not said it takes part hides
+ *  the drawn cursor while the pointer is over it, so there are never two.
+ *
+ *  WHAT IS HOT is read the way the browser picks the system cursor, because every page here already says it with
+ *  CSS: the inline style, else the winning stylesheet rule (importance, specificity, order), else what the element
+ *  is (a link, a button, a field), walked up for inheritance.  `pointer` and `zoom-in/out` are hot; `none` is the
+ *  page's own pointer (SHOT's glass: the aim frame is the cursor there, so our frame steps aside and our dot takes
+ *  the place of SHOT's own #dot).  What a page DRAWS has no CSS -- the bench's tins, SHOT's tray prints -- so the
+ *  page says it on <html data-kcur-*="hot|own">.
+ *
+ *  ?dzcursor=0 = the system cursor, as before.  ?kcw= / ?kcz= the frame's spring (24 / 0.85).
+ *  Mouse and pen only: a touch screen never sees it; prefers-reduced-motion keeps the frame on the dot.        */
+
+const W = window, D = document;
+
+//  a switch, read where the reader typed it: this address, its navigation entry (pushState rewrites the
+//  one-document path), then a same-origin parent's -- the pattern the rest of the site reads switches with
+function sw(k) {
+  let w = W;
+  for (let i = 0; i < 5 && w; i++) {
+    try {
+      let v = new URLSearchParams(w.location.search).get(k);
+      if (v === null) {
+        const e = w.performance.getEntriesByType("navigation")[0];
+        if (e) v = new URL(e.name).searchParams.get(k);
+      }
+      if (v !== null) return v;
+    } catch (e) { /* another origin */ }
+    try { if (w.parent === w) break; w = w.parent; } catch (e) { break; }
+  }
+  return null;
+}
+const num = (k, d) => { const v = parseFloat(sw(k)); return Number.isFinite(v) ? v : d; };
+const mm = (q) => { try { return matchMedia(q).matches; } catch (e) { return false; } };
+
+const TOP = (() => { try { return W.parent === W; } catch (e) { return false; } })();
+const FINE = mm("(hover: hover) and (pointer: fine)");
+const CALM = mm("(prefers-reduced-motion: reduce)");
+const OFF = sw("dzcursor") === "0";
+/*  OUR OWN hiding sheets are not the page's word about its pointer: #kc-css (css(), below) and #kc-css-early, the same
+ *  rule that intro.html and film_bench.html put in their heads (#89) so a first visit never shows the system arrow.
+ *  Read as the page's, its `none !important` won on every element, so the whole page read as "draws its own pointer"
+ *  and the aim frame stepped aside everywhere -- the dot alone -- except over things that flag themselves hot (the
+ *  owner, 2026-10-01).  ?dzcurearly=0 = only #kc-css skipped, as #89 - #99 shipped.                              */
+const OURS = sw("dzcurearly") === "0" ? /^kc-css$/ : /^kc-css(-early)?$/;
+const ID = Math.random().toString(36).slice(2, 10);
+const epoch = (ts) => performance.timeOrigin + (ts === undefined ? performance.now() : ts);
+
+
+function start() {
+  /* ── what is under the pointer ───────────────────────────────────────────────────────────────────────────── */
+  const HOTV = /^(pointer|zoom-in|zoom-out|-webkit-zoom-in|-webkit-zoom-out|alias|copy|context-menu)$/;
+  const PASS = /^(inherit|unset|revert|revert-layer)$/;
+  const SEM = "a[href],area[href],button,select,summary,textarea,label[for],input:not([type=hidden])," +
+    "[role=button],[role=link],[role=tab],[role=menuitem],[role=switch],[role=checkbox],[role=radio],[role=option]," +
+    "[contenteditable=''],[contenteditable=true]";
+  const key = (v) => {                       //  "url(x) 4 4, pointer" -> "pointer"
+    v = String(v || "").trim().toLowerCase();
+    const i = v.lastIndexOf(",");
+    return (i >= 0 ? v.slice(i + 1) : v).trim();
+  };
+
+  //  selector specificity, as one number (a*1e6 + b*1e3 + c): :where() is 0, :is/:not/:has take their argument's
+  function splitTop(s) {
+    const out = []; let d = 0, q = "", st = 0;
+    for (let i = 0; i < s.length; i++) {
+      const ch = s[i];
+      if (q) { if (ch === "\\") i++; else if (ch === q) q = ""; continue; }
+      if (ch === "\\") { i++; continue; }
+      if (ch === '"' || ch === "'") q = ch;
+      else if (ch === "(" || ch === "[") d++;
+      else if (ch === ")" || ch === "]") d--;
+      else if (ch === "," && d === 0) { out.push(s.slice(st, i)); st = i + 1; }
+    }
+    out.push(s.slice(st));
+    return out;
+  }
+  const idc = (c) => /[\w\-\u00a0-\uffff]/.test(c);
+  function skipIdent(s, i) { while (i < s.length) { if (s[i] === "\\") i += 2; else if (idc(s[i])) i++; else break; } return i; }
+  function skipGroup(s, i, open, close) {
+    let d = 0, q = "";
+    for (; i < s.length; i++) {
+      const ch = s[i];
+      if (q) { if (ch === "\\") i++; else if (ch === q) q = ""; continue; }
+      if (ch === "\\") { i++; continue; }
+      if (ch === '"' || ch === "'") q = ch;
+      else if (ch === open) d++;
+      else if (ch === close && --d === 0) return i + 1;
+    }
+    return s.length;
+  }
+  const maxSpec = (list) => { let m = 0; for (const p of splitTop(list)) m = Math.max(m, spec(p)); return m; };
+  function spec(s) {
+    let a = 0, b = 0, c = 0, i = 0;
+    while (i < s.length) {
+      const ch = s[i];
+      if (ch === "\\") { i += 2; continue; }
+      if (ch === "#") { a++; i = skipIdent(s, i + 1); continue; }
+      if (ch === ".") { b++; i = skipIdent(s, i + 1); continue; }
+      if (ch === "[") { b++; i = skipGroup(s, i, "[", "]"); continue; }
+      if (ch === ":") {
+        if (s[i + 1] === ":") { c++; i = skipIdent(s, i + 2); if (s[i] === "(") i = skipGroup(s, i, "(", ")"); continue; }
+        const j = skipIdent(s, i + 1), name = s.slice(i + 1, j).toLowerCase();
+        if (s[j] === "(") {
+          const k = skipGroup(s, j, "(", ")"), inner = s.slice(j + 1, k - 1);
+          if (name === "where") { /* nothing */ }
+          else if (name === "is" || name === "not" || name === "has" || name === "matches" || name === "-webkit-any") {
+            const m = maxSpec(inner); a += Math.floor(m / 1e6); b += Math.floor(m / 1e3) % 1e3; c += m % 1e3;
+          } else {
+            b++;
+            const of = /\sof\s([\s\S]*)$/i.exec(inner);
+            if (of && (name === "nth-child" || name === "nth-last-child")) {
+              const m = maxSpec(of[1]); a += Math.floor(m / 1e6); b += Math.floor(m / 1e3) % 1e3; c += m % 1e3;
+            }
+          }
+          i = k; continue;
+        }
+        if (/^(before|after|first-line|first-letter)$/.test(name)) c++; else b++;
+        i = j; continue;
+      }
+      if (ch === "*") { i++; continue; }
+      if (idc(ch)) { c++; i = skipIdent(s, i); continue; }
+      i++;
+    }
+    return a * 1e6 + b * 1e3 + c;
+  }
+
+  //  every author rule that sets `cursor`, rescanned when a stylesheet comes or goes (modules inject theirs late)
+  let RULES = [], ALL = null, gen = 0;
+  function scan() {
+    const rules = []; let ord = 0;
+    const visit = (list) => {
+      for (const r of list) {
+        ord++;
+        if (r.type === 1) {
+          const v = r.style && r.style.getPropertyValue("cursor");
+          const val = v && key(v);
+          if (!val) continue;
+          const parts = [];
+          for (const p of splitTop(r.selectorText || "")) {
+            const t = p.trim();
+            if (!t || t.includes("::")) continue;             //  a pseudo-element's cursor is not its element's
+            try { D.documentElement.matches(t); } catch (e) { continue; }   //  one bad part must not sink the list
+            parts.push({ sel: t, sp: spec(t) });
+          }
+          if (parts.length) rules.push({ parts, val, imp: r.style.getPropertyPriority("cursor") === "important", ord });
+        } else if (r.type === 4) {
+          try { if (!r.media || !r.media.mediaText || matchMedia(r.media.mediaText).matches) visit(r.cssRules); } catch (e) { /* */ }
+        } else if (r.type !== 7 && r.cssRules && r.selectorText === undefined) {
+          try { visit(r.cssRules); } catch (e) { /* @supports / @layer / @container, taken as applying */ }
+        }
+      }
+    };
+    const sheets = [...D.styleSheets];
+    try { if (D.adoptedStyleSheets) sheets.push(...D.adoptedStyleSheets); } catch (e) { /* */ }
+    for (const sh of sheets) {
+      if (sh.disabled || (sh.ownerNode && OURS.test(sh.ownerNode.id || ""))) continue;
+      try { if (sh.media && sh.media.mediaText && !matchMedia(sh.media.mediaText).matches) continue; } catch (e) { /* */ }
+      let list = null;
+      try { list = sh.cssRules; } catch (e) { continue; }   //  another origin's sheet (the fonts)
+      if (list) visit(list);
+    }
+    RULES = rules;
+    ALL = rules.length ? rules.map((r) => r.parts.map((p) => p.sel).join(",")).join(",") : null;
+    try { if (ALL) D.documentElement.matches(ALL); } catch (e) { ALL = null; }
+    gen++;
+  }
+  let scanT = 0;
+  const rescan = () => { clearTimeout(scanT); scanT = setTimeout(scan, 120); };
+
+  //  the winning rule on this element, cached for a short while per element (the chain is walked every move)
+  const RC = new WeakMap();
+  function ruled(n, t) {
+    const c = RC.get(n);
+    if (c && c.g === gen && t - c.t < 300) return c.r;
+    let best = null;
+    if (ALL) {
+      let any = false;
+      try { any = n.matches(ALL); } catch (e) { any = false; }
+      if (any) for (const r of RULES) for (const p of r.parts) {
+        let m = false;
+        try { m = n.matches(p.sel); } catch (e) { m = false; }
+        if (!m) continue;
+        if (!best || (r.imp !== best.imp ? r.imp : (p.sp !== best.sp ? p.sp > best.sp : r.ord > best.ord))) best = { val: r.val, imp: r.imp, sp: p.sp, ord: r.ord };
+      }
+    }
+    RC.set(n, { r: best, t, g: gen });
+    return best;
+  }
+  function semantic(n) {
+    let m = false;
+    try { m = n.matches(SEM) || typeof n.onclick === "function"; } catch (e) { m = false; }
+    return m && n.disabled !== true && n.getAttribute("aria-disabled") !== "true";
+  }
+  //  the page's own word for what it draws: any <html data-kcur-*> -- "own" beats "hot"
+  function flag() {
+    const ds = D.documentElement.dataset; let f = 0;
+    for (const k in ds) if (k.startsWith("kcur")) { const v = ds[k]; if (v === "own") return 2; if (v === "hot") f = 1; }
+    return f;
+  }
+  //  0 plain, 1 hot, 2 the page draws its own pointer here
+  function feel(el) {
+    const t = performance.now();
+    let n = el && el.nodeType === 1 ? el : (el && el.parentElement) || null, v = "";
+    for (let d = 0; n && d < 64; d++, n = n.parentElement) {
+      const st = n.style;
+      const iv = st ? key(st.getPropertyValue("cursor")) : "";
+      const ii = !!iv && st.getPropertyPriority("cursor") === "important";
+      const r = ii ? null : ruled(n, t);
+      if (iv && !PASS.test(iv) && !(r && r.imp)) { v = iv; break; }
+      if (r && !PASS.test(r.val)) { v = r.val; break; }
+      if (semantic(n)) { v = "pointer"; break; }
+    }
+    const f = flag();
+    if (HOTV.test(v) || f === 1) return 1;
+    return v === "none" || f === 2 ? 2 : 0;
+  }
+
+  /* ── this document's pointer, and the reports upward ─────────────────────────────────────────────────────── */
+  let ACTIVE = TOP;                          //  a framed page stays quiet until it knows someone above draws
+  const me = { x: 0, y: 0, tgt: null, code: 0, down: false, inside: false };
+  const kids = new Set();                    //  child windows that said they take part
+  /*  ...and a frame TAKEN OUT is not one (2026-09-29, the rooms' let-go road: rooms.js ONE_ROOM on the iPad and the phones,
+   *  and desktop WebKit in #78-#80).  A child window went out of this set only when its frame loaded again; a room whose
+   *  frame was removed stayed in it, and a window kept is its whole document kept -- measured in Chrome on the let-go road
+   *  (scratchpad leakcheck.mjs): two documents and 25 MB of heap more every archive <-> About cycle, one and 13 MB with the
+   *  cursor off.  A window whose frame is gone reads closed.  ?dzkidprune=0 = as before.                              */
+  const KID_PRUNE = sw("dzkidprune") !== "0";
+  function pruneKids() {
+    if (!KID_PRUNE) return;
+    for (const w of kids) { let gone = true; try { gone = !!w.closed; } catch (e) { gone = true; } if (gone) kids.delete(w); }
+  }
+  let TOPAPI = null;
+  function topApi() {
+    if (TOP) return null;
+    if (TOPAPI && TOPAPI.on) return TOPAPI;
+    try { const a = W.top.__kcur; TOPAPI = a && a.host && a.on ? a : null; } catch (e) { TOPAPI = null; }
+    return TOPAPI;
+  }
+  let offC = null, offAt = -1e9;
+  function offset() {                        //  where this document sits in the top's viewport (same origin)
+    const t = performance.now();
+    if (t - offAt < 400) return offC;
+    offAt = t; offC = null;
+    let x = 0, y = 0, w = W;
+    try {
+      while (w !== W.top) {
+        const fe = w.frameElement;
+        if (!fe) return null;
+        const r = fe.getBoundingClientRect();
+        x += r.left + fe.clientLeft; y += r.top + fe.clientTop;
+        w = w.parent;
+      }
+    } catch (e) { return null; }
+    offC = { x, y };
+    return offC;
+  }
+  function up(r) {                           //  r in THIS document's viewport
+    if (TOP) { HOST.feed(r); return; }
+    if (!ACTIVE) return;
+    const T = topApi(), o = T ? offset() : null;
+    if (T && o) { r.x += o.x; r.y += o.y; T.feed(r); return; }
+    try { W.parent.postMessage(r, "*"); } catch (e) { /* */ }
+  }
+  function send(k, ts) {
+    up({ kc: 1, k, id: ID, t: epoch(ts), x: me.x, y: me.y, c: me.code, d: me.down ? 1 : 0 });
+  }
+  const frames = () => D.getElementsByTagName("iframe");
+  function frameOf(win) {
+    if (!win) return null;
+    for (const f of frames()) { try { if (f.contentWindow === win) return f; } catch (e) { /* */ } }
+    return null;
+  }
+  const rects = new WeakMap();
+  function rectOf(f) {
+    const t = performance.now(), c = rects.get(f);
+    if (c && t - c.t < 400) return c;
+    const r = f.getBoundingClientRect(), o = { x: r.left + f.clientLeft, y: r.top + f.clientTop, t };
+    rects.set(f, o);
+    return o;
+  }
+  const post = (win, m) => { try { win.postMessage(m, "*"); } catch (e) { /* */ } };
+  function announce(f) {                     //  tell a child (or all) that someone draws
+    if (!ACTIVE) return;
+    const list = f ? [f] : [...frames()];
+    for (const fr of list) { let w = null; try { w = fr.contentWindow; } catch (e) { /* */ } if (w) post(w, { kc: 1, k: "host" }); }
+  }
+
+  //  the system cursor goes, and SHOT's own dot with it (ours takes its place)
+  function css() {
+    if (D.getElementById("kc-css")) return;
+    const s = D.createElement("style");
+    s.id = "kc-css";
+    s.textContent = "html.kc-on,html.kc-on *{cursor:none!important}html.kc-on #shotroom #dot{display:none!important}";
+    (D.head || D.documentElement).appendChild(s);
+    D.documentElement.classList.add("kc-on");
+  }
+  //  on the parent's word (or on finding the top drawing).  Answered with "hi" EVERY time it is asked: a parent
+  //  forgets a child whose frame has just loaded, and asks again (the load handler below)
+  function activate() {
+    post(W.parent, { kc: 1, k: "hi" });
+    if (ACTIVE) return;
+    ACTIVE = true;
+    css();
+    announce();
+    if (me.inside) send("m");
+  }
+
+  //  the top gave up (an error in its drawing): the system cursor comes back here and in every room below
+  function deactivate() {
+    ACTIVE = false;
+    D.documentElement.classList.remove("kc-on");
+    for (const fr of frames()) { let w = null; try { w = fr.contentWindow; } catch (e) { /* */ } if (w) post(w, { kc: 1, k: "off" }); }
+  }
+  let watch = 0;
+  function watchOn(on) {
+    if (on && !watch) watch = setInterval(() => {
+      if (!me.inside) return watchOn(false);
+      const c = feel(me.tgt);
+      if (c !== me.code) { me.code = c; send("s"); }
+    }, 80);
+    else if (!on && watch) { clearInterval(watch); watch = 0; }
+  }
+  function onPoint(e) {
+    if (e.pointerType === "touch") { me.inside = false; if (ACTIVE) send("touch", e.timeStamp); return; }
+    me.x = e.clientX; me.y = e.clientY; me.inside = true;
+    const t = e.target;
+    if (t && t.tagName === "IFRAME") {       //  the pointer went into a frame: it reports now, if it takes part
+      let w = null; try { w = t.contentWindow; } catch (e2) { /* */ }
+      if (!w || !kids.has(w)) send("hide", e.timeStamp);
+      return;
+    }
+    me.tgt = t;
+    me.down = !!(e.buttons & 1);
+    me.code = feel(t);
+    send("m", e.timeStamp);
+    watchOn(true);
+  }
+  const opt = { capture: true, passive: true };
+  W.addEventListener("pointermove", onPoint, opt);
+  W.addEventListener("pointerover", onPoint, opt);
+  W.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "touch") return onPoint(e);
+    if (e.button === 0) me.down = true;
+    me.x = e.clientX; me.y = e.clientY; me.inside = true;
+    RC.delete(e.target);                     //  :active rules
+    send("m", e.timeStamp);
+  }, opt);
+  const release = (e) => {
+    if (e.pointerType === "touch") return;
+    me.down = false;
+    if (me.tgt) RC.delete(me.tgt);
+    send("s", e.timeStamp);
+  };
+  W.addEventListener("pointerup", release, opt);
+  W.addEventListener("pointercancel", release, opt);
+  D.documentElement.addEventListener("mouseleave", (e) => { me.inside = false; watchOn(false); send("lv", e.timeStamp); }, { passive: true });
+
+  //  reports from our own frames: shifted into this document's viewport and passed on
+  W.addEventListener("message", (e) => {
+    const r = e.data;
+    if (!r || r.kc !== 1) return;
+    if (!TOP && e.source === W.parent) { if (r.k === "host") activate(); else if (r.k === "off") deactivate(); return; }
+    const f = frameOf(e.source);
+    if (!f) return;
+    //  answered once per child (a child answers every "host" with "hi" -- answering every "hi" would ping-pong)
+    if (r.k === "hi") { pruneKids(); if (!kids.has(e.source)) { kids.add(e.source); if (ACTIVE) post(e.source, { kc: 1, k: "host" }); } return; }
+    if (r.k === "host" || typeof r.x !== "number") return;
+    const o = rectOf(f);
+    r.x += o.x; r.y += o.y;
+    up(r);
+  });
+  //  a frame that loads may be a new document: it has to say again that it takes part
+  D.addEventListener("load", (e) => {
+    const f = e.target;
+    if (!f || f.tagName !== "IFRAME") return;
+    try { kids.delete(f.contentWindow); } catch (e2) { /* */ }
+    announce(f);
+  }, true);
+
+  scan();
+  //  modules put their stylesheets into <head> or <body> directly; watching the whole tree would run on every
+  //  node the pages add and remove
+  const mo = new MutationObserver((ms) => {
+    for (const m of ms) for (const n of m.removedNodes) if (n.nodeType === 1 && n.tagName === "IFRAME") { pruneKids(); break; }   //  (KID_PRUNE)
+    for (const m of ms) for (const n of [...m.addedNodes, ...m.removedNodes]) {
+      if (n.nodeType === 1 && (n.tagName === "STYLE" || n.tagName === "LINK")) { rescan(); return; }
+    }
+  });
+  for (const el of [D.head, D.body]) if (el) mo.observe(el, { childList: true });
+  W.addEventListener("load", rescan);
+  setTimeout(rescan, 1500);
+  setTimeout(rescan, 5000);
+
+  let HOST = null;
+  if (TOP) {
+    HOST = makeHost();
+    if (!HOST) return;
+    css();
+  } else {
+    W.__kcur = { host: false, on: false, id: ID, me, get active() { return ACTIVE; }, kids };
+    if (topApi()) activate();
+    else post(W.parent, { kc: 1, k: "hi" });   //  ask: a parent that draws (or passes on) answers "host"
+  }
+
+  /* ── the top document draws ──────────────────────────────────────────────────────────────────────────────── */
+  //  The picture: an 11 px dot on the pointer, four 8 px corners on a 32 x 25 box chasing it.  Where it is drawn:
+  //  a canvas the size of the window, handed to a WORKER (transferControlToOffscreen) that runs the springs and
+  //  draws there.  Measured on the intro (Chrome 153): moving even one element by its transform makes Chrome
+  //  re-layerize the WHOLE page every frame (Layerize ~1.6-2 ms a frame here, +130 ms/s of main-thread task time
+  //  with the hand moving over a still hero, against ~0 without the cursor) -- a transform change on a
+  //  will-change element took no direct path.  A canvas whose pixels change is not a property change: the page's
+  //  main thread does nothing for the cursor but pass the pointer on.  The DOM drawing stays for a browser without
+  //  OffscreenCanvas, and as ?dzcurdom=1.
+  function makeHost() {
+    const DOT = 11, HW = 16, HH = 12.5;
+    //  ~40 px behind at 500 px/s, the lag measured off the Chef's Table reference; ~0.15 s to settle once the hand stops
+    const FW = num("kcw", 24), FZ = num("kcz", 0.85);
+    //  BIG SCREENS (2026-09-28, the responsive pass): past 1920x911 the dot and the frame are the 1920 ones scaled by
+    //  K = min(W/1920, H/911), 1..3 -- the same K as the rail's.  ?dzresp=0 / ?dzrespcursor=0 = fixed px everywhere.
+    const RESP_K = sw("dzresp") !== "0" && sw("dzrespcursor") !== "0";
+    const curK = () => { if (!RESP_K) return 1; const k = Math.min(W.innerWidth / 1920, W.innerHeight / 911); return k > 1 ? Math.min(3, k) : 1; };
+    //  the page's own pace (the heads' rAF pacer, ?dzpace): the worker draws on the same refreshes, so a moving
+    //  cursor never makes the compositor run at 240 Hz where the page runs at 120
+    const PACE = (() => { try { const P = W.__paceRaf; return P && P.off ? 0 : 8; } catch (e) { return 8; } })();
+    const S = { vis: false, shown: false, seenAt: -1e9, px: 0, py: 0, owner: null, lastT: -1e18, hot: false, own: false, down: false };
+    let hideT = 0;
+    const R = (sw("dzcurdom") !== "1" && workerOK()) ? workerRenderer() : domRenderer();
+
+    function show(on, patch) { if (on !== S.vis) { S.vis = on; patch.vis = on ? 1 : 0; } }
+    function state(code, down, patch) {
+      const hot = code === 1, own = code === 2;
+      if (hot !== S.hot) { S.hot = hot; patch.hot = hot ? 1 : 0; }
+      if (own !== S.own) { S.own = own; patch.own = own ? 1 : 0; }
+      if (!!down !== S.down) { S.down = !!down; patch.down = S.down ? 1 : 0; }
+    }
+    function feed(r) {
+      if (!r || r.kc !== 1) return;
+      const t = performance.now(), patch = {};
+      if (r.k === "m" || r.k === "touch") {
+        if (r.t < S.lastT - 2) return;       //  a report that was overtaken on its way here
+        S.lastT = r.t;
+        S.owner = r.id;
+        clearTimeout(hideT); hideT = 0;
+        if (r.k === "touch") { show(false, patch); R.set(patch); return; }
+        const away = !S.vis && t - S.seenAt > 250;
+        S.px = r.x; S.py = r.y; S.seenAt = t;
+        patch.x = r.x; patch.y = r.y;
+        //  a cursor that comes back arrives where the hand is, not flying in across the screen
+        if (away || !S.shown) { patch.snap = 1; S.shown = true; }
+        state(r.c, r.d, patch);
+        show(true, patch);
+      } else if (r.k === "s") {
+        if (r.id !== S.owner) return;
+        state(r.c, r.d, patch);
+      } else if (r.k === "lv") {
+        if (r.id !== S.owner) return;
+        clearTimeout(hideT);
+        hideT = setTimeout(() => { hideT = 0; const p2 = {}; show(false, p2); R.set(p2); }, 40);
+        return;
+      } else if (r.k === "hide") {
+        if (r.id !== S.owner) return;
+        show(false, patch);
+      }
+      R.set(patch);
+    }
+    function fail(err) {                     //  never leave the reader without a cursor
+      HOST_API.on = false;
+      try { deactivate(); R.remove(); } catch (e) { /* */ }
+      console.warn("[cursor] off:", err);
+    }
+
+    /* ── the worker's canvas ── */
+    function workerOK() {
+      try { return typeof Worker === "function" && typeof OffscreenCanvas === "function" && !!HTMLCanvasElement.prototype.transferControlToOffscreen; }
+      catch (e) { return false; }
+    }
+    function workerRenderer() {
+      const cv = D.createElement("canvas");
+      cv.id = "kc-cv";
+      cv.setAttribute("aria-hidden", "true");
+      cv.style.cssText = "position:fixed;left:0;top:0;width:100%;height:100%;z-index:2147483647;pointer-events:none;display:block";
+      const mount = () => (D.body || D.documentElement).appendChild(cv);
+      if (D.body) mount(); else D.addEventListener("DOMContentLoaded", mount, { once: true });
+      const off = cv.transferControlToOffscreen();
+      const url = URL.createObjectURL(new Blob([WORKER_SRC], { type: "text/javascript" }));
+      const wk = new Worker(url);
+      let dead = false;
+      wk.onerror = (e) => { if (dead) return; dead = true; if (e.preventDefault) e.preventDefault(); fail(e.message || "worker"); };
+      const size = () => ({ w: W.innerWidth, h: W.innerHeight, dpr: W.devicePixelRatio || 1, k: curK() });
+      wk.postMessage({ init: off, ...size(), fw: FW, fz: FZ, calm: CALM, pace: PACE, dot: DOT, hw: HW, hh: HH }, [off]);
+      const resize = () => { if (!dead) wk.postMessage({ size: 1, ...size() }); };
+      W.addEventListener("resize", resize);
+      //  a window moved to a screen of another density
+      const dprWatch = () => {
+        try { matchMedia(`(resolution: ${W.devicePixelRatio || 1}dppx)`).addEventListener("change", () => { resize(); dprWatch(); }, { once: true }); } catch (e) { /* */ }
+      };
+      dprWatch();
+      let st = null;
+      wk.onmessage = (e) => { st = e.data; };
+      return {
+        kind: "worker",
+        set(p) { if (!dead) wk.postMessage(p); },
+        remove() { dead = true; try { wk.terminate(); cv.remove(); URL.revokeObjectURL(url); } catch (e) { /* */ } },
+        probe() { if (!dead) wk.postMessage({ probe: 1 }); return st; },
+      };
+    }
+
+    /* ── the DOM drawing (no OffscreenCanvas, or ?dzcurdom=1) ── */
+    function domRenderer() {
+      const svg = (d) => `<svg width="9" height="9" viewBox="0 0 9 9"><path class="h" d="${d}"/><path d="${d}"/></svg>`;
+      const root = D.createElement("div");
+      root.id = "kc";
+      root.setAttribute("aria-hidden", "true");
+      root.innerHTML =
+        '<i class="kc-d"></i>' +
+        '<b class="kc-f">' + svg("M.5 8V.5H8") + svg("M1 .5H8.5V8") + svg("M.5 1V8.5H8") + svg("M1 8.5H8.5V1") + "</b>";
+      const st = D.createElement("style");
+      st.id = "kc-style";
+      st.textContent =
+        "#kc{position:fixed;left:0;top:0;width:0;height:0;z-index:2147483647;pointer-events:none;opacity:0;" +
+        "transition:opacity .18s linear;contain:layout style;user-select:none}" +
+        "#kc.on{opacity:1}" +
+        "#kc i,#kc svg{position:absolute;left:0;top:0;display:block;will-change:transform;backface-visibility:hidden}" +
+        `#kc .kc-d{width:${DOT}px;height:${DOT}px;border-radius:50%;background:#FFCDAC;box-shadow:0 0 1.5px rgba(0,0,0,.45);` +
+        "transition:background-color .16s linear}" +
+        "#kc.hot .kc-d{background:#5AD060}" +
+        "#kc .kc-f{position:absolute;left:0;top:0;transition:opacity .14s linear}" +
+        "#kc.nof .kc-f{opacity:0}" +
+        "#kc svg{overflow:visible}#kc path{fill:none;stroke:#F6F5F4;stroke-width:1}" +
+        "#kc path.h{stroke:rgba(0,0,0,.3);stroke-width:2.4}";
+      const mount = () => { (D.head || D.documentElement).appendChild(st); (D.body || D.documentElement).appendChild(root); };
+      if (D.body) mount(); else D.addEventListener("DOMContentLoaded", mount, { once: true });
+      const dot = root.querySelector(".kc-d");
+      const cs = [...root.querySelectorAll("svg")];
+      const M = { x: 0, y: 0, fx: 0, fy: 0, fvx: 0, fvy: 0, k: 1, kv: 0, ds: 1, dsv: 0, hot: 0, own: 0, down: 0 };
+      let raf = 0, last = 0;
+      const spring = (p, v, to, w, z, h) => { v += (w * w * (to - p) - 2 * z * w * v) * h; return [p + v * h, v]; };
+      const px = (v, r) => Math.round(v * r) / r;
+      function frame(now) {
+        raf = 0;
+        try {
+          const dt = Math.min(0.05, Math.max(0.001, (now - (last || now - 16.7)) / 1000));
+          last = now;
+          const steps = Math.ceil(dt / (1 / 240)), h = dt / steps;
+          const fw = CALM ? 400 : (M.hot ? 36 : FW), fz = M.hot ? 0.8 : FZ;
+          const kT = M.down ? 0.74 : 1, dT = M.down ? 0.8 : 1;
+          for (let i = 0; i < steps; i++) {
+            [M.fx, M.fvx] = spring(M.fx, M.fvx, M.x, fw, fz, h);
+            [M.fy, M.fvy] = spring(M.fy, M.fvy, M.y, fw, fz, h);
+            [M.k, M.kv] = spring(M.k, M.kv, kT, 34, 0.5, h);
+            [M.ds, M.dsv] = spring(M.ds, M.dsv, dT, 38, 0.45, h);
+          }
+          if (CALM) { M.fx = M.x; M.fy = M.y; }
+          const KD = curK();
+          dot.style.transform = `translate3d(${M.x - DOT / 2}px,${M.y - DOT / 2}px,0) scale(${M.ds * KD})`;
+          const r = W.devicePixelRatio || 1, k = M.k * KD;
+          const L = px(M.fx - HW * k, r), R = px(M.fx + HW * k, r), T = px(M.fy - HH * k, r), B = px(M.fy + HH * k, r);
+          cs[0].style.transform = `translate3d(${L}px,${T}px,0)`;
+          cs[1].style.transform = `translate3d(${R - 9}px,${T}px,0)`;
+          cs[2].style.transform = `translate3d(${L}px,${B - 9}px,0)`;
+          cs[3].style.transform = `translate3d(${R - 9}px,${B - 9}px,0)`;
+          const still = Math.abs(M.fx - M.x) < 0.05 && Math.abs(M.fy - M.y) < 0.05 && Math.abs(M.fvx) + Math.abs(M.fvy) < 0.05 &&
+            Math.abs(M.k - kT) < 0.001 && Math.abs(M.kv) < 0.01 && Math.abs(M.ds - dT) < 0.001 && Math.abs(M.dsv) < 0.01;
+          if (!still && !D.hidden) raf = requestAnimationFrame(frame); else last = 0;
+        } catch (err) { fail(err); }
+      }
+      const kick = () => { if (!raf && !D.hidden) raf = requestAnimationFrame(frame); };
+      D.addEventListener("visibilitychange", () => { if (!D.hidden) kick(); });
+      return {
+        kind: "dom",
+        set(p) {
+          if (p.x !== undefined) { M.x = p.x; M.y = p.y; }
+          if (p.snap) { M.fx = M.x; M.fy = M.y; M.fvx = M.fvy = 0; }
+          if (p.vis !== undefined) root.classList.toggle("on", !!p.vis);
+          if (p.hot !== undefined) {
+            M.hot = p.hot; root.classList.toggle("hot", !!p.hot);
+            if (!CALM) { if (p.hot) { M.kv -= 7.5; M.dsv += 9; } else M.kv += 4; }   //  lock on / let go
+          }
+          if (p.own !== undefined) M.own = p.own;
+          if (p.down !== undefined) M.down = p.down;
+          root.classList.toggle("nof", !!M.own && !M.hot);
+          kick();
+        },
+        remove() { root.remove(); st.remove(); },
+        probe() { return { fx: +M.fx.toFixed(2), fy: +M.fy.toFixed(2), k: +M.k.toFixed(3), running: !!raf }; },
+      };
+    }
+
+    const HOST_API = {
+      host: true, on: true, id: ID, feed, kids, me, renderer: R.kind,
+      state: () => ({ vis: S.vis, x: S.px, y: S.py, hot: S.hot, own: S.own, down: S.down, owner: S.owner, self: S.owner === ID, ...(R.probe() || {}) }),
+    };
+    W.__kcur = HOST_API;
+    return HOST_API;
+  }
+}
+
+/*  ── the worker: springs and pixels, off the page's main thread ──────────────────────────────────────────────────
+ *  It gets the pointer (x, y), what is under it (hot / own / down) and whether to show, and draws on the page's own
+ *  pace.  Each frame it clears what it drew last time (two small boxes, not the window) and draws the dot and the
+ *  corners again; it stops when everything has settled and starts at the next message.                          */
+const WORKER_SRC = `
+let cv = null, g = null, dpr = 1, VW = 0, VH = 0, raf = 0, last = 0, drawn = -1e9, prevT = 0;
+let FW = 24, FZ = 0.85, CALM = false, PACE = 8, DOT = 11, HW = 16, HH = 12.5, KS = 1;
+const S = { x: 0, y: 0, vis: 0, va: 0, fx: 0, fy: 0, fvx: 0, fvy: 0, k: 1, kv: 0, ds: 1, dsv: 0, hot: 0, ga: 0, own: 0, fa: 1, down: 0 };
+let boxes = [];
+const spring = (p, v, to, w, z, h) => { v += (w * w * (to - p) - 2 * z * w * v) * h; return [p + v * h, v]; };
+const toward = (a, b, step) => a < b ? Math.min(b, a + step) : Math.max(b, a - step);
+onmessage = (e) => {
+  const m = e.data;
+  if (m.init) { cv = m.init; g = cv.getContext("2d"); FW = m.fw; FZ = m.fz; CALM = m.calm; PACE = m.pace; DOT = m.dot; HW = m.hw; HH = m.hh; size(m); return; }
+  if (m.probe) { postMessage({ fx: +S.fx.toFixed(2), fy: +S.fy.toFixed(2), k: +S.k.toFixed(3), va: +S.va.toFixed(3), ga: +S.ga.toFixed(3), fa: +S.fa.toFixed(3), running: !!raf, w: cv ? cv.width : 0 }); return; }
+  if (m.size) { size(m); return; }
+  if (m.x !== undefined) { S.x = m.x; S.y = m.y; }
+  if (m.snap) { S.fx = S.x; S.fy = S.y; S.fvx = S.fvy = 0; }
+  if (m.vis !== undefined) S.vis = m.vis;
+  if (m.hot !== undefined && m.hot !== S.hot) { S.hot = m.hot; if (!CALM) { if (m.hot) { S.kv -= 7.5; S.dsv += 9; } else S.kv += 4; } }
+  if (m.own !== undefined) S.own = m.own;
+  if (m.down !== undefined) S.down = m.down;
+  kick();
+};
+function size(m) {
+  dpr = m.dpr || 1; VW = m.w; VH = m.h; KS = m.k || 1;
+  if (!cv) return;
+  cv.width = Math.max(1, Math.round(VW * dpr)); cv.height = Math.max(1, Math.round(VH * dpr));
+  boxes = []; drawn = -1e9;
+  kick();
+}
+function kick() { if (!raf && g) raf = requestAnimationFrame(frame); }
+function frame(t) {
+  raf = 0;
+  //  the page's pace: a refresh is drawn only when 8 ms have passed since the last drawn one, counting half of this one
+  const gap = prevT ? t - prevT : 16.7; prevT = t;
+  if (PACE && t - drawn + gap / 2 < PACE) { raf = requestAnimationFrame(frame); return; }
+  const dt = Math.min(0.05, Math.max(0.001, (t - (last || t - 16.7)) / 1000));
+  last = t; drawn = t;
+  const steps = Math.ceil(dt / (1 / 240)), h = dt / steps;
+  const fw = CALM ? 400 : (S.hot ? 36 : FW), fz = S.hot ? 0.8 : FZ;     //  locked on: it hugs the dot
+  const kT = S.down ? 0.74 : 1, dT = S.down ? 0.8 : 1;
+  for (let i = 0; i < steps; i++) {
+    [S.fx, S.fvx] = spring(S.fx, S.fvx, S.x, fw, fz, h);
+    [S.fy, S.fvy] = spring(S.fy, S.fvy, S.y, fw, fz, h);
+    [S.k, S.kv] = spring(S.k, S.kv, kT, 34, 0.5, h);
+    [S.ds, S.dsv] = spring(S.ds, S.dsv, dT, 38, 0.45, h);
+  }
+  if (CALM) { S.fx = S.x; S.fy = S.y; }
+  S.va = toward(S.va, S.vis ? 1 : 0, dt / 0.18);                          //  shows and hides in 0.18 s
+  S.ga = toward(S.ga, S.hot ? 1 : 0, dt / 0.16);                          //  peach <-> green in 0.16 s
+  S.fa = toward(S.fa, S.own && !S.hot ? 0 : 1, dt / 0.14);                //  the page frames it: ours steps aside
+  draw();
+  const still = Math.abs(S.fx - S.x) < 0.05 && Math.abs(S.fy - S.y) < 0.05 && Math.abs(S.fvx) + Math.abs(S.fvy) < 0.05 &&
+    Math.abs(S.k - kT) < 0.001 && Math.abs(S.kv) < 0.01 && Math.abs(S.ds - dT) < 0.001 && Math.abs(S.dsv) < 0.01 &&
+    S.va === (S.vis ? 1 : 0) && S.ga === (S.hot ? 1 : 0) && S.fa === (S.own && !S.hot ? 0 : 1);
+  if (!still) raf = requestAnimationFrame(frame); else { last = 0; prevT = 0; }
+}
+function draw() {
+  for (const b of boxes) g.clearRect(b[0], b[1], b[2], b[3]);
+  boxes = [];
+  if (S.va <= 0) return;
+  const d = dpr;
+  //  the dot: 11 px, peach (#FFCDAC) to green (#5AD060), a faint dark rim so it holds on white
+  const x = S.x * d, y = S.y * d, r = (DOT / 2) * S.ds * d * KS;
+  const c = [255 + (90 - 255) * S.ga, 205 + (208 - 205) * S.ga, 172 + (96 - 172) * S.ga].map(Math.round);
+  g.globalAlpha = S.va;
+  g.fillStyle = "rgba(0,0,0,0.22)";
+  g.beginPath(); g.arc(x, y, r + 0.8 * d * KS, 0, 6.283185307); g.fill();
+  g.fillStyle = "rgb(" + c[0] + "," + c[1] + "," + c[2] + ")";
+  g.beginPath(); g.arc(x, y, r, 0, 6.283185307); g.fill();
+  const rr = Math.ceil(r + 3 * d * KS);
+  boxes.push([Math.floor(x) - rr, Math.floor(y) - rr, 2 * rr + 2, 2 * rr + 2]);
+  //  the frame: four corners on whole device pixels, so a 1 px line stays one pixel
+  if (S.fa > 0) {
+    const k = S.k * KS, lw = Math.max(1, Math.round(d * KS)), o = lw / 2, leg = Math.round(8 * d * KS);
+    const L = Math.round((S.fx - HW * k) * d), R = Math.round((S.fx + HW * k) * d), T = Math.round((S.fy - HH * k) * d), B = Math.round((S.fy + HH * k) * d);
+    const path = () => {
+      g.beginPath();
+      g.moveTo(L + o, T + leg); g.lineTo(L + o, T + o); g.lineTo(L + leg, T + o);
+      g.moveTo(R - leg, T + o); g.lineTo(R - o, T + o); g.lineTo(R - o, T + leg);
+      g.moveTo(L + o, B - leg); g.lineTo(L + o, B - o); g.lineTo(L + leg, B - o);
+      g.moveTo(R - leg, B - o); g.lineTo(R - o, B - o); g.lineTo(R - o, B - leg);
+    };
+    g.globalAlpha = S.va * S.fa;
+    g.lineCap = "butt"; g.lineJoin = "miter";
+    path(); g.strokeStyle = "rgba(0,0,0,0.3)"; g.lineWidth = lw + 1.4 * d * KS; g.stroke();
+    path(); g.strokeStyle = "#F6F5F4"; g.lineWidth = lw; g.stroke();
+    const m = Math.ceil(3 * d * KS);
+    boxes.push([L - m, T - m, R - L + 2 * m, B - T + 2 * m]);
+  }
+  g.globalAlpha = 1;
+}
+`;
+
+//  last, so every const above (WORKER_SRC) is set before start() reads it
+if (!W.__kcur && FINE && !(TOP && OFF)) start();
+})();</script>
+<!-- ═══ /kcur-body src/cursor.js ═══ -->
+    <div id="stage">
+      <div id="flowstage"></div>
+      <div id="herostage"></div>
+    </div>
+    <div id="load">loading</div>
+    <!--  the first paint's mark (html.bootd, the head script below): the focus scale turning round the lens ring, the
+          shutter's red breathing, the name under it -- gone the moment the finder draws  -->
+    <div id="boot" aria-hidden="true">
+      <div class="mk">
+        <svg class="tk" viewBox="0 0 64 64"><g stroke="#e8e2d6" stroke-linecap="round"><line x1="32" y1="4.5" x2="32" y2="9" stroke-width="1.6" opacity=".85"/><line x1="36.78" y1="4.92" x2="36.34" y2="7.38" stroke-width="1.1" opacity=".45"/><line x1="41.41" y1="6.16" x2="40.55" y2="8.51" stroke-width="1.1" opacity=".45"/><line x1="45.75" y1="8.18" x2="43.5" y2="12.08" stroke-width="1.6" opacity=".85"/><line x1="49.68" y1="10.93" x2="48.07" y2="12.85" stroke-width="1.1" opacity=".45"/><line x1="53.07" y1="14.32" x2="51.15" y2="15.93" stroke-width="1.1" opacity=".45"/><line x1="55.82" y1="18.25" x2="51.92" y2="20.5" stroke-width="1.6" opacity=".85"/><line x1="57.84" y1="22.59" x2="55.49" y2="23.45" stroke-width="1.1" opacity=".45"/><line x1="59.08" y1="27.22" x2="56.62" y2="27.66" stroke-width="1.1" opacity=".45"/><line x1="59.5" y1="32" x2="55" y2="32" stroke-width="1.6" opacity=".85"/><line x1="59.08" y1="36.78" x2="56.62" y2="36.34" stroke-width="1.1" opacity=".45"/><line x1="57.84" y1="41.41" x2="55.49" y2="40.55" stroke-width="1.1" opacity=".45"/><line x1="55.82" y1="45.75" x2="51.92" y2="43.5" stroke-width="1.6" opacity=".85"/><line x1="53.07" y1="49.68" x2="51.15" y2="48.07" stroke-width="1.1" opacity=".45"/><line x1="49.68" y1="53.07" x2="48.07" y2="51.15" stroke-width="1.1" opacity=".45"/><line x1="45.75" y1="55.82" x2="43.5" y2="51.92" stroke-width="1.6" opacity=".85"/><line x1="41.41" y1="57.84" x2="40.55" y2="55.49" stroke-width="1.1" opacity=".45"/><line x1="36.78" y1="59.08" x2="36.34" y2="56.62" stroke-width="1.1" opacity=".45"/><line x1="32" y1="59.5" x2="32" y2="55" stroke-width="1.6" opacity=".85"/><line x1="27.22" y1="59.08" x2="27.66" y2="56.62" stroke-width="1.1" opacity=".45"/><line x1="22.59" y1="57.84" x2="23.45" y2="55.49" stroke-width="1.1" opacity=".45"/><line x1="18.25" y1="55.82" x2="20.5" y2="51.92" stroke-width="1.6" opacity=".85"/><line x1="14.32" y1="53.07" x2="15.93" y2="51.15" stroke-width="1.1" opacity=".45"/><line x1="10.93" y1="49.68" x2="12.85" y2="48.07" stroke-width="1.1" opacity=".45"/><line x1="8.18" y1="45.75" x2="12.08" y2="43.5" stroke-width="1.6" opacity=".85"/><line x1="6.16" y1="41.41" x2="8.51" y2="40.55" stroke-width="1.1" opacity=".45"/><line x1="4.92" y1="36.78" x2="7.38" y2="36.34" stroke-width="1.1" opacity=".45"/><line x1="4.5" y1="32" x2="9" y2="32" stroke-width="1.6" opacity=".85"/><line x1="4.92" y1="27.22" x2="7.38" y2="27.66" stroke-width="1.1" opacity=".45"/><line x1="6.16" y1="22.59" x2="8.51" y2="23.45" stroke-width="1.1" opacity=".45"/><line x1="8.18" y1="18.25" x2="12.08" y2="20.5" stroke-width="1.6" opacity=".85"/><line x1="10.93" y1="14.32" x2="12.85" y2="15.93" stroke-width="1.1" opacity=".45"/><line x1="14.32" y1="10.93" x2="15.93" y2="12.85" stroke-width="1.1" opacity=".45"/><line x1="18.25" y1="8.18" x2="20.5" y2="12.08" stroke-width="1.6" opacity=".85"/><line x1="22.59" y1="6.16" x2="23.45" y2="8.51" stroke-width="1.1" opacity=".45"/><line x1="27.22" y1="4.92" x2="27.66" y2="7.38" stroke-width="1.1" opacity=".45"/></g></svg>
+        <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="17" fill="none" stroke="#e8e2d6" stroke-width="3"/><circle cx="32" cy="32" r="13.2" fill="none" stroke="#e8e2d6" stroke-opacity=".25" stroke-width=".8"/></svg>
+        <div class="dot"></div>
+      </div>
+      <div class="nm">KINORIA</div>
+      <svg class="vf" viewBox="0 0 1024 672" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="rgb(236,214,168)" stroke-width="3.7" stroke-linecap="butt"><g stroke-opacity=".55"><path d="M909.8 621.6H973.6V557.8"/><path d="M114.2 621.6H50.4V557.8"/><path d="M909.8 50.4H973.6V114.2"/><path d="M114.2 50.4H50.4V114.2"/></g><g stroke-opacity=".62"><path d="M449.5 231.8H434.7V440.2H449.5"/><path d="M574.5 231.8H589.3V440.2H574.5"/></g><g stroke-opacity=".13"><line x1="337.9" y1="527.5" x2="337.9" y2="490.6" class="t0" stroke="rgb(232,86,62)" stroke-opacity=".9"/><line x1="369.6" y1="527.5" x2="369.6" y2="506.0"/><line x1="401.2" y1="527.5" x2="401.2" y2="506.0"/><line x1="432.9" y1="527.5" x2="432.9" y2="490.6"/><line x1="464.5" y1="527.5" x2="464.5" y2="506.0"/><line x1="496.2" y1="527.5" x2="496.2" y2="506.0"/><line x1="527.8" y1="527.5" x2="527.8" y2="490.6"/><line x1="559.5" y1="527.5" x2="559.5" y2="506.0"/><line x1="591.1" y1="527.5" x2="591.1" y2="506.0"/><line x1="622.8" y1="527.5" x2="622.8" y2="490.6"/><line x1="654.4" y1="527.5" x2="654.4" y2="506.0"/><line x1="686.1" y1="527.5" x2="686.1" y2="506.0"/></g></g><g font-family="ui-monospace, Consolas, monospace"><text x="512" y="581.3" text-anchor="middle" font-size="39.0" font-weight="600" fill="rgb(232,86,62)" fill-opacity=".92">0%</text><text x="257.3" y="581.3" font-size="33.5" font-weight="500" fill="rgb(236,214,168)" fill-opacity=".5">f 2.0</text><text x="766.7" y="581.3" text-anchor="end" font-size="33.5" font-weight="500" fill="rgb(236,214,168)" fill-opacity=".5">1/60</text><text x="57.1" y="171.4" font-size="28.1" font-weight="600" letter-spacing="10.8" fill="rgb(236,214,168)" fill-opacity=".48">KINORIA</text></g></svg>
+    </div>
+    <div id="hud"></div>
+    <div id="err"></div>
+    <div id="deadnote" role="alert">
+      <div class="dm" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="17" fill="none" stroke="#e8e2d6" stroke-opacity=".55" stroke-width="3"/></svg><div class="dot"></div></div>
+      <span class="dk">THE ROLL DID NOT LOAD</span>
+      <span class="db">This page could not be drawn. The connection may have dropped, or this browser could not start its graphics.</span><span class="dg"> Reload to try again.</span>
+      <button class="dr" type="button" onclick="location.reload()">RELOAD</button>
+    </div>
+    <script>
+      /*  the first paint's mark and the designed error (#boot / #deadnote, the stylesheet): on unless ?dzboot=0, and it
+          comes up only 250 ms in, so a warm visit whose finder draws at once never sees it                          */
+      (function () {
+        if (/[?&]dzboot=0(&|$)/.test(location.search)) return;
+        var h = document.documentElement;
+        h.classList.add("bootd");
+        if (!/[?&]dzboot=mark(&|$)/.test(location.search)) h.classList.add("bootvf");
+        if (/[?&]dzmarksfit=0(&|$)/.test(location.search)) h.classList.add("bootmarksold");
+        /*  (2026-09-28 night, the owner: "눈금만 띡 떴다가 인트로가 되길래 버그처럼 느껴졌어 -- 눈금과 사진 한번에") the
+            readout drawn alone before the photograph read as a glitch, not a loader.  So the first paint stays black
+            until the finder draws, and its readout comes up WITH its photograph (the finder draws both).  The designed
+            error (#deadnote under html.bootd) is untouched.  Measured cold first visits (the finder's first draw): 0.7 s
+            local, 2.1 s at 30 Mbps, 3.7 s at 10 Mbps, over 9 s at 3 Mbps -- so a line that slow still gets the readout
+            as a loader, but only after 4 s of nothing: an ordinary visit never sees it alone.
+            ?dzbootquiet=0 = the readout alone at 250 ms, as before. */
+        var quiet = !/[?&]dzbootquiet=0(&|$)/.test(location.search);
+        setTimeout(function () { h.classList.add("boot-on"); }, quiet ? 4000 : 250);
+      })();
+    </script>
+    <a id="fotd" href="https://legacy.thefwa.com/cases/kinoria" target="_blank" rel="noopener" aria-label="FWA of the Day"><img src="/fotd/fwa_fotd_top_right.png" width="100" height="100" alt="FWA of the Day" decoding="async"></a>
+    <div id="awwwards"><a href="https://www.awwwards.com/sites/kinoria" target="_blank" rel="noopener" aria-label="Awwwards Honorable Mention"><svg viewBox="0 0 53.08 171.358" width="53.08" height="171.358" aria-hidden="true"><path class="js-color-bg" fill="black" d="M0 0h53.08v171.358H0z"></path><g class="js-color-text" fill="white"><path d="M20.047 153.665v-1.9h3.888v-4.093h-3.888v-1.9h10.231v1.9h-4.59v4.093h4.59v1.9zM29.898 142.236c-.331.565-.784.997-1.359 1.294s-1.222.446-1.944.446c-.721 0-1.369-.149-1.943-.446a3.316 3.316 0 0 1-1.36-1.294c-.331-.564-.497-1.232-.497-2.002s.166-1.438.497-2.002a3.316 3.316 0 0 1 1.36-1.294c.574-.297 1.223-.445 1.943-.445.723 0 1.369.148 1.944.445a3.307 3.307 0 0 1 1.359 1.294c.331.564.497 1.232.497 2.002s-.166 1.438-.497 2.002m-1.703-3.347c-.435-.33-.967-.496-1.601-.496-.633 0-1.166.166-1.601.496-.433.332-.649.78-.649 1.346 0 .564.217 1.013.649 1.345.435.331.968.497 1.601.497.634 0 1.166-.166 1.601-.497.435-.332.649-.78.649-1.345.001-.566-.214-1.014-.649-1.346M22.911 134.852v-1.813h1.186a3.335 3.335 0 0 1-.951-1.009 2.423 2.423 0 0 1-.352-1.271c0-.682.19-1.229.57-1.645.381-.413.932-.621 1.652-.621h5.262v1.812h-4.721c-.419 0-.727.096-.921.285-.195.19-.292.447-.292.769 0 .302.115.58.35.833.234.254.577.458 1.03.613.454.156.993.234 1.616.234h2.938v1.813h-7.367zM29.898 125.136a3.314 3.314 0 0 1-1.359 1.294c-.575.297-1.222.445-1.944.445-.721 0-1.369-.148-1.943-.445a3.322 3.322 0 0 1-1.36-1.294c-.331-.565-.497-1.232-.497-2.002 0-.771.166-1.438.497-2.003a3.313 3.313 0 0 1 1.36-1.293c.574-.297 1.223-.446 1.943-.446.723 0 1.369.149 1.944.446s1.028.728 1.359 1.293.497 1.232.497 2.003c.001.769-.166 1.436-.497 2.002m-1.703-3.347c-.435-.331-.967-.497-1.601-.497-.633 0-1.166.166-1.601.497-.433.331-.649.778-.649 1.345 0 .564.217 1.013.649 1.344.435.332.968.498 1.601.498.634 0 1.166-.166 1.601-.498.435-.331.649-.779.649-1.344.001-.567-.214-1.014-.649-1.345M22.911 117.75v-1.812h1.199c-.419-.265-.742-.586-.972-.966s-.345-.784-.345-1.213c0-.272.05-.569.146-.892l1.682.336a1.429 1.429 0 0 0-.205.76c0 .576.261 1.048.783 1.418.521.37 1.342.557 2.461.557h2.617v1.812h-7.366zM29.812 111.252c-.391.511-.857.851-1.403 1.016l-.776-1.446c.381-.138.68-.329.893-.577.215-.249.321-.544.321-.885a1.2 1.2 0 0 0-.168-.658c-.112-.175-.294-.263-.548-.263-.225 0-.406.105-.548.313-.142.21-.291.534-.446.973-.019.068-.058.17-.117.307-.224.565-.506 1.004-.848 1.315-.34.313-.779.467-1.314.467-.381 0-.727-.102-1.039-.306a2.185 2.185 0 0 1-.744-.84 2.554 2.554 0 0 1-.279-1.207c0-.497.105-.949.314-1.359.211-.408.506-.725.886-.949l.993 1.082c-.43.292-.644.686-.644 1.184a.84.84 0 0 0 .154.504.471.471 0 0 0 .401.212c.176 0 .338-.103.49-.307.15-.205.334-.604.547-1.199.205-.564.474-1.001.805-1.308.332-.308.756-.46 1.271-.46.721 0 1.299.229 1.732.687s.65 1.057.65 1.797c.001.759-.194 1.396-.583 1.907M35.481 17.006l-4.782 14.969h-3.266l-2.584-9.682-2.584 9.682h-3.268l-4.782-14.969h3.713l2.673 10.276 2.525-10.276h3.445l2.524 10.276 2.674-10.276zM37.978 27.163c1.426 0 2.496 1.068 2.496 2.495 0 1.425-1.07 2.495-2.496 2.495-1.425 0-2.494-1.07-2.494-2.495-.001-1.427 1.069-2.495 2.494-2.495"></path></g></svg></a></div>
+    <script>
+      /*  ?dzawwwards=0 = no Awwwards badge (the address bar may already be clean: read the address this page was opened with)  */
+      (function () { try {
+        var get = function (s) { try { return new URLSearchParams(s || "").get("dzawwwards"); } catch (e) { return null; } };
+        var nav = (performance.getEntriesByType && performance.getEntriesByType("navigation")[0]) || null;
+        var v = get(location.search);
+        if (v === null && window.__kaddr) v = get(window.__kaddr.search);
+        if (v === null && nav && nav.name) v = get(new URL(nav.name).search);
+        if (v === "0") { var e = document.getElementById("awwwards"); if (e) e.remove(); }
+      } catch (e) { /* the badge stays */ } })();
+    </script>
+  <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"32de69accd6949df8de58a8b91b13e3c","r":1,"spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
