@@ -6770,6 +6770,90 @@
       "bytes": 2956,
       "sha256": "5b7a39f83c841c9b3fc1de061629e2d8c5b5adb06a25ce8469cfbac200790dc8",
       "content_type": "image/webp"
+    },
+    {
+      "path": "/pose_cuts/cuts.json",
+      "url": "https://kinoria.studio/pose_cuts/cuts.json",
+      "bytes": 149193,
+      "sha256": "04478d3a3d9d4dd3285db740de5cda79e1ca4acf5f583248ffe2181634ceb6e2",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "/neon_cuts/cuts.json",
+      "url": "https://kinoria.studio/neon_cuts/cuts.json",
+      "bytes": 149257,
+      "sha256": "d21935e9fb4dadb304326a8c6d952dd4995878fdd804ce083987482d5e225313",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "/noon_cuts/cuts.json",
+      "url": "https://kinoria.studio/noon_cuts/cuts.json",
+      "bytes": 149055,
+      "sha256": "755088d65279ed039ff9881afec08ff73519e38d03f2a874f7531d033ddb7f4e",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "/noon_cuts/collage.json",
+      "url": "https://kinoria.studio/noon_cuts/collage.json",
+      "bytes": 62181,
+      "sha256": "71d025614576ba66ada8d73fee698860f57702d3061f8c5172c1645efdc86cae",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "/noon_cuts/_frame.jpg",
+      "url": "https://kinoria.studio/noon_cuts/_frame.jpg",
+      "bytes": 107999,
+      "sha256": "bd88ca424db08315a5c8343098a4a232e6c2a2913dd6526d8a38d30a3d003766",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "/rush_cuts/cuts.json",
+      "url": "https://kinoria.studio/rush_cuts/cuts.json",
+      "bytes": 149180,
+      "sha256": "486ca0723d46bbd462019ab7cd817fb33021fde1015bfcd910d8e1764747aabc",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "/rush_cuts/collage.json",
+      "url": "https://kinoria.studio/rush_cuts/collage.json",
+      "bytes": 62512,
+      "sha256": "95d603ee889570e175c6ca1c74e8bf3a53fbfa9cf7dc53090e7cc12e109eff9c",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "/rush_cuts/_frame.jpg",
+      "url": "https://kinoria.studio/rush_cuts/_frame.jpg",
+      "bytes": 45864,
+      "sha256": "8f1ea5c69dfc1ed086747ded4641287c16fe26b6a23558d483f5f36c8a92cd9b",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "/neon_cuts/collage.json",
+      "url": "https://kinoria.studio/neon_cuts/collage.json",
+      "bytes": 62503,
+      "sha256": "14a4ee86575ba430a55cd5f4724c9d97755b9d0e19c3a0e5b1be9d890209a783",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "/neon_cuts/_frame.jpg",
+      "url": "https://kinoria.studio/neon_cuts/_frame.jpg",
+      "bytes": 97553,
+      "sha256": "b4abf726ecdb91966c02b3add8a61c4567a3e685bf63964d3fa3aab1e95581ac",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "/pose_cuts/collage.json",
+      "url": "https://kinoria.studio/pose_cuts/collage.json",
+      "bytes": 62598,
+      "sha256": "8991f58d70c35a5c1e4bb114f3e724ed6d87b6ead9b645d5f587181297de9ff7",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "/pose_cuts/_frame.jpg",
+      "url": "https://kinoria.studio/pose_cuts/_frame.jpg",
+      "bytes": 30815,
+      "sha256": "0b8c710241d9dccd16a70630cc8c0f65596d73825d4337e531128465e79993d3",
+      "content_type": "image/webp"
     }
   ],
   "failures": [

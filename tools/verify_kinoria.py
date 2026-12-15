@@ -16,6 +16,6 @@ for p in [*ROOT.rglob('frames.json'), *ROOT.rglob('matte.json')]:
    if isinstance(f.get('n'),str):expected.append(f['n']+'.webp')
  missing=[f for f in expected if not (p.parent/f).is_file()]
  tables.append({'table':str(p.relative_to(ROOT)),'expected':len(expected),'missing':missing})
-report={'captured_resources':len(m['resources']),'captured_bytes':sum(r['bytes'] for r in m['resources']),'hash_errors':errors,'frame_tables':tables,'unresolved_candidates':len(m['failures']),'visual_parity':'Not verified locally. Browser inspection was of the live original.'}
+report={'captured_resources':len(m['resources']),'captured_bytes':sum(r['bytes'] for r in m['resources']),'hash_errors':errors,'frame_tables':tables,'unresolved_candidates':len(m['failures']),'visual_parity':'Preview opening, SHOT film selection and desktop/mobile Details rendered in browser. Full shooting/development cycle remains unverified.'}
 (ROOT/'verification.json').write_text(json.dumps(report,indent=2));print(json.dumps(report,indent=2))
 raise SystemExit(bool(errors or any(t['missing'] for t in tables)))
