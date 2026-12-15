@@ -1,6 +1,6 @@
 {
-  "captured_resources": 967,
-  "captured_bytes": 94797930,
+  "captured_resources": 5059,
+  "captured_bytes": 238203259,
   "hash_errors": [],
   "frame_tables": [
     {
@@ -30,5 +30,5 @@
     }
   ],
   "unresolved_candidates": 286,
-  "visual_parity": "Not verified locally. Browser inspection was of the live original."
+  "visual_parity": "Preview opening, SHOT film selection and desktop/mobile Details rendered in browser. Full shooting/development cycle remains unverified."
 }
