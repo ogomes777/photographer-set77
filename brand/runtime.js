@@ -1,28 +1,13 @@
-const topLevel=window.top===window;
-if(topLevel){
- const links=[['01','O olhar','/details'],['02','A luz','/luz'],['03','O instante','/instante'],['04','Manifesto','/manifesto'],['05','A câmera','/camera'],['06','O ritual','/shot'],['07','A parede','/archive'],['08','Trabalhos','/trabalhos'],['09','A história','/historia'],['10','Pedro Masson','/pedro-masson'],['11','Seu registro','/minhas-fotos'],['12','Próximo frame','/orcamento'],['13','SET77 LABS','/creditos']];
+if(window.top===window){
  const mount=()=>{
-  if(document.querySelector('.set-signature'))return;
-  const signature=document.createElement('div');signature.className='set-signature';signature.innerHTML='<span>Autoria · SET77 LABS</span><button class="set-menu-open" type="button" aria-haspopup="dialog"><i></i>EXPLORAR</button>';
-  const menu=document.createElement('dialog');menu.className='set-menu';menu.setAttribute('aria-label','PHOTOGRAPHER 7 — capítulos');
-  menu.innerHTML='<header><div>PHOTOGRAPHER 7 <span>/ SET77 LABS</span></div><button class="set-menu-close" type="button" aria-label="Fechar menu">×</button></header><nav>'+links.map(([n,t,u])=>`<a href="${u}"><small>${n}</small>${t}</a>`).join('')+'</nav><footer>Fotógrafo · Pedro Masson<br>Autoria · SET77 LABS · Ramon Gomes · Pedro Masson</footer>';
-  document.body.append(signature,menu);let previousFocus;
-  signature.querySelector('button').addEventListener('click',()=>{previousFocus=document.activeElement;menu.showModal();});
-  menu.querySelector('.set-menu-close').addEventListener('click',()=>menu.close());menu.addEventListener('close',()=>previousFocus?.focus());
-  document.documentElement.lang='pt-BR';document.title='PHOTOGRAPHER 7 — Pedro Masson | SET77 LABS';
+  const button=document.createElement('button');button.className='set-menu-open';button.type='button';button.setAttribute('aria-label','Abrir menu');button.setAttribute('aria-haspopup','dialog');button.innerHTML='<svg viewBox="0 0 32 26" aria-hidden="true"><path d="M3 6h6l3-4h8l3 4h6v18H3z"/><circle cx="16" cy="15" r="6"/></svg>';
+  const menu=document.createElement('dialog');menu.className='set-menu';menu.setAttribute('aria-label','Menu');menu.innerHTML='<header><span>PHOTOGRAPHER 7</span><button type="button" aria-label="Fechar menu">×</button></header><nav>'+[['O olhar','/details'],['O ritual','/shot'],['Acervo','/archive'],['Sobre','/about']].map(([t,u])=>`<a href="${u}">${t}</a>`).join('')+'</nav><footer>Autoria — SET77 LABS · Ramon Gomes · Pedro Masson<br>Fotógrafo — Pedro Masson</footer>';
+  const sound=document.createElement('button');sound.type='button';sound.className='set-sound';sound.textContent='SOM';sound.setAttribute('aria-label','Ativar som');
+  const sync=()=>{const a=window.__ksnd;sound.setAttribute('aria-pressed',String(!!a?.enabled));sound.setAttribute('aria-label',a?.enabled?'Desligar som':'Ativar som');};
+  sound.addEventListener('click',()=>{const a=window.__ksnd;if(!a)return;if(a.ctx?.state!=='running'){a.setEnabled(true);a.unlock();}else a.toggle();sync();});
+  document.body.append(button,menu,sound);button.addEventListener('click',()=>menu.showModal());menu.querySelector('button').addEventListener('click',()=>menu.close());
+  document.addEventListener('wheel',e=>{if(menu.open){e.stopImmediatePropagation();return;}window.__ksnd?.unlock();},{capture:true,passive:true});
+  document.documentElement.lang='pt-BR';sync();
  };
  document.readyState==='loading'?document.addEventListener('DOMContentLoaded',mount,{once:true}):mount();
 }
-
-fetch('/set77/copy.json').then(r=>r.json()).then(dictionary=>{
- Object.assign(dictionary,{ONE:'UM',STROKE:'GESTO',FRAME:'QUADRO'});
- const translateNode=node=>{
-  if(node.nodeType!==Node.TEXT_NODE||!node.parentElement||node.parentElement.closest('script,style,textarea,input'))return;
-  const raw=node.nodeValue,trim=raw.trim();if(!trim)return;
-  let value=dictionary[trim]??trim.replace(/KINORIA|Kinoria/g,'SET77 LABS');
-  if(value!==trim)node.nodeValue=raw.replace(trim,value);
- };
- const scan=node=>{if(node.nodeType===Node.TEXT_NODE){translateNode(node);return;}const walk=document.createTreeWalker(node,NodeFilter.SHOW_TEXT);while(walk.nextNode())translateNode(walk.currentNode);};
- scan(document.body);
- new MutationObserver(records=>{for(const r of records){if(r.type==='characterData')translateNode(r.target);else for(const node of r.addedNodes)scan(node);}}).observe(document.body,{childList:true,subtree:true,characterData:true});
-}).catch(()=>{});

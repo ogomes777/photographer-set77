@@ -20,59 +20,7 @@
     },
     {
       "source": "/about",
-      "destination": "/pedro-masson.html"
-    },
-    {
-      "source": "/luz",
-      "destination": "/luz.html"
-    },
-    {
-      "source": "/instante",
-      "destination": "/instante.html"
-    },
-    {
-      "source": "/manifesto",
-      "destination": "/manifesto.html"
-    },
-    {
-      "source": "/camera",
-      "destination": "/camera.html"
-    },
-    {
-      "source": "/trabalhos",
-      "destination": "/trabalhos.html"
-    },
-    {
-      "source": "/historia",
-      "destination": "/historia.html"
-    },
-    {
-      "source": "/pedro-masson",
-      "destination": "/pedro-masson.html"
-    },
-    {
-      "source": "/minhas-fotos",
-      "destination": "/minhas-fotos.html"
-    },
-    {
-      "source": "/orcamento",
-      "destination": "/orcamento.html"
-    },
-    {
-      "source": "/servicos",
-      "destination": "/servicos.html"
-    },
-    {
-      "source": "/creditos",
-      "destination": "/creditos.html"
-    },
-    {
-      "source": "/resgatar",
-      "destination": "/resgatar.html"
-    },
-    {
-      "source": "/eventos",
-      "destination": "/eventos.html"
+      "destination": "/bench/film_bench.html"
     }
   ],
   "headers": [
@@ -105,6 +53,73 @@
           "value": "public, max-age=31536000, immutable"
         }
       ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/luz",
+      "destination": "/details",
+      "permanent": false
+    },
+    {
+      "source": "/instante",
+      "destination": "/details",
+      "permanent": false
+    },
+    {
+      "source": "/manifesto",
+      "destination": "/about",
+      "permanent": false
+    },
+    {
+      "source": "/camera",
+      "destination": "/details",
+      "permanent": false
+    },
+    {
+      "source": "/trabalhos",
+      "destination": "/archive",
+      "permanent": false
+    },
+    {
+      "source": "/historia",
+      "destination": "/about",
+      "permanent": false
+    },
+    {
+      "source": "/pedro-masson",
+      "destination": "/about",
+      "permanent": false
+    },
+    {
+      "source": "/minhas-fotos",
+      "destination": "/details",
+      "permanent": false
+    },
+    {
+      "source": "/orcamento",
+      "destination": "/details",
+      "permanent": false
+    },
+    {
+      "source": "/servicos",
+      "destination": "/details",
+      "permanent": false
+    },
+    {
+      "source": "/creditos",
+      "destination": "/about",
+      "permanent": false
+    },
+    {
+      "source": "/resgatar",
+      "destination": "/details",
+      "permanent": false
+    },
+    {
+      "source": "/eventos",
+      "destination": "/details",
+      "permanent": false
     }
   ]
 }
