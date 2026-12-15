@@ -25,3 +25,5 @@
 @media(max-width:600px){.set-menu-open{top:14px;right:14px}.hx-body{font-size:18px!important;max-width:82vw}.hx-model,.hx-modelline{right:14px!important}.set-menu{padding:22px}.set-sound{right:14px;bottom:82px}}
 
 #aboutui-title,#aboutui-prompt,#aboutui .mab-title,#aboutui .mab-promise,#aboutui .mab-kick{color:#ff0033!important}
+
+.hx-spec{display:none!important}.set-sound{right:auto;left:22px}.hx-body .hx-w{white-space:nowrap!important}.hx-title{word-spacing:.18em!important}.hx-body{word-spacing:.12em!important}

@@ -1,6 +1,6 @@
 """Apply SET77 presentation to a build, keeping the verified source snapshot intact."""
 from pathlib import Path
-import base64,html,json,re,shutil
+import base64,html,json,re,shutil,struct
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parent/'dist'
 COPY=json.loads((HERE/'copy.json').read_text())
@@ -33,7 +33,7 @@ for p in ROOT.rglob('*'):
    s=s.replace('Built to make every frame matter.','Luz real. Pessoas reais. Tempo real.').replace('ABOUT SET77 LABS','SOBRE SET77 LABS').replace('SELECT A PRINT','ESCOLHA UM QUADRO').replace('EST. 2026 / SEOUL / MECHANICAL CAMERA','SET77 LABS / PEDRO MASSON / FOTOGRAFIA AUTORAL')
   if p.name.startswith('heroui-'):s=s.replace('x.setAttribute("fill","#FFFFFF")','x.setAttribute("fill","#FF0033")')
  elif p.suffix=='.html':
-  s=s.replace('<html lang="en">','<html lang="pt-BR">')
+  s=s.replace('<html lang="en">','<html lang="pt-BR" translate="no" class="notranslate">')
   s=re.sub(r'<title>[\s\S]*?</title>','<title>PHOTOGRAPHER 7 — Pedro Masson | SET77 LABS</title>',s,flags=re.I)
   s=re.sub(r'(<meta[^>]+(?:property|name)=["\x27](?:og:title|twitter:title)["\x27][^>]+content=)["\x27][^"\x27]*["\x27]',r'\1"PHOTOGRAPHER 7 — SET77 LABS"',s,flags=re.I)
   s=re.sub(r'(>\s*)KINORIA(\s*<)',r'\1PHOTOGRAPHER 7\2',s)
@@ -70,3 +70,19 @@ s=re.sub(r'<svg class="fmark"[\s\S]*?</svg>','<svg class="fmark" viewBox="0 0 60
 p.write_text(s)
 (ROOT/'favicon.svg').write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="10" fill="#080808"/><path d="M16 17h34L30 49H17l20-23H16z" fill="#ed1838"/></svg>')
 print(f'SET77 identity applied to {count} files; native About preserved')
+
+# Generate brand-owned film labels without modifying the captured source files.
+labels=json.loads((HERE/'labels.json').read_text())
+for name,data in labels.items():
+ if name.startswith('__'):continue
+ p=ROOT/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(base64.b64decode(data))
+for p in ROOT.rglob('*.glb'):
+ if 'film_cartridge' not in p.name:continue
+ raw=p.read_bytes();length=struct.unpack_from('<I',raw,12)[0];doc=json.loads(raw[20:20+length]);start=28+length;binary=bytearray(raw[start:])
+ changed=False
+ for img in doc.get('images',[]):
+  if 'label' not in img.get('name','') or 'basecolor' not in img.get('name',''):continue
+  data=base64.b64decode(labels['__film_embedded__']);binary.extend(b'\0'*((-len(binary))%4));view=doc['bufferViews'][img['bufferView']];view.update(byteOffset=len(binary),byteLength=len(data));binary.extend(data);img['mimeType']='image/webp';changed=True
+ if changed:
+  binary.extend(b'\0'*((-len(binary))%4));doc['buffers'][0]['byteLength']=len(binary);j=json.dumps(doc,separators=(',',':')).encode();j+=b' '*((-len(j))%4)
+  p.write_bytes(struct.pack('<III',0x46546c67,2,28+len(j)+len(binary))+struct.pack('<II',len(j),0x4e4f534a)+j+struct.pack('<II',len(binary),0x004e4942)+binary)
