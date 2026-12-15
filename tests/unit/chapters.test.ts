@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { phraseAt, scrambleText } from '../../src/shared/motion/scramble.ts';
 import { tileMix, wallState } from '../../src/features/wall/wallTimeline.ts';
 import { nudge, spawn, step } from '../../src/features/closing/canisters.ts';
+import { cameraState } from '../../src/features/camera/cameraTimeline.ts';
 import { chaptersCopy } from '../../src/content/chapters-copy.ts';
 import { ritualCopy } from '../../src/content/ritual-copy.ts';
 import { copy } from '../../src/content/copy.ts';
@@ -61,6 +62,23 @@ describe('wallState', () => {
   });
 });
 
+describe('cameraState', () => {
+  it('enters, names the parts in order, faces the viewer and dives into the lens', () => {
+    const a = cameraState(0), mid = cameraState(0.6), face = cameraState(0.84), end = cameraState(1);
+    expect(a.modelZ).toBeLessThan(-2);
+    expect(mid.modelZ).toBe(0);
+    expect(mid.rows.every((r) => r > 0.9)).toBe(true);
+    expect(mid.side).toBeGreaterThan(0.99); // frame makes room for the rows
+    expect(cameraState(0.1).side).toBe(0);
+    expect(face.side).toBeLessThan(0.01); // and gives the centre back to face the viewer
+    expect(cameraState(0.3).rows[0]).toBeGreaterThan(cameraState(0.3).rows[3]!);
+    expect(face.rotY).toBeCloseTo(0, 5);
+    expect(end.camZ).toBeLessThan(1);
+    expect(end.black).toBe(1);
+    expect(cameraState(0.4)).toEqual(cameraState(0.4));
+  });
+});
+
 describe('canister physics', () => {
   it('drops, settles on the floor and stays inside the stage', () => {
     const b = spawn(9, 1000);
@@ -94,7 +112,7 @@ describe('chapters copy', () => {
     const pt = copy.pt, r = Object.fromEntries(chaptersCopy.pt.rail.items.map(([id, n]) => [id, n]));
     expect([r.filme, r.arquivo, r.historia, r.fotografo, r.registro, r.orcamento]).toEqual([pt.ch01.n, pt.ch04.n, pt.ch05.n, pt.ch06.n, pt.ch07.n, pt.ch08.n]);
     expect(ritualCopy.pt.eyebrow.startsWith(r.ritual!)).toBe(true);
-    for (const [k, id] of [['statement', 'manifesto'], ['wall', 'parede'], ['credits', 'creditos']] as const) expect(chaptersCopy.pt[k].eyebrow.startsWith(r[id]!)).toBe(true);
+    for (const [k, id] of [['statement', 'manifesto'], ['camera', 'camera'], ['wall', 'parede'], ['credits', 'creditos']] as const) expect(chaptersCopy.pt[k].eyebrow.startsWith(r[id]!)).toBe(true);
   });
   it('pt and en have the same shape and rail ids', () => {
     expect(chaptersCopy.en.rail.items.map(([id, n]) => id + n)).toEqual(chaptersCopy.pt.rail.items.map(([id, n]) => id + n));

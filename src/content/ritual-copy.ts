@@ -2,7 +2,7 @@
 // PT is primary; EN is a draft pending review. Pending Pedro Masson's approval like the rest of the site copy.
 
 const pt = {
-  eyebrow: '05 — O ritual',
+  eyebrow: '06 — O ritual',
   title: 'Quatro quadros. Nenhum de volta.',
   lead: 'Antes de disparar, Pedro olha. Este visor é um ensaio desse gesto: enquadre, foque e exponha quatro quadros. O resultado só aparece depois do escuro.',
   skip: 'Pular o ritual',
@@ -49,7 +49,7 @@ const pt = {
 export type RitualCopy = typeof pt;
 
 const en: RitualCopy = {
-  eyebrow: '05 — The ritual',
+  eyebrow: '06 — The ritual',
   title: 'Four frames. None come back.',
   lead: 'Before he shoots, Pedro looks. This viewfinder rehearses that gesture: frame, focus and expose four frames. The result only shows up after the dark.',
   skip: 'Skip the ritual',

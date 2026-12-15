@@ -30,7 +30,9 @@ export function softwareRenderer(): boolean {
       if (name) cached = SOFTWARE.test(name);
     }
   } catch { /* no WebGL: callers check webglAvailable() separately */ }
-  return cached ?? false;
+  // Undetermined (no probe context, or a renderer that will not say its name): stay lite. Not cached, so a
+  // later scene that does own a context can still prove hardware through noteRenderer().
+  return cached ?? true;
 }
 
 export function qualityOverride(): 'high' | 'lite' | null {

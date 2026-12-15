@@ -364,11 +364,18 @@ export class LensScene {
   }
 }
 
+let webglCached: boolean | null = null;
+/** Probes once per page and gives the probe context back: on a software rasteriser every extra live context
+ *  is a frame-stall risk (R-KIN-2), and later chapters ask the same question. */
 export function webglAvailable(): boolean {
+  if (webglCached !== null) return webglCached;
   try {
     const c = document.createElement('canvas');
-    return !!(c.getContext('webgl2') || c.getContext('webgl'));
+    const gl = (c.getContext('webgl2') ?? c.getContext('webgl')) as WebGLRenderingContext | null;
+    webglCached = !!gl;
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
   } catch {
-    return false;
+    webglCached = false;
   }
+  return webglCached;
 }

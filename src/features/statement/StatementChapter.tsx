@@ -11,6 +11,7 @@ import { phraseAt } from '../../shared/motion/scramble.ts';
 import { useMedia, usePrefersReducedMotion } from '../../shared/ui/usePrefersReducedMotion.ts';
 import { paintBokeh } from '../story/optics/bokehPlate.ts';
 import { useChaptersCopy } from '../intro/useChaptersCopy.ts';
+import { observeNear } from '../../shared/ui/observeNear.ts';
 
 export function StatementChapter() {
   const t = useChaptersCopy().statement;
@@ -75,14 +76,13 @@ export function StatementChapter() {
     });
     const onScroll = () => { read(); clock.wake(); };
     // re-measure on entry too: content above may have changed height since the last measure
-    const io = new IntersectionObserver(([e]) => { visible = !!e?.isIntersecting; if (visible) { measure(); read(); clock.wake(); } }, { rootMargin: '100px 0px' });
-    io.observe(el);
+    const stopNear = observeNear(el, 100, (n) => { visible = n; if (visible) { measure(); read(); clock.wake(); } });
     const ro = new ResizeObserver(() => { measure(); read(); clock.wake(); });
     ro.observe(el);
     ro.observe(document.body); // any height change above moves this chapter's top
     window.addEventListener('scroll', onScroll, { passive: true });
     measure(); read(); clock.wake();
-    return () => { clock.dispose(); io.disconnect(); ro.disconnect(); window.removeEventListener('scroll', onScroll); };
+    return () => { clock.dispose(); stopNear(); ro.disconnect(); window.removeEventListener('scroll', onScroll); };
   }, [reduced, finePointer, t.phrases]);
 
   if (reduced) {

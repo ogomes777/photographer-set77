@@ -5,6 +5,7 @@
  */
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useRitualCopy } from './useRitualCopy.ts';
+import { observeNear } from '../../shared/ui/observeNear.ts';
 
 const RitualStage = lazy(() => import('./RitualStage.tsx'));
 
@@ -16,10 +17,7 @@ export function RitualChapter() {
   useEffect(() => {
     const el = ref.current;
     if (!el || near) return;
-    if (!('IntersectionObserver' in window)) { setNear(true); return; }
-    const io = new IntersectionObserver(([e]) => { if (e?.isIntersecting) { setNear(true); io.disconnect(); } }, { rootMargin: '600px 0px' });
-    io.observe(el);
-    return () => io.disconnect();
+    return observeNear(el, 600, (n) => { if (n) setNear(true); });
   }, [near]);
 
   return (

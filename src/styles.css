@@ -211,3 +211,14 @@ body { font-family: var(--font-sans); font-size: clamp(16px, 1.05vw + 10px, 19px
 .closing-wordmark > span { display: inline-block; }
 .closing-wordmark sup { font-size: 0.22em; vertical-align: 2.6em; letter-spacing: 0; font-weight: 500; }
 #manifesto, #parede, #creditos { scroll-margin-top: 0; }
+
+/* 05 · A câmera */
+.camera-sentence { line-height: 1.02; }
+.camera-inline { display: inline-block; width: 1.9em; height: 0.82em; vertical-align: -0.06em; border-radius: 0.14em; margin-inline: 0.06em; background: #140d0b; }
+.camera-rows { display: grid; }
+/* every rule belongs to a row, so no line is left behind when the rows fade */
+.camera-rows li { display: grid; grid-template-columns: 7.5rem 1fr; gap: 1rem; padding: 12px 0; border-top: 1px solid var(--color-line); font-size: 15px; will-change: transform, opacity; }
+.camera-rows li:last-child { border-bottom: 1px solid var(--color-line); }
+.camera-rows li span:first-child { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--color-ash); padding-top: 3px; }
+.camera-glow { position: absolute; inset: 0; background: radial-gradient(45% 55% at 50% 55%, rgb(255 180 107 / 0.09), transparent 70%); }
+.camera-loading { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 12px; letter-spacing: 0.24em; color: var(--color-ash); }

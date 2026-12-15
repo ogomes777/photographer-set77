@@ -1,0 +1,6 @@
+Camera 01 — Poly Haven (https://polyhaven.com/a/Camera_01)
+Author: Rajil Jose Macatangay
+License: CC0 1.0 Universal (public domain dedication) — https://polyhaven.com/license
+Downloaded 2026-12-15 from the Poly Haven API (2k glTF + jpg textures).
+Changes: strap node removed (glTF-Transform prune); third-party maker engravings on the lens ring and the body plate replaced by own lettering ("PHOTOGRAPHER SET 1:1.4/50 77", "PS - 77", "SET77 LABS") in the colour, normal and ORM maps; normal and ORM maps resized to 1024; JPEG q84.
+Not Pedro Masson's equipment; used as a 3D study prop, labelled on the page.

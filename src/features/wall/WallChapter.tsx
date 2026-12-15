@@ -12,6 +12,7 @@ import { liteTier } from '../../shared/ui/gpuTier.ts';
 import { useRitualCopy } from '../ritual/useRitualCopy.ts';
 import { useChaptersCopy } from '../intro/useChaptersCopy.ts';
 import { wallState } from './wallTimeline.ts';
+import { observeNear } from '../../shared/ui/observeNear.ts';
 
 type Mode = 'idle' | 'webgl' | 'static';
 
@@ -38,10 +39,9 @@ export function WallChapter() {
     if (!el || plates.length) return;
     let alive = true;
     const go = () => import('../ritual/scenes.ts').then((m) => m.preparePlates(() => {})).then((p) => { if (alive) setPlates(p); }, () => {});
-    if (!('IntersectionObserver' in window)) { go(); return () => { alive = false; }; }
-    const io = new IntersectionObserver(([e]) => { if (e?.isIntersecting) { io.disconnect(); go(); } }, { rootMargin: '900px 0px' });
-    io.observe(el);
-    return () => { alive = false; io.disconnect(); };
+    let started = false;
+    const stop = observeNear(el, 900, (n) => { if (n && !started) { started = true; go(); } });
+    return () => { alive = false; stop(); };
   }, [plates.length]);
 
   useEffect(() => {
@@ -55,7 +55,7 @@ export function WallChapter() {
     (async () => {
       const [{ WallScene }, { webglAvailable }] = await Promise.all([import('./WallScene.ts'), import('../story/optics/LensScene.ts')]);
       if (disposed) return;
-      if (!webglAvailable() || liteTier()) { setMode('static'); return; }
+      if (liteTier() || !webglAvailable()) { setMode('static'); return; }
       try { scene = wide ? new WallScene(cv, plates, 24, 14) : new WallScene(cv, plates, 14, 9); } catch { setMode('static'); return; }
       const stage = cv.parentElement!;
       let top = 0, height = 1, vh = window.innerHeight, target = 0, current = 0, visible = true, lastDot = -1;
@@ -76,13 +76,12 @@ export function WallChapter() {
         return current !== target;
       });
       const onScroll = () => { read(); clock.wake(); };
-      const io = new IntersectionObserver(([e]) => { visible = !!e?.isIntersecting; if (visible) { measure(); read(); clock.wake(); } }, { rootMargin: '100px 0px' });
-      io.observe(el);
+      const stopNear = observeNear(el, 100, (n) => { visible = n; if (visible) { measure(); read(); clock.wake(); } });
       const ro = new ResizeObserver(() => { measure(); read(); draw(); });
       ro.observe(stage);
       ro.observe(document.body); // a height change above moves this chapter's top
       window.addEventListener('scroll', onScroll, { passive: true });
-      cleanups.push(() => { io.disconnect(); ro.disconnect(); window.removeEventListener('scroll', onScroll); });
+      cleanups.push(() => { stopNear(); ro.disconnect(); window.removeEventListener('scroll', onScroll); });
       measure(); read(); current = target; draw();
       setMode('webgl');
     })();
