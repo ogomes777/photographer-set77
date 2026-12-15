@@ -9,8 +9,8 @@
       "missing": []
     },
     {
-      "table": "assets/hero/bake/frames.json",
-      "expected": 146,
+      "table": "bench/assets/bench/seq_glide/frames.json",
+      "expected": 180,
       "missing": []
     },
     {
@@ -19,8 +19,8 @@
       "missing": []
     },
     {
-      "table": "bench/assets/bench/seq_glide/frames.json",
-      "expected": 180,
+      "table": "assets/hero/bake/frames.json",
+      "expected": 146,
       "missing": []
     },
     {
