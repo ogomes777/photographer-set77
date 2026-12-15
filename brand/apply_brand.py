@@ -26,9 +26,10 @@ for p in ROOT.rglob('*'):
   if 'sound' in p.name:
    s=s.replace('["pointerdown","keydown","touchend"]','["pointerdown","keydown","touchend","wheel"]')
   if p.parent.name=='assets' and p.parent.parent.name=='about':
+   s=s.replace('ABOUT KINORIA','SOBRE SET77 LABS')
    s=s.replace('>ABOUT<i','>SOBRE<i').replace('>KINORIA<i','>SET77 LABS<i')
    s=re.sub(r'i\("#footer \.f-rmid",`[^`]*`\)', 'i("#footer .f-rmid",`Luz real. Pessoas reais. Tempo real.`)',s)
-   s=re.sub(r'i\("#footer \.fq-l",`[^`]*`\)', 'i("#footer .fq-l",`Cada imagem começa com um olhar. Fotografia autoral da SET77 LABS.`)',s)
+   s=re.sub(r'i\("#footer \.fq-l",`[^`]*`\)', 'i("#footer .fq-l",`Fotografia autoral da SET77 LABS.`)',s)
    s=s.replace('bench_props_small_1k_webp','bench_props_small_webp')
    s=s.replace('Built to make every frame matter.','Luz real. Pessoas reais. Tempo real.').replace('ABOUT SET77 LABS','SOBRE SET77 LABS').replace('SELECT A PRINT','ESCOLHA UM QUADRO').replace('EST. 2026 / SEOUL / MECHANICAL CAMERA','SET77 LABS / PEDRO MASSON / FOTOGRAFIA AUTORAL')
   if p.name.startswith('heroui-'):s=s.replace('x.setAttribute("fill","#FFFFFF")','x.setAttribute("fill","#FF0033")')
@@ -62,7 +63,7 @@ for name in ['theme.css','runtime.js','copy.json']:shutil.copyfile(HERE/name,ass
 for name in ['about-copy-plain.md','about-copy.md','about-copy-v1.md']:
  shutil.copyfile(HERE/'about.md',ROOT/'about'/name)
 p=ROOT/'about/bench.html';s=p.read_text()
-contents={'f-lab':'AUTORIA','f-name':'SET77 LABS · Ramon Gomes · Pedro Masson','f-role':'FOTÓGRAFO<br>Pedro Masson','f-avail':'DISPONÍVEL PARA PROJETOS','f-spec':'Fotografia / Direção criativa / Narrativas visuais<br>PHOTOGRAPHER 7 — SET77 LABS','f-rbig':'PHOTOGRAPHER 7 — SET77 LABS','f-solo':'RAMON GOMES · PEDRO MASSON','f-rmid':'Luz real. Pessoas reais. Tempo real.','f-seoul':'© 2026 SET77 LABS','fq-l':'Cada imagem começa com um olhar. Fotografia autoral da SET77 LABS.','fq-r':'Retratos, eventos e marcas. Vamos criar o próximo frame?'}
+contents={'f-lab':'AUTORIA','f-name':'SET77 LABS · Ramon Gomes · Pedro Masson','f-role':'FOTÓGRAFO<br>Pedro Masson','f-avail':'DISPONÍVEL PARA PROJETOS','f-spec':'Fotografia / Direção criativa / Narrativas visuais<br>PHOTOGRAPHER 7 — SET77 LABS','f-rbig':'PHOTOGRAPHER 7 — SET77 LABS','f-solo':'RAMON GOMES · PEDRO MASSON','f-rmid':'Luz real. Pessoas reais. Tempo real.','f-seoul':'© 2026 SET77 LABS','fq-l':'Fotografia autoral da SET77 LABS.','fq-r':'Retratos, eventos e marcas. Vamos criar o próximo frame?'}
 for cls,value in contents.items():
  s=re.sub(r'(<div class="[^"]*\b'+cls+r'"[^>]*>)[\s\S]*?(</div>)',lambda m:m[1]+value+m[2],s)
 s=re.sub(r'<div class="t f-cts">[\s\S]*?</div>','<div class="t f-cts"><a href="https://www.instagram.com/pedromassonn/" target="_top">@PEDROMASSONN ↗</a></div>',s)
