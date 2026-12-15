@@ -30,7 +30,7 @@ function drawCanister(g: CanvasRenderingContext2D, b: Body) {
   g.fillStyle = '#b61f2c';
   g.fillRect(-w / 2, -r * 0.34, w, r * 0.68);
   g.fillStyle = '#efede8';
-  g.font = `600 ${Math.round(r * 0.36)}px "Inter Variable", system-ui, sans-serif`;
+  g.font = `600 ${Math.round(r * 0.36)}px "Archivo Variable", system-ui, sans-serif`;
   g.textAlign = 'center'; g.textBaseline = 'middle';
   g.fillText('PS·36', 0, r * 0.02);
   g.restore();

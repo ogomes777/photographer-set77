@@ -118,7 +118,7 @@ export function engravingTexture(outer: number, textRadius: number, label: strin
   ctx.fillRect(0, 0, size, size);
   const cx = size / 2;
   const rPx = (textRadius / outer) * (size / 2);
-  ctx.font = `${Math.round(size * 0.022)}px "Inter Variable", system-ui, sans-serif`;
+  ctx.font = `${Math.round(size * 0.022)}px "Archivo Variable", system-ui, sans-serif`;
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'center';
   const chars = [...label];

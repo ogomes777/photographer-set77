@@ -8,7 +8,7 @@ loop_hand_scan_ktx2.glb (1.42 MB) + loop_hand_scan_thickness.json,kinoria.studio
 9 texturas KTX2 (blob; 4.87 MB),kinoria.studio,textura,proprietario,rede,nao baixar nem usar,—
 assets/hero/bake (147 WebP) gesture (73) finder (7) plate (3) flow_field.webp,kinoria.studio,imagem/sequencia,proprietario,rede,nao baixar nem usar,—
 sound/v2 (11 wav + 30 mp3),kinoria.studio,audio,proprietario,rede (nomes de arquivo),nao baixar nem usar,o slice nao tem som; nomes so como vocabulario de estudo
-Archivo Variable woff2,kinoria.studio (auto-hospedada),fonte,SIL OFL 1.1 (Archivo da Omnibus-Type) — licenca do upstream nao verificada no site,document.fonts,nao usada,mantemos Inter Variable e Instrument Serif (OFL) ja aprovadas
+Archivo Variable woff2,kinoria.studio (auto-hospedada) — a mesma familia,fonte,SIL OFL 1.1 (Archivo da Omnibus-Type),LICENSE do pacote @fontsource-variable/archivo 5.3.1,usada desde 2026-12-15 (pedido do usuario),instalada pelo npm (@fontsource-variable/archivo); nenhum arquivo baixado do site da referencia; substitui Inter
 wordmark KINORIA (svg/png) e fita FWA,kinoria.studio,marca,proprietario,rede,proibido,nenhuma marca de terceiro no produto
 copy (ONLY A CAMERA; ZERO EXPOSURES…; THIS ROLL IS FOUR SHOTS…),kinoria.studio,texto,proprietario,texto visivel,proibido reutilizar,copy propria em src/content/ritual-copy.ts
 addons/kinoria/evidence/reference.mp4 (832x464),gravacao do operador (REF-008),video de estudo,uso interno de estudo,MANIFEST sha256,nao publicar (gitignored),nao e master 4K
