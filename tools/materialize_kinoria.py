@@ -1,4 +1,4 @@
-"""Restore exactly the captured public resources from their verified URLs."""
+"""Restore the captured public resources and verify every SHA-256 before use."""
 import concurrent.futures,hashlib,json,pathlib,urllib.request,time
 ROOT=pathlib.Path(__file__).resolve().parents[1]/'lab/kinoria'
 manifest=json.loads((ROOT/'capture-manifest.json').read_text())

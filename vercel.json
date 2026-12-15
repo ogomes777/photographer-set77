@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "node --version",
-  "buildCommand": "node tools/build_kinoria.mjs",
+  "buildCommand": "python3 tools/materialize_kinoria.py && node tools/build_kinoria.mjs",
   "outputDirectory": "dist",
   "trailingSlash": false,
   "rewrites": [
