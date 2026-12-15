@@ -4,6 +4,8 @@
  * Rule (CLAUDE.md): no invented clients, cases, prices, metrics, testimonials or results.
  */
 export type Locale = 'pt' | 'en';
+/** Values accepted by POST /api/quotes (server/quotes.ts). Labels are localized; values never are. */
+export type QuoteKind = 'retrato' | 'evento' | 'marca' | 'editorial' | 'outro';
 
 const pt = {
   meta: {
@@ -26,7 +28,7 @@ const pt = {
     intro: 'O acervo abre por projeto. Só entram aqui categorias com material próprio e autorizado.',
     filters: ['Retratos', 'Eventos', 'Marcas', 'Editorial'],
     curating: 'Em curadoria',
-    prev: 'Projeto anterior', next: 'Próximo projeto', open: 'Abrir projeto',
+    prev: 'Projeto anterior', next: 'Próximo projeto', open: 'Abrir projeto', frames: 'Quadros do arquivo',
   },
   ch05: { n: '05', label: 'A história', title: 'Cada história tem seu próprio ritmo.', cta: 'Ver o projeto' },
   ch06: {
@@ -58,8 +60,11 @@ const pt = {
     title: 'Solicitar orçamento', name: 'Nome', contact: 'E-mail ou WhatsApp', kind: 'Tipo de trabalho', date: 'Data (se houver)', city: 'Cidade', context: 'Conte um pouco do projeto',
     consent: 'Autorizo o contato para responder a este pedido. Meus dados não serão usados para marketing.',
     send: 'Enviar pedido', sending: 'Enviando…', ok: 'Pedido recebido. Você terá resposta pelo contato informado.', error: 'Não foi possível enviar agora. Tente de novo em instantes.',
+    kinds: [['retrato', 'Retratos'], ['evento', 'Eventos'], ['marca', 'Marcas'], ['editorial', 'Editorial'], ['outro', 'Outro']] as [QuoteKind, string][],
   },
   footer: { rights: 'Todos os direitos reservados.', privacy: 'Privacidade', lab: 'Laboratório — versão de desenvolvimento' },
+  shell: { home: 'PHOTOGRAPHER SET — início', mainNav: 'Principal', categories: 'Categorias', carousel: 'carrossel', webglFallback: 'WebGL indisponível — pôster estático', process: 'Processo', back: 'Voltar' },
+  notFound: { title: 'Página não encontrada', eyebrow: '404', heading: 'Fora de quadro.', back: 'Voltar ao início' },
   gaps: {
     footage: 'Filmagem live-action pendente (shots A–C)',
     photo: 'Estudo procedural de bokeh — não é fotografia do portfólio',
@@ -85,7 +90,7 @@ const en: Copy = {
   ch03: { n: '03', label: 'The moment', title: 'One look. Endless stories.' },
   ch04: {
     n: '04', label: 'The archive', title: 'Selected work', intro: 'The archive opens by project. Only categories with own, authorised material appear here.',
-    filters: ['Portraits', 'Events', 'Brands', 'Editorial'], curating: 'In curation', prev: 'Previous project', next: 'Next project', open: 'Open project',
+    filters: ['Portraits', 'Events', 'Brands', 'Editorial'], curating: 'In curation', prev: 'Previous project', next: 'Next project', open: 'Open project', frames: 'Archive frames',
   },
   ch05: { n: '05', label: 'The story', title: 'Every story keeps its own rhythm.', cta: 'See the project' },
   ch06: { n: '06', label: 'The photographer', title: 'Pedro Masson.', subtitle: 'Photography that really happens.', body: 'Photographer from Araxá, Minas Gerais, Brazil. He photographs people, events and brands with controlled light and a quiet presence.' },
@@ -109,8 +114,11 @@ const en: Copy = {
     title: 'Request a quote', name: 'Name', contact: 'Email or WhatsApp', kind: 'Type of work', date: 'Date (if any)', city: 'City', context: 'Tell us about the project',
     consent: 'I agree to be contacted about this request. My data will not be used for marketing.',
     send: 'Send request', sending: 'Sending…', ok: 'Request received. We will reply through the contact you gave.', error: 'Could not send right now. Please try again shortly.',
+    kinds: [['retrato', 'Portraits'], ['evento', 'Events'], ['marca', 'Brands'], ['editorial', 'Editorial'], ['outro', 'Other']],
   },
   footer: { rights: 'All rights reserved.', privacy: 'Privacy', lab: 'Lab — development build' },
+  shell: { home: 'PHOTOGRAPHER SET — home', mainNav: 'Main', categories: 'Categories', carousel: 'carousel', webglFallback: 'WebGL unavailable — static poster', process: 'Process', back: 'Back' },
+  notFound: { title: 'Page not found', eyebrow: '404', heading: 'Out of frame.', back: 'Back to the start' },
   gaps: { footage: 'Live-action footage pending (shots A–C)', photo: 'Procedural bokeh study — not a portfolio photograph', portrait: 'Portrait of Pedro pending (shot H)', copy: 'Copy pending Pedro’s approval' },
 };
 

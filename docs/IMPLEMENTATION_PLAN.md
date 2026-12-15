@@ -37,6 +37,8 @@ Os gates G0–G6 seguem `docs/08-ROADMAP.md`. A coluna "Dono" indica o contrato 
 **Dependência:** footage A–C para o cap. 01.
 
 ### Fase 2 — Portfólio, SEO e EN
+- **Feito (2026-12-15):** pré-render por rota/idioma, metadados, JSON-LD mínimo, sitemap condicionado a `SITE_ORIGIN`, imagem social própria, EN completo em todas as superfícies públicas, formulário de orçamento corrigido.
+- **Pendente:** portfólio com fotos próprias; revisão do EN; domínio.
 - **Arquivos:** `src/features/archive/*`, `src/features/project/*`, `src/shared/i18n/*`, `public/robots.txt`, sitemap.
 - **Donos:** spatial-gallery, copywriter, frontend-architect.
 - **Dependências:**
@@ -80,6 +82,8 @@ Os gates G0–G6 seguem `docs/08-ROADMAP.md`. A coluna "Dono" indica o contrato 
 | LEGAL | Termos, política de privacidade e LGPD; consentimento de imagem em eventos | jurídico |
 | CONTENT | Bio, contatos, serviços e preços reais | proprietário |
 | DEPLOY | Autorização para preview e produção | proprietário |
+| DOMAIN | Domínio público definitivo; o build lê `SITE_ORIGIN` para canonical, hreflang, OG e sitemap | proprietário |
+| EN-REVIEW | Revisão humana do inglês (hoje rascunho semântico) | proprietário / tradutor |
 
 ## Riscos técnicos
 | Risco | Mitigação |

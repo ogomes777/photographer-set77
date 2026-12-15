@@ -134,7 +134,14 @@ function QuoteForm() {
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
-    const data = Object.fromEntries(new FormData(form).entries());
+    const f = new FormData(form);
+    const text = (k: string) => String(f.get(k) ?? '').trim();
+    // explicit payload in the server's contract (server/quotes.ts) — never the raw form field names
+    const data = {
+      name: text('name'), contact: text('contact'), kind: text('kind'),
+      wantedOn: text('wantedOn'), city: text('city') || undefined, message: text('message') || undefined,
+      consent: f.get('consent') === 'yes', website: text('website') || undefined,
+    };
     setState('sending');
     try {
       const res = await fetch('/api/quotes', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });
@@ -154,12 +161,12 @@ function QuoteForm() {
         <label className="grid gap-1.5 text-sm">{t.kind}
           <select className="field" name="kind" required defaultValue="">
             <option value="" disabled>—</option>
-            <option>Retratos</option><option>Eventos</option><option>Marcas</option><option>Editorial</option><option>Outro</option>
+            {t.kinds.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
         </label>
-        <label className="grid gap-1.5 text-sm">{t.date}<input className="field" name="date" type="date" /></label>
+        <label className="grid gap-1.5 text-sm">{t.date}<input className="field" name="wantedOn" type="date" /></label>
         <label className="grid gap-1.5 text-sm sm:col-span-2">{t.city}<input className="field" name="city" maxLength={80} autoComplete="address-level2" /></label>
-        <label className="grid gap-1.5 text-sm sm:col-span-2">{t.context}<textarea className="field min-h-28" name="context" maxLength={1200} /></label>
+        <label className="grid gap-1.5 text-sm sm:col-span-2">{t.context}<textarea className="field min-h-28" name="message" maxLength={1200} /></label>
       </div>
       {/* honeypot — hidden from people and assistive tech */}
       <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden"><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>

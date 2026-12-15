@@ -27,21 +27,19 @@ export default function ProjectPage() {
         <div style={{ viewTransitionName: 'project-frame' }} className="grain relative grid aspect-[16/9] place-items-center overflow-hidden rounded-[14px] bg-[radial-gradient(circle_at_50%_40%,#1c0b0e,#070708_70%)]">
           <LensPoster className="w-[min(46vw,420px)]" />
         </div>
-        <figcaption className="mt-3 text-sm text-ash">Poster vetorial da lente procedural · {project.rights}</figcaption>
+        <figcaption className="mt-3 text-sm text-ash">{[project.caption?.[locale], project.rights?.[locale]].filter(Boolean).join(' · ')}</figcaption>
       </figure>
-      <section className="gutter mt-20 grid gap-10 md:grid-cols-3" aria-label="Processo">
-        {[
-          ['Contexto', 'O kit de produção não trazia filmagem nem fotografias autorais aprovadas. Em vez de usar imagens de terceiros, a passagem pela lente foi construída como um objeto óptico próprio.'],
-          ['Abordagem', 'Elementos de vidro com superfícies esféricas, revestimento com interferência de filme fino, diafragma de nove lâminas e um feixe de luz que percorre o eixo. Uma única linha do tempo controla tudo, reversível.'],
-          ['Próximo passo', 'Substituir o estudo procedural pela fotografia hero real de Pedro (shot E) e pela filmagem live-action (shots A–C), mantendo o mesmo eixo e a mesma máscara.'],
-        ].map(([h, p]) => (
-          <div key={h}>
-            <h2 className="text-xl font-medium">{h}</h2>
-            <p className="mt-3 text-ash">{p}</p>
-          </div>
-        ))}
-      </section>
-      <p className="gutter mt-12 text-sm text-ash">{project.credits}</p>
+      {project.process && (
+        <section className="gutter mt-20 grid gap-10 md:grid-cols-3" aria-label={t.shell.process}>
+          {project.process.map((step) => (
+            <div key={step.heading.pt}>
+              <h2 className="text-xl font-medium">{step.heading[locale]}</h2>
+              <p className="mt-3 text-ash">{step.text[locale]}</p>
+            </div>
+          ))}
+        </section>
+      )}
+      {project.credits && <p className="gutter mt-12 text-sm text-ash">{project.credits[locale]}</p>}
     </article>
   );
 }

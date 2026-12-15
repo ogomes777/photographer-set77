@@ -51,6 +51,14 @@
       "license": "SIL OFL 1.1 (package.json: OFL-1.1)",
       "version": "5.3.1",
       "public": true
+    },
+    {
+      "path": "dist/og/lens-1200x630.png",
+      "kind": "imagem social (gerada no build)",
+      "author": "PHOTOGRAPHER SET (gerado no repositório)",
+      "how": "SVG próprio em scripts/seo-render.ts (mesma lente do LensPoster) rasterizado com sharp; sem texto, sem foto",
+      "license": "próprio do projeto",
+      "public": true
     }
   ],
   "synthetic_dev_media": [

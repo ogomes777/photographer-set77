@@ -5,3 +5,9 @@ Disallow: /minhas-fotos
 Disallow: /pedido/
 Disallow: /admin
 Disallow: /api/
+Disallow: /dev/
+Disallow: /en/resgatar
+Disallow: /en/entrar
+Disallow: /en/minhas-fotos
+Disallow: /en/pedido/
+Disallow: /en/admin

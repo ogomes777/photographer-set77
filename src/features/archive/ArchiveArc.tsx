@@ -12,7 +12,7 @@ import { usePrefersReducedMotion } from '../../shared/ui/usePrefersReducedMotion
 import { LensPoster } from '../story/LensPoster.tsx';
 
 export function ArchiveArc() {
-  const t = useCopy().ch04;
+  const { ch04: t, shell } = useCopy();
   const locale = useLocale();
   const lp = useLocalePath();
   const reduced = usePrefersReducedMotion();
@@ -91,8 +91,8 @@ export function ArchiveArc() {
       <div
         ref={stageRef}
         role="region"
-        aria-roledescription="carrossel"
-        aria-label={t.title}
+        aria-roledescription={shell.carousel}
+        aria-label={t.frames}
         tabIndex={0}
         className="relative mt-10 h-[min(60svh,520px)] overflow-hidden touch-pan-y select-none outline-offset-[-6px]"
         onKeyDown={(e) => { if (e.key === 'ArrowRight') { e.preventDefault(); go(active + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); go(active - 1); } }}
@@ -147,7 +147,7 @@ export function ArchiveArc() {
           );
         })}
       </div>
-      <ul className="gutter mt-2 flex flex-wrap gap-2" aria-label="Categorias">
+      <ul className="gutter mt-2 flex flex-wrap gap-2" aria-label={shell.categories}>
         {t.filters.map((f) => (
           <li key={f} className="rounded-full border border-line px-3 py-1 text-[13px] text-ash">{f} · {t.curating}</li>
         ))}

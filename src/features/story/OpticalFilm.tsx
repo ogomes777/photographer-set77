@@ -279,7 +279,7 @@ export function OpticalFilm() {
 
         <div className="pointer-events-none absolute right-[var(--gutter)] top-24 z-30 flex flex-col items-end gap-2">
           <span className="gap-label">{t.gaps.footage}</span>
-          {mode === 'fallback' && <span className="gap-label">WebGL indisponível — poster estático</span>}
+          {mode === 'fallback' && <span className="gap-label">{t.shell.webglFallback}</span>}
         </div>
         <div className="absolute bottom-8 left-[calc(var(--gutter)/2)] top-28 z-30 hidden w-px bg-line md:block" aria-hidden="true">
           <div ref={railRef} className="h-full w-full origin-top bg-ruby" style={{ transform: 'scaleY(0)' }} />

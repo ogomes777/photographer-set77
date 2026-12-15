@@ -35,10 +35,10 @@ function Header() {
   return (
     <header className={`fixed inset-x-0 top-0 z-50 transition-[background-color,backdrop-filter,height] duration-500 ${scrolled || open ? 'bg-ink/80 backdrop-blur-md' : ''}`}>
       <div className="gutter flex h-[72px] items-center justify-between gap-6">
-        <Link to={home} className="flex items-baseline gap-2 text-[15px] font-[650] tracking-[-0.02em]" aria-label="PHOTOGRAPHER SET — início">
+        <Link to={home} className="flex items-baseline gap-2 text-[15px] font-[650] tracking-[-0.02em]" aria-label={t.shell.home}>
           PHOTOGRAPHER SET<sup className="text-[9px]">™</sup>
         </Link>
-        <nav aria-label="Principal" className="hidden items-center gap-7 text-[14px] md:flex">
+        <nav aria-label={t.shell.mainNav} className="hidden items-center gap-7 text-[14px] md:flex">
           {links.map((l) => <a key={l.href} href={l.href} className="text-ash transition-colors hover:text-paper">{l.label}</a>)}
           <NavLink to={lp('/resgatar')} className="text-paper underline decoration-ruby decoration-2 underline-offset-[6px]">{t.nav.myPhotos}</NavLink>
           <Link to={swap} hrefLang={other === 'en' ? 'en' : 'pt-BR'} lang={other === 'en' ? 'en' : 'pt-BR'} className="rounded-full border border-line px-3 py-1 text-[12px] tracking-[0.12em] text-ash hover:text-paper" aria-label={t.nav.langLabel}>{t.nav.lang}</Link>
@@ -48,7 +48,7 @@ function Header() {
         </button>
       </div>
       {open && (
-        <nav id="menu-mobile" aria-label="Principal" className="gutter grid gap-1 pb-8 text-2xl md:hidden">
+        <nav id="menu-mobile" aria-label={t.shell.mainNav} className="gutter grid gap-1 pb-8 text-2xl md:hidden">
           {links.map((l) => <a key={l.href} href={l.href} className="py-2">{l.label}</a>)}
           <Link to={lp('/resgatar')} className="py-2 text-ruby-bright">{t.nav.myPhotos}</Link>
           <Link to={swap} className="py-2 text-base text-ash" aria-label={t.nav.langLabel}>{t.nav.lang}</Link>
