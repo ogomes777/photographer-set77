@@ -12,7 +12,7 @@ Os gates G0–G6 seguem `docs/08-ROADMAP.md`. A coluna "Dono" indica o contrato 
 | G2 | Capítulos com fotos reais | ⛔ bloqueado | sem mídia própria (A–C, E, H, portfólio) |
 | G3 | Fluxo comercial sandbox E2E | ✅ com simulador dev | `6a88da9`, E2E `private-flow.spec.ts`; Mercado Pago sandbox **não** testado (sem credenciais) |
 | G4 | Isolamento, revogação e privacidade | ✅ local | `rls.test.ts`, `flow.test.ts`; revisão jurídica LGPD pendente |
-| G5 | Performance, acessibilidade e preview | 🟡 parcial | axe 0 violações, reduced motion, bundle; **sem** medição em aparelho real nem preview |
+| G5 | Performance, acessibilidade e preview | 🟡 parcial — frontend estático no ar em https://photographer-set77.vercel.app (2026-12-15), sem API | axe 0 violações, reduced motion, bundle; **sem** medição em aparelho real nem preview |
 | G6 | Produção aprovada | ⛔ | requer G2, credenciais, revisão humana e autorização de deploy |
 
 ## Fases
