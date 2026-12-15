@@ -9,3 +9,5 @@ Os textos reutilizam `src/content/copy.ts`, `chapters-copy.ts` e `ritual-copy.ts
 Páginas de conteúdo geradas: luz, instante, manifesto, câmera, trabalhos, história, Pedro Masson, minhas fotos, orçamento, serviços e créditos. Eventos e resgatar usam a mesma superfície de acesso em configuração. A base preserva os caminhos técnicos originais para manter o funcionamento dos motores. A página do fotógrafo ocupa o destino About.
 
 As mídias fotográficas, os frames e a câmera da captura continuam como base de estudo. Inscrições incorporadas ao modelo e às fotografias não são editadas por substituição de texto. Não declarar que são o equipamento real ou fotografias autorais de Pedro. O ciclo completo de captura/revelação ainda precisa de verificação.
+
+Validação da prévia f2159a5: abertura com PHOTOGRAPHER 7 e copy própria renderizada, navegação para créditos pelo menu, autoria compartilhada confirmada no DOM e créditos conferidos em desktop e 390 × 844. O JavaScript gerado passou em `node --check`. A dessaturação foi limitada aos canvases do cenário para preservar o vermelho do wordmark SVG.

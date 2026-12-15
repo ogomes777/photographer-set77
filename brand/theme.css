@@ -2,7 +2,7 @@
 :root{--set-red:#ed1838;--set-ink:#f6f6f6;--set-black:#080808;--set-line:#ffffff26;color-scheme:dark}
 html{background:var(--set-black)}
 #fotd,#awwwards{display:none!important}
-#stage{filter:saturate(.22)}
+#stage canvas{filter:saturate(.22)}
 #kc,#kcur{--accent:var(--set-red)}
 ::selection{background:var(--set-red);color:white}
 .set-signature{position:fixed;z-index:99;right:30px;top:24px;display:flex;align-items:center;gap:18px;color:#fff;font:600 10px Archivo,sans-serif;letter-spacing:.16em;text-transform:uppercase;pointer-events:auto}
