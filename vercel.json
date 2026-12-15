@@ -20,7 +20,59 @@
     },
     {
       "source": "/about",
-      "destination": "/bench/film_bench.html"
+      "destination": "/pedro-masson.html"
+    },
+    {
+      "source": "/luz",
+      "destination": "/luz.html"
+    },
+    {
+      "source": "/instante",
+      "destination": "/instante.html"
+    },
+    {
+      "source": "/manifesto",
+      "destination": "/manifesto.html"
+    },
+    {
+      "source": "/camera",
+      "destination": "/camera.html"
+    },
+    {
+      "source": "/trabalhos",
+      "destination": "/trabalhos.html"
+    },
+    {
+      "source": "/historia",
+      "destination": "/historia.html"
+    },
+    {
+      "source": "/pedro-masson",
+      "destination": "/pedro-masson.html"
+    },
+    {
+      "source": "/minhas-fotos",
+      "destination": "/minhas-fotos.html"
+    },
+    {
+      "source": "/orcamento",
+      "destination": "/orcamento.html"
+    },
+    {
+      "source": "/servicos",
+      "destination": "/servicos.html"
+    },
+    {
+      "source": "/creditos",
+      "destination": "/creditos.html"
+    },
+    {
+      "source": "/resgatar",
+      "destination": "/resgatar.html"
+    },
+    {
+      "source": "/eventos",
+      "destination": "/eventos.html"
     }
   ],
   "headers": [
