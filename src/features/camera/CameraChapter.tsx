@@ -13,6 +13,7 @@ import { paintBokeh } from '../story/optics/bokehPlate.ts';
 import { useChaptersCopy } from '../intro/useChaptersCopy.ts';
 import { cameraState } from './cameraTimeline.ts';
 import { observeNear } from '../../shared/ui/observeNear.ts';
+import { cue } from '../../shared/sound/cues.ts';
 
 const MODEL = '/models/camera-01.glb';
 const POSTER = '/models/camera-01-poster.webp';
@@ -37,7 +38,7 @@ export function CameraChapter() {
     const el = section.current, cv = canvas.current;
     if (!el) return;
     if (reduced) { setMode('still'); return; }
-    let disposed = false, started = false;
+    let disposed = false, started = false, dived = false;
     let scene: import('./CameraScene.ts').CameraScene | null = null;
     const clock = new MotionClock();
     const cleanups: (() => void)[] = [];
@@ -54,6 +55,8 @@ export function CameraChapter() {
         (li as HTMLElement).style.transform = `translate3d(${(1 - v) * 28}px, 0, 0)`;
       });
       if (black.current) black.current.style.opacity = String(s.black);
+      // sound: the dive into the lens, once per pass forwards
+      if (s.black > 0.35 && !dived) { dived = true; cue('dive'); } else if (s.black < 0.05) dived = false;
     };
     const start = async () => {
       if (started) return;

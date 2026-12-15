@@ -49,7 +49,8 @@ test('C2 manifesto: words scrub forward and back to the same text; full text is 
   await expect(page.getByRole('heading', { name: /Luz real\. Pessoas reais\. Tempo real\. O resto é edição honesta\./ })).toBeAttached();
   const word = page.locator('.statement-word');
   await at(page, 'manifesto', 0.98);
-  await expect(word).toHaveText('O resto é edição honesta.');
+  // generous: under SwiftShader the first heavy lens frames can stall rAF for seconds (R-KIN-2)
+  await expect(word).toHaveText('O resto é edição honesta.', { timeout: 15_000 });
   await at(page, 'manifesto', 0.36);
   await expect.poll(() => word.textContent(), { timeout: 5000 }).toBe('Pessoas reais.');
   const forward = await word.textContent();

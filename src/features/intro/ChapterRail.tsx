@@ -4,6 +4,9 @@
  */
 import { useEffect, useState } from 'react';
 import { useChaptersCopy } from './useChaptersCopy.ts';
+import { cue, scene } from '../../shared/sound/cues.ts';
+
+const COMMERCIAL = new Set(['arquivo', 'historia', 'fotografo', 'registro', 'orcamento', 'creditos']);
 
 export function ChapterRail() {
   const t = useChaptersCopy().rail;
@@ -12,7 +15,12 @@ export function ChapterRail() {
   useEffect(() => {
     if (!('IntersectionObserver' in window)) return;
     const io = new IntersectionObserver((entries) => {
-      for (const e of entries) if (e.isIntersecting) setActive(e.target.id);
+      for (const e of entries) if (e.isIntersecting) {
+        setActive(e.target.id);
+        // sound: air through the lens between chapters; the commercial chapters are quieter
+        cue('chapter');
+        scene(COMMERCIAL.has(e.target.id) ? 'quiet' : 'film');
+      }
     }, { rootMargin: '-50% 0px -50% 0px' });
     for (const [id] of t.items) { const el = document.getElementById(id); if (el) io.observe(el); }
     return () => io.disconnect();

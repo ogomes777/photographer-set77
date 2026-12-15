@@ -13,6 +13,7 @@
  */
 import { MotionClock } from '../../shared/motion/clock.ts';
 import { FILM, applyHold, keyMove, queueTarget, stepPlayhead, travelSpeed, wheelPixels } from './filmPace.ts';
+import { cue, motion, ratchet } from '../../shared/sound/cues.ts';
 
 export interface FilmDirectorOptions {
   /** document scrollY where the film ends (native scroll below) */
@@ -31,6 +32,7 @@ export class FilmDirector {
   private y = 0;
   private target = 0;
   private lastSet = -1;
+  private carry = 0;
   private speed: number = FILM.maxSpeed;
   private travel: { to: number; id: string; el: HTMLElement | null } | null = null;
   private touch: { y: number; t: number; v: number } | null = null;
@@ -199,6 +201,11 @@ export class FilmDirector {
   private readonly tick = (dt: number) => {
     if (this.travel) this.target = this.travel.to = this.travelGoal();
     const next = stepPlayhead(this.y, this.target, dt, this.vh(), this.speed);
+    // sound: film transport follows the playhead; a ratchet click every fifth of a screen
+    motion(dt > 0 ? (Math.abs(next - this.y) / this.vh()) / (dt / 1000) : 0);
+    const r = ratchet(this.carry, next - this.y, this.vh() * 0.2);
+    this.carry = r.carry;
+    if (r.ticks > 0) cue('advance');
     if (next !== this.y) {
       this.y = next;
       window.scrollTo({ top: next, behavior: 'instant' as ScrollBehavior });
@@ -207,6 +214,7 @@ export class FilmDirector {
       if (Math.abs(this.lastSet - next) > 2) this.y = this.target = this.lastSet;
     }
     if (this.y === this.target) {
+      motion(0);
       if (this.travel) this.arrive();
       return false;
     }

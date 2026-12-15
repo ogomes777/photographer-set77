@@ -9,6 +9,7 @@ import { WallChapter } from '../features/wall/WallChapter.tsx';
 import { ClosingChapter } from '../features/closing/ClosingChapter.tsx';
 import { CameraChapter } from '../features/camera/CameraChapter.tsx';
 import { FilmGuide } from '../features/film/FilmGuide.tsx';
+import { SoundToggle } from '../shared/sound/SoundToggle.tsx';
 import { useCopy } from '../shared/i18n/i18n.tsx';
 import { useDocumentMeta } from '../shared/ui/useDocumentMeta.ts';
 
@@ -28,6 +29,7 @@ export default function Landing() {
       <IntroEyepiece />
       <ChapterRail />
       <FilmGuide />
+      <SoundToggle />
       <OpticalFilm />
       <StatementChapter />
       <CameraChapter />

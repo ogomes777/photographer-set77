@@ -13,6 +13,7 @@ import { useRitualCopy } from './useRitualCopy.ts';
 import { clamp, damp } from '../../shared/motion/motion.ts';
 import { useCopy, useLocalePath } from '../../shared/i18n/i18n.tsx';
 import { usePrefersReducedMotion } from '../../shared/ui/usePrefersReducedMotion.ts';
+import { cue, scene as soundScene } from '../../shared/sound/cues.ts';
 
 const CAPACITY = 4;
 const DEVELOP_MS = 4200;
@@ -118,6 +119,7 @@ export default function RitualStage() {
   // ── actions ─────────────────────────────────────────────────────────────────
   const loadFilm = () => {
     ritual.current.load();
+    cue('load');
     setPhase('viewfinder');
     requestAnimationFrame(() => finderRef.current?.focus());
   };
@@ -149,6 +151,7 @@ export default function RitualStage() {
     const full = left === 0;
     setPrints((p) => [...p, { id, scene: sc.id, aperture: F_STOPS[fIdxRef.current]!, url }]);
     setFlash((n) => n + 1);
+    cue('shutter');
     setAnnounce(t.finder.exposed(r.count, r.capacity) + (full ? ` ${t.finder.done}` : ''));
     if (full) {
       setPhase('exposed');
@@ -196,6 +199,11 @@ export default function RitualStage() {
   }, [phase, prints.length, t]);
 
   useEffect(() => { if (phase === 'archive') archiveHead.current?.focus(); }, [phase]);
+  // sound (off unless the visitor turned it on): the darkroom darkens the room, the prints ring when ready
+  useEffect(() => {
+    if (phase === 'developing') { soundScene('darkroom'); cue('develop'); }
+    else if (phase === 'archive') { soundScene('film'); cue('ready'); }
+  }, [phase]);
 
   const newRoll = () => {
     ritual.current.reset();
