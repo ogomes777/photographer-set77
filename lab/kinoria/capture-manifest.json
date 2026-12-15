@@ -6241,31 +6241,31 @@
     },
     {
       "path": "/models/kinoria_label_200_basecolor_2048.webp",
+      "url": "https://kinoria.studio/models/kinoria_label_200_basecolor_2048.webp",
       "bytes": 525232,
       "sha256": "441b6b84c43f51ea8b16c6ecfc3c0b43bf72a9d1e63a004342d7da1891f763f5",
-      "content_type": "image/webp",
-      "url": "https://kinoria.studio/models/kinoria_label_200_basecolor_2048.webp"
+      "content_type": "image/webp"
     },
     {
       "path": "/models/kinoria_label_200_roughness_2048.webp",
+      "url": "https://kinoria.studio/models/kinoria_label_200_roughness_2048.webp",
       "bytes": 212210,
       "sha256": "74ea883b2d5281506835079050bfeed2bf5ffadf98d4db453212a3f15b610db2",
-      "content_type": "image/webp",
-      "url": "https://kinoria.studio/models/kinoria_label_200_roughness_2048.webp"
+      "content_type": "image/webp"
     },
     {
       "path": "/models/kinoria_label_atlas_basecolor.webp",
+      "url": "https://kinoria.studio/models/kinoria_label_atlas_basecolor.webp",
       "bytes": 306126,
       "sha256": "24b8562136c159bcd6cc774168308013dfb68378ef65849125544a7d39604490",
-      "content_type": "image/webp",
-      "url": "https://kinoria.studio/models/kinoria_label_atlas_basecolor.webp"
+      "content_type": "image/webp"
     },
     {
       "path": "/models/kinoria_label_atlas_roughness.webp",
+      "url": "https://kinoria.studio/models/kinoria_label_atlas_roughness.webp",
       "bytes": 91126,
       "sha256": "2816a65fc885aeb95b47500de749ea47aa163296460ee30185b2b548aae3077a",
-      "content_type": "image/webp",
-      "url": "https://kinoria.studio/models/kinoria_label_atlas_roughness.webp"
+      "content_type": "image/webp"
     },
     {
       "path": "/models/loop_camera_premwhite_ktx2_2048.glb",
@@ -6504,6 +6504,272 @@
       "sha256": "b3fce4b85d82b48f001e058e26acffccce72a65c60e0c35bf80cc96e6b4d4cce",
       "content_type": "model/gltf-binary",
       "url": "https://kinoria.studio/models/kinoria_film_cartridge_lod25.glb"
+    },
+    {
+      "path": "/assets/details2/lens.webp",
+      "url": "https://kinoria.studio/assets/details2/lens.webp",
+      "bytes": 111034,
+      "sha256": "849bf692c4041a21c5855682d737810fee32a40a6c8215b2bcd03e90d5bf6cb1",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "/assets/details2/finder.webp",
+      "url": "https://kinoria.studio/assets/details2/finder.webp",
+      "bytes": 54104,
+      "sha256": "94aad7f6563e4158b88b55cf0475174eaca564f7825fe9b885adfbe56fe41323",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "/assets/details2/shutter.webp",
+      "url": "https://kinoria.studio/assets/details2/shutter.webp",
+      "bytes": 66244,
+      "sha256": "efdc8cbac5730134a14919148aae0d318aed70826d04e0f4993a038a8b19d568",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "/assets/details2/lever.webp",
+      "url": "https://kinoria.studio/assets/details2/lever.webp",
+      "bytes": 33566,
+      "sha256": "6feb429c2275ef197be01e92d78df8f183f9662119fe43980cad22e03fb44a87",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "/assets/details2/chamber.webp",
+      "url": "https://kinoria.studio/assets/details2/chamber.webp",
+      "bytes": 47642,
+      "sha256": "7d05cfd53623f88248c008200aaa601bdaf85c22ee169a59b5560919c5a4f860",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "/assets/details2/body.webp",
+      "url": "https://kinoria.studio/assets/details2/body.webp",
+      "bytes": 67772,
+      "sha256": "3ec802f4a12d357eb38c191686ed4da0d38ddd2ce6f5f0dcc70f64aa4158a34b",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "/assets/details2/roll.webp",
+      "url": "https://kinoria.studio/assets/details2/roll.webp",
+      "bytes": 28700,
+      "sha256": "eb84a3a783b00f8f7c2650c3c98df50255fe14db7aa4eb06fd68880ef37bad0a",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "/assets/opens/01.webp",
+      "url": "https://kinoria.studio/assets/opens/01.webp",
+      "bytes": 172790,
+      "sha256": "ad32675623ab94ae89207492af362ce990d30ccc1d8442a168df4a15709a083a",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "/assets/opens/02.webp",
+      "url": "https://kinoria.studio/assets/opens/02.webp",
+      "bytes": 99510,
+      "sha256": "0a4ab1f3f01464cffb79fdbaedb715bbc890144c8bd57f1452b0d9480016b6b1",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "/assets/opens/03.webp",
+      "url": "https://kinoria.studio/assets/opens/03.webp",
+      "bytes": 142602,
+      "sha256": "2365128f50b3911b31fa59a080fc4275a180223808eca22ec28ca85a9f0aee15",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "/assets/opens/04.webp",
+      "url": "https://kinoria.studio/assets/opens/04.webp",
+      "bytes": 77804,
+      "sha256": "f41dee47836671427183e0f5a84da9f8010f5936c35680c452772035d3693a85",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "/assets/opens/05.webp",
+      "url": "https://kinoria.studio/assets/opens/05.webp",
+      "bytes": 77736,
+      "sha256": "ce9667e49e5ad542344b7bc18cdf7fa63655f0302a684c34570f838ec71e0c99",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "/assets/opens/06.webp",
+      "url": "https://kinoria.studio/assets/opens/06.webp",
+      "bytes": 61402,
+      "sha256": "111ff49deda2538b7dc5a088e9ae3749631f9e9d657f2fa4345f5a5d2959a8ea",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "/assets/opens/07.webp",
+      "url": "https://kinoria.studio/assets/opens/07.webp",
+      "bytes": 96574,
+      "sha256": "c52a6d7f9168f2d82d653f7d8fd3ed1e59239d5463fb8039f36dfb0c03361899",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "/assets/opens/08.webp",
+      "url": "https://kinoria.studio/assets/opens/08.webp",
+      "bytes": 117838,
+      "sha256": "2eaf566b9259fb1528f1bc42b2692189497c7357ee397733c215431e28a1b8aa",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "/assets/opens/09.webp",
+      "url": "https://kinoria.studio/assets/opens/09.webp",
+      "bytes": 234446,
+      "sha256": "cf46a8c0a8cb19682c0f4c7a900063958d543421b3dc11c81edfbf207c2f146f",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "/assets/opens/10.webp",
+      "url": "https://kinoria.studio/assets/opens/10.webp",
+      "bytes": 54220,
+      "sha256": "6c5c0ba0bad332f7fb34414a72adfe8e63f9d8cf7e2deb12b5ee45d936ae11cf",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "/assets/opens/11.webp",
+      "url": "https://kinoria.studio/assets/opens/11.webp",
+      "bytes": 241266,
+      "sha256": "a24fe883c11f607be1c241a4ab76958cee709d0923ac5a9bcfb8a8c51833e0ea",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "/assets/opens/12.webp",
+      "url": "https://kinoria.studio/assets/opens/12.webp",
+      "bytes": 212942,
+      "sha256": "5614e042f0c88147b00f733647f0aa6fa427ab61f3e4206a5dea7505cd9ab0a4",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "/assets/opens/13.webp",
+      "url": "https://kinoria.studio/assets/opens/13.webp",
+      "bytes": 95720,
+      "sha256": "83a823f4dc88aa1a8d30f654a81833b4e451da7dcc8e79879e4fdb98d5542d84",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "/assets/opens/14.webp",
+      "url": "https://kinoria.studio/assets/opens/14.webp",
+      "bytes": 121680,
+      "sha256": "760519bc2289890d8d23ebc84cece0aa32ced1b427654aaf16151a7950863b0a",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "/assets/opens/15.webp",
+      "url": "https://kinoria.studio/assets/opens/15.webp",
+      "bytes": 75388,
+      "sha256": "66253f9e0312789e6af792223b53a47282b6f79639bee3beed3540ce280f879f",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "/assets/opens/16.webp",
+      "url": "https://kinoria.studio/assets/opens/16.webp",
+      "bytes": 194798,
+      "sha256": "0641d8aa7e37058d85b6f07c7fa57d677c552629610d18ec8c2648e330af538e",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "/assets/opens/17.webp",
+      "url": "https://kinoria.studio/assets/opens/17.webp",
+      "bytes": 280140,
+      "sha256": "09e6f183e621801327b7a973d7fdc55e0b3c7a1f89d18ccf6e07e21cd56c7b3c",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "/assets/opens/18.webp",
+      "url": "https://kinoria.studio/assets/opens/18.webp",
+      "bytes": 238140,
+      "sha256": "6ffe47f1f5ff468579351af9cd7cd9fc7d283cd08e93a5a287847100110ccd2f",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "/assets/opens/19.webp",
+      "url": "https://kinoria.studio/assets/opens/19.webp",
+      "bytes": 124702,
+      "sha256": "4324e5b6fa3209eb7d47ac5a92fdf710b7828e0b15df5ae57268f0eba5db18ed",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "/assets/opens/20.webp",
+      "url": "https://kinoria.studio/assets/opens/20.webp",
+      "bytes": 114562,
+      "sha256": "fa26733ca00bedb4f1fc3e273eec1909b0d362003e79a112a0406578c611aa35",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "/archive/plate_12.webp",
+      "url": "https://kinoria.studio/archive/plate_12.webp",
+      "bytes": 111012,
+      "sha256": "8cec897413e6945ab6707844dd41cba95c01588ff21ebc9424147e1ef3b7b8e0",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "/archive/plate_13.webp",
+      "url": "https://kinoria.studio/archive/plate_13.webp",
+      "bytes": 55660,
+      "sha256": "d919502aec33d74ebc892fb97140060d1c61e823f79fb78a772a16aab641c296",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "/archive/plate_14.webp",
+      "url": "https://kinoria.studio/archive/plate_14.webp",
+      "bytes": 12648,
+      "sha256": "67823feba1dcd967703a68c1a8f6ac4e2c3244cacfd75105476b57e9996267d1",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "/archive/plate_15.webp",
+      "url": "https://kinoria.studio/archive/plate_15.webp",
+      "bytes": 12128,
+      "sha256": "e5ddf54854dae8f2d784d6cb28eb1d6fd2bade66e894328257568bcb6238f0b2",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "/archive/plate_16.webp",
+      "url": "https://kinoria.studio/archive/plate_16.webp",
+      "bytes": 46796,
+      "sha256": "6803de9991720ec4384962fa7c6e1524322402a5be56671dab631e079b55d0a2",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "/archive/plate_17.webp",
+      "url": "https://kinoria.studio/archive/plate_17.webp",
+      "bytes": 19520,
+      "sha256": "29a75ccd3786e84bee7ca46c6540250fbc0fd59f745cc06d16087a2c1c0318a2",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "/archive/plate_18.webp",
+      "url": "https://kinoria.studio/archive/plate_18.webp",
+      "bytes": 5110,
+      "sha256": "469396aa1158e2fcdbd576961681ebe8c710b8a7e971cc56c0529c0e8941c5c1",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "/archive/plate_19.webp",
+      "url": "https://kinoria.studio/archive/plate_19.webp",
+      "bytes": 7650,
+      "sha256": "4be962ee0d7d6b33bbb1a9287b7c87006c0bd326db7eb098905470d19a79dadd",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "/archive/plate_20.webp",
+      "url": "https://kinoria.studio/archive/plate_20.webp",
+      "bytes": 20230,
+      "sha256": "321be6572bb904ae26714877be7dd9ae4f29b3cc8768ced33c1a2985d7894721",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "/archive/plate_21.webp",
+      "url": "https://kinoria.studio/archive/plate_21.webp",
+      "bytes": 14218,
+      "sha256": "7c1bec43deddf03959a6a922a982fb328aa75044d495f68ce11ab95c7a3c1233",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "/archive/plate_22.webp",
+      "url": "https://kinoria.studio/archive/plate_22.webp",
+      "bytes": 2956,
+      "sha256": "5b7a39f83c841c9b3fc1de061629e2d8c5b5adb06a25ce8469cfbac200790dc8",
+      "content_type": "image/webp"
     }
   ],
   "failures": [
