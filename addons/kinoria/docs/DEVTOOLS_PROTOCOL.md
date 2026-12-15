@@ -1,0 +1,8 @@
+# Protocolo de inspeção
+1. Abra https://kinoria.studio/ em Chrome com GPU habilitada. Se falhar, anote erro e hardware; não tente contornar restrições de acesso.
+2. DevTools Elements: mapa de tags, canvas, layout, breakpoints, fontes computadas. Sources: identifique bibliotecas e licenças visíveis, sem copiar código proprietário; Network: catalogue tipos, tamanho, tempo e origem dos recursos públicos carregados normalmente. Não extraia cookies, tokens, source maps privados, dados de usuários ou arquivos inacessíveis. Reading mode não executa WebGL.
+3. Performance: grave uma sessão por trecho, anote ações e timestamps, long tasks, frame times e GPU quando disponível. Compare desktop 1440x900 e mobile 390x844, reduced motion e teclado. Métrica de vídeo gravado não prova FPS real.
+4. Execute scripts/audit.py em navegador visível; interaja com a página como visitante. Opcional --video registra estudo local. JSON contém somente metadados de requests e amostras de estilos/tags/animações/métricas; não baixa bodies. Não envie gravações de terceiros para produção sem licença.
+5. Execute scripts/frames.py sobre a gravação. Marque eventos semanticamente com início/fim/ação/efeito. O cálculo não substitui visão humana.
+6. Produza audit.md (evidência, confiança, hipótese), animation-blueprints.md (timing, easing, reversibilidade), asset-rights.csv (URL, autor, licença, autorização, substituto), performance.md, comparison.md. Não atribua engine sem prova. Para licenciar o projeto original, procure o autor e solicite autorização explícita de código, assets, modificação e uso comercial.
+7. Reimplemente os comportamentos independentemente usando mídia própria, registre testes e compare as funções, não a identidade gráfica alheia.

@@ -1,0 +1,132 @@
+[
+  {
+    "path": "requirements.txt",
+    "bytes": 25,
+    "sha256": "b65df5b0d675f45ddc3f8badeabffed6f930574f00cf942148c4612b4e675bca"
+  },
+  {
+    "path": "PROMPT_CLAUDE.md",
+    "bytes": 1553,
+    "sha256": "f9b5beeab4155274e6f473285e690a0d0f73d3cc112f9b96aadf1f86460b62ae"
+  },
+  {
+    "path": "README.md",
+    "bytes": 1456,
+    "sha256": "b39cc942bd4bc771c0d2190310193e3f4cecbd91fb07d76d382f395eccedfc30"
+  },
+  {
+    "path": "docs/CHOREOGRAPHY.md",
+    "bytes": 3739,
+    "sha256": "145bffd6dca59e80fb8fe35e51831f00d9086b931c4519adb3838f32c6ccd76a"
+  },
+  {
+    "path": "docs/SOURCES.md",
+    "bytes": 1005,
+    "sha256": "99895ed94ab8dc0ec72cab109f17ea9656a5abfbcfe793b0a6e9048a0ae96b14"
+  },
+  {
+    "path": "docs/DEVTOOLS_PROTOCOL.md",
+    "bytes": 1804,
+    "sha256": "134e322e6645f16b0cb3ffbb1eced40ae36496abcbaf7246a66c3e095a1a3489"
+  },
+  {
+    "path": "tests/ritual.test.mjs",
+    "bytes": 1073,
+    "sha256": "d90852c8a669355325922d78c2330f1d9d4d24bd00c35b12552191d6d63b37e1"
+  },
+  {
+    "path": "engine/ritual.mjs",
+    "bytes": 1514,
+    "sha256": "d78886c349a134719cba4853e4dded2d98922b938e46dab009e838e24992b89a"
+  },
+  {
+    "path": "scripts/frames.py",
+    "bytes": 1137,
+    "sha256": "1b4d7a183f4348b4fea31c7d1a1ae3ee0f6ef1e9a6cdf5a1a0c5f26f12c770c7"
+  },
+  {
+    "path": "scripts/audit.py",
+    "bytes": 4503,
+    "sha256": "f6bc7fde9655e46f720957cdda9e88e330ba48c843cc49ee2f3af83973e0beb2"
+  },
+  {
+    "path": "evidence/timeline.jpg",
+    "bytes": 546939,
+    "sha256": "7671645a62ddb28171ef322f193bc37219f601f086d889898d48918c19c7c97c"
+  },
+  {
+    "path": "evidence/frames.csv",
+    "bytes": 121991,
+    "sha256": "b05d18c89b4aac218cd9eaa00afae45874e9390aadddddef4e8528039d4bfc46"
+  },
+  {
+    "path": "evidence/browser-test.txt",
+    "bytes": 146,
+    "sha256": "99903d975a53fdccebc7fa2c90a242082da2494a958c9a96cf747bdfdedb93b8"
+  },
+  {
+    "path": "evidence/unit-tests.txt",
+    "bytes": 778,
+    "sha256": "dc47c72310701112b109f802b7acc968c4c0cdaa27553d14d4015ee6ee848436"
+  },
+  {
+    "path": "evidence/reference.mp4",
+    "bytes": 8313676,
+    "sha256": "d38d479eb8717c8441c7469fc29f4e5183b680c7807c609f48de876102a2b25d"
+  },
+  {
+    "path": ".claude/agents/kinoria-optical-director.md",
+    "bytes": 376,
+    "sha256": "13cfdcda1f087264745a5948b9f7bdd32c95f065b34bf7a7e8c05eb1e9af4f0e"
+  },
+  {
+    "path": ".claude/agents/kinoria-frame-analyst.md",
+    "bytes": 377,
+    "sha256": "c74ec17992d14a876c1eb0bc6a8e7f5a734d78dfaf947547251e93c99c06e181"
+  },
+  {
+    "path": ".claude/agents/kinoria-quality-reviewer.md",
+    "bytes": 381,
+    "sha256": "d8ee6f8b249870ef1db627b7f1bdf326ad6da517cf38f5b994dd07b698176dad"
+  },
+  {
+    "path": ".claude/agents/kinoria-spatial-engineer.md",
+    "bytes": 303,
+    "sha256": "232087c0c71166193e5c5961939be3f3d211b04f98890ec302dc97c07c0c15ab"
+  },
+  {
+    "path": ".claude/agents/kinoria-ritual-engineer.md",
+    "bytes": 349,
+    "sha256": "d77e3a841696c6d4d558d092cdd095d4f41110e1dae226a186d1db4aa8e61e3e"
+  },
+  {
+    "path": ".claude/agents/kinoria-audit-lead.md",
+    "bytes": 383,
+    "sha256": "98f078f056c2f94718063d19ff98687d8786910c12412d25cf1a0ce336844906"
+  },
+  {
+    "path": ".claude/agents/kinoria-rights-reviewer.md",
+    "bytes": 325,
+    "sha256": "bb17a1709dbf8139631f7ef0881bc039e8631c82f8444a9fec76780d5c9af564"
+  },
+  {
+    "path": ".claude/skills/kinoria-validation/SKILL.md",
+    "bytes": 268,
+    "sha256": "3fae57b8d8f9a1dd3a7f3c1c42afbdb343e13cb65c64268ec7bd1242fcdb6098"
+  },
+  {
+    "path": ".claude/skills/kinoria-motion/SKILL.md",
+    "bytes": 266,
+    "sha256": "ddd1dd232df1c1c15675b1645f98db62ee64754aed3095ad3ef45579d5e1e2f1"
+  },
+  {
+    "path": ".claude/skills/kinoria-optics/SKILL.md",
+    "bytes": 273,
+    "sha256": "746d4f79e2cb8fb07f735b399b5da60690b2d3084af4bd062af2f7f31d4ebcd5"
+  },
+  {
+    "path": ".claude/skills/kinoria-audit/SKILL.md",
+    "bytes": 243,
+    "sha256": "ae689e620a700df463bc725618de1adc87784ab554976baf99f7a679f63d8f28"
+  }
+]

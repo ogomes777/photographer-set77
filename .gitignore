@@ -18,3 +18,7 @@ test-results/
 # local runtime data (dev DB, private storage, dev mail outbox)
 var/
 .local/
+# KINORIA add-on: study evidence and local captures are never published (addons/kinoria/README.md)
+addons/kinoria/evidence/
+addons/kinoria/captures/
+captures/
